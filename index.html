@@ -21,17 +21,42 @@
       <p class="intro">A community for people across Africa to connect, share ideas, discover new things and make friends.</p>
     </section>
 
-    <section class="panel login-panel" aria-labelledby="login-title">
-      <h2 id="login-title">Member Login</h2>
+    <section class="panel login-panel" aria-labelledby="account-title">
+      <p class="eyebrow">YOUR COMMUNITY STARTS HERE</p>
+      <h2 id="account-title">Welcome to YarnHub</h2>
+      <div class="auth-tabs" role="tablist" aria-label="Account options">
+        <button class="auth-tab active" id="show-login" type="button" role="tab" aria-selected="true">Login</button>
+        <button class="auth-tab" id="show-register" type="button" role="tab" aria-selected="false">Create account</button>
+      </div>
+
       <form id="login-form">
-        <label for="username">Username</label>
-        <input id="username" name="username" autocomplete="username" placeholder="Enter your username" required>
-        <label for="password">Password</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
-        <button class="button primary" type="submit">Login</button>
+        <label for="login-email">Email address</label>
+        <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="login-password">Password</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+        <button class="button primary" type="submit">Login to YarnHub</button>
+        <button class="text-button" id="forgot-button" type="button">Forgot password?</button>
       </form>
-      <div class="login-links"><a href="#forgot">Forgot password?</a><a href="#register">Register now</a></div>
-      <p class="demo-note">Preview mode: sign-in is a front-end demonstration. Real accounts will be connected to a secure backend later.</p>
+
+      <form id="register-form" hidden>
+        <label for="reg-display-name">Display name</label>
+        <input id="reg-display-name" name="display_name" autocomplete="name" placeholder="How should we call you?" required maxlength="40">
+        <label for="reg-username">Choose a username</label>
+        <input id="reg-username" name="username" autocomplete="username" placeholder="3–20 letters, numbers or _" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required>
+        <label for="reg-country">Country</label>
+        <select id="reg-country" name="country" required>
+          <option value="">Select your country</option>
+          <option>Algeria</option><option>Angola</option><option>Benin</option><option>Botswana</option><option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cameroon</option><option>Central African Republic</option><option>Chad</option><option>Comoros</option><option>Democratic Republic of the Congo</option><option>Republic of the Congo</option><option>Côte d’Ivoire</option><option>Djibouti</option><option>Egypt</option><option>Equatorial Guinea</option><option>Eritrea</option><option>Eswatini</option><option>Ethiopia</option><option>Gabon</option><option>Gambia</option><option>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option><option>Kenya</option><option>Lesotho</option><option>Liberia</option><option>Libya</option><option>Madagascar</option><option>Malawi</option><option>Mali</option><option>Mauritania</option><option>Mauritius</option><option>Morocco</option><option>Mozambique</option><option>Namibia</option><option>Niger</option><option>Nigeria</option><option>Rwanda</option><option>São Tomé and Príncipe</option><option>Senegal</option><option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option><option>South Africa</option><option>South Sudan</option><option>Sudan</option><option>Tanzania</option><option>Togo</option><option>Tunisia</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option><option>Other African country</option>
+        </select>
+        <label for="reg-email">Email address</label>
+        <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="reg-password">Create password</label>
+        <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+        <button class="button primary" type="submit">Create my account</button>
+        <p class="form-hint">We’ll send a confirmation link to your email address.</p>
+      </form>
+
+      <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
     </section>
 
     <section class="services">
@@ -49,35 +74,30 @@
     </section>
 
     <section class="panel online-panel">
-      <div><p class="eyebrow">THE COMMUNITY</p><h2>Online Users</h2><p class="muted">Real member activity will appear here when accounts are connected.</p></div>
-      <div class="online-empty"><span class="online-dot"></span><span>Community members will show here</span></div>
-    </section>
-
-    <section class="panel register-panel" id="register">
-      <div><p class="eyebrow">YOUR COMMUNITY IS WAITING</p><h2>Join the conversation.</h2><p class="muted">Create your YarnHub account when registration is connected.</p></div>
-      <a class="button primary" href="mailto:hello@yarnhub.example?subject=YarnHub%20registration%20interest">Register interest</a>
+      <div><p class="eyebrow">THE COMMUNITY</p><h2>Online Users</h2><p class="muted">The live member list is coming next.</p></div>
+      <div class="online-empty"><span class="online-dot"></span><span>YarnHub is getting ready for its first members</span></div>
     </section>
 
     <section class="panel dashboard" id="dashboard" hidden>
       <p class="eyebrow">YARNHUB MEMBER AREA</p>
       <h2 id="member-greeting">Welcome</h2>
-      <p class="muted">Your community dashboard preview.</p>
+      <p id="member-country" class="muted"></p>
       <nav class="dash-nav" aria-label="Member menu">
         <a href="#inbox">Inbox</a><a href="#friends">Friends</a><a href="#forums">Forums</a><a href="#chat">Chat</a><a href="#timeline">Timeline</a>
       </nav>
       <div class="dash-grid">
-        <a href="#inbox">✉️ <b>Inbox</b><small>Messages area preview</small></a>
+        <a href="#inbox">✉️ <b>Inbox</b><small>Messages area — coming next</small></a>
         <a href="#friends">🤝 <b>Friends</b><small>Connect with members</small></a>
         <a href="#clubs">🏘️ <b>Clubs</b><small>Community groups</small></a>
         <a href="#downloads">⬇️ <b>Downloads</b><small>Shared resources</small></a>
         <a href="#news">📰 <b>African News</b><small>Stories and updates</small></a>
         <a href="#timeline">🧭 <b>Timeline</b><small>Community activity</small></a>
       </div>
-      <button class="button secondary" id="logout-button" type="button">Log out of preview</button>
+      <button class="button secondary" id="logout-button" type="button">Log out</button>
     </section>
   </main>
 
   <footer><a href="#terms">Terms</a><a href="#privacy">Privacy</a><a href="mailto:hello@yarnhub.example">Contact</a><p>© <span id="year"></span> YarnHub. Africa connects here.</p></footer>
-  <script src="app.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
