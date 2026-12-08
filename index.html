@@ -30,8 +30,8 @@
       </div>
 
       <form id="login-form">
-        <label for="login-email">Email address</label>
-        <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="login-username">UserID</label>
+        <input id="login-username" name="username" autocomplete="username" placeholder="Your YarnHub UserID" minlength="4" maxlength="20" pattern="[a-z][a-z0-9_-]{3,19}" required>
         <label for="login-password">Password</label>
         <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
         <button class="button primary" type="submit">Login to YarnHub</button>
@@ -39,21 +39,34 @@
       </form>
 
       <form id="register-form" hidden>
-        <label for="reg-display-name">Display name</label>
-        <input id="reg-display-name" name="display_name" autocomplete="name" placeholder="How should we call you?" required maxlength="40">
-        <label for="reg-username">Choose a username</label>
-        <input id="reg-username" name="username" autocomplete="username" placeholder="3–20 letters, numbers or _" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" required>
+        <p class="form-hint">Use lowercase letters, numbers, - and _ only for your UserID and password.</p>
+        <label for="reg-display-name">Please type your Nick</label>
+        <input id="reg-display-name" name="display_name" autocomplete="nickname" placeholder="Your public nickname" required maxlength="40">
+        <label for="reg-username">UserID</label>
+        <input id="reg-username" name="username" autocomplete="username" placeholder="e.g. banj_01" minlength="4" maxlength="20" pattern="[a-z][a-z0-9_-]{3,19}" title="Start with a letter; use lowercase a-z, 0-9, - or _." required>
+        <label for="reg-password">Password</label>
+        <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="At least 4 characters" minlength="4" pattern="[a-z0-9_-]{4,}" required>
+        <label for="reg-password-again">Password Again</label>
+        <input id="reg-password-again" name="password_again" type="password" autocomplete="new-password" placeholder="Type your password again" minlength="4" required>
+        <label for="reg-birthday">Birthday (YYYY-MM-DD)</label>
+        <input id="reg-birthday" name="birthday" type="date" required>
+        <label for="reg-sex">Sex</label>
+        <select id="reg-sex" name="sex" required><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Prefer not to say">Prefer not to say</option></select>
         <label for="reg-country">Country</label>
         <select id="reg-country" name="country" required>
-          <option value="">Select your country</option>
+          <option value="">Select your African country</option>
           <option>Algeria</option><option>Angola</option><option>Benin</option><option>Botswana</option><option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cameroon</option><option>Central African Republic</option><option>Chad</option><option>Comoros</option><option>Democratic Republic of the Congo</option><option>Republic of the Congo</option><option>Côte d’Ivoire</option><option>Djibouti</option><option>Egypt</option><option>Equatorial Guinea</option><option>Eritrea</option><option>Eswatini</option><option>Ethiopia</option><option>Gabon</option><option>Gambia</option><option>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option><option>Kenya</option><option>Lesotho</option><option>Liberia</option><option>Libya</option><option>Madagascar</option><option>Malawi</option><option>Mali</option><option>Mauritania</option><option>Mauritius</option><option>Morocco</option><option>Mozambique</option><option>Namibia</option><option>Niger</option><option>Nigeria</option><option>Rwanda</option><option>São Tomé and Príncipe</option><option>Senegal</option><option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option><option>South Africa</option><option>South Sudan</option><option>Sudan</option><option>Tanzania</option><option>Togo</option><option>Tunisia</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option><option>Other African country</option>
         </select>
-        <label for="reg-email">Email address</label>
-        <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
-        <label for="reg-password">Create password</label>
-        <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" required>
+        <label for="reg-location">Location (e.g. Lagos)</label>
+        <input id="reg-location" name="location" placeholder="Your city or town" required maxlength="80">
+        <label for="reg-email">Email</label>
+        <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="Your email address" required>
+        <label for="reg-language">Site Language</label>
+        <select id="reg-language" name="site_language" required><option value="English" selected>English</option></select>
+        <label for="reg-referred">Referred by (if none leave blank)</label>
+        <input id="reg-referred" name="referred_by" placeholder="Referrer's YarnHub Nickname" maxlength="40">
         <button class="button primary" type="submit">Create my account</button>
-        <p class="form-hint">We’ll send a confirmation link to your email address.</p>
+        <p class="form-hint">Email is for account recovery, not login. Log in with your UserID and password.</p>
       </form>
 
       <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
