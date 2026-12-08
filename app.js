@@ -80,6 +80,11 @@ registerForm.addEventListener("submit", async (event) => {
     showMessage("UserID must start with a letter and contain 4–20 lowercase letters, numbers, - or _.", "error");
     return;
   }
+  const vulgarTerms = ["fuck", "shit", "bitch", "asshole", "dick", "pussy", "cunt", "nigger", "nigga"];
+  if (vulgarTerms.some(term => username.includes(term))) {
+    showMessage("Please choose a different UserID. Vulgar words are not allowed.", "error");
+    return;
+  }
   if (!/^[a-z0-9_-]{4,}$/.test(password)) {
     showMessage("Password must have at least 4 characters and use only a-z, 0-9, - or _.", "error");
     return;
