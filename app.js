@@ -37,65 +37,92 @@ registerTab.addEventListener("click", () => setMode("register"));
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = new FormData(loginForm);
-  const email = String(form.get("email")).trim();
+  const username = String(form.get("username")).trim().toLowerCase();
   const password = String(form.get("password"));
   const button = loginForm.querySelector("button[type=submit]");
   button.disabled = true;
   button.textContent = "Signing in…";
   showMessage("");
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  button.disabled = false;
-  button.textContent = "Login to YarnHub";
-  if (error) showMessage(error.message, "error");
+  try {
+    const { data, error } = await supabase.functions.invoke("username-login", { body: { username, password } });
+    if (error) throw new Error(data?.error || "Incorrect UserID or password.");
+    if (!data?.session?.access_token || !data?.session?.refresh_token) throw new Error(data?.error || "We could not start your session. Please try again.");
+    const { error: sessionError } = await supabase.auth.setSession({
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token
+    });
+    if (sessionError) throw sessionError;
+  } catch (error) {
+    showMessage(error.message || "Incorrect UserID or password.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Login to YarnHub";
+  }
 });
 
 registerForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = new FormData(registerForm);
   const display_name = String(form.get("display_name")).trim();
-  const username = String(form.get("username")).trim();
+  const username = String(form.get("username")).trim().toLowerCase();
   const country = String(form.get("country"));
   const email = String(form.get("email")).trim();
   const password = String(form.get("password"));
+  const passwordAgain = String(form.get("password_again"));
+  const birthday = String(form.get("birthday"));
+  const sex = String(form.get("sex"));
+  const location = String(form.get("location")).trim();
+  const site_language = String(form.get("site_language"));
+  const referred_by = String(form.get("referred_by")).trim();
   const button = registerForm.querySelector("button[type=submit]");
+
+  if (!/^[a-z][a-z0-9_-]{3,19}$/.test(username)) {
+    showMessage("UserID must start with a letter and contain 4–20 lowercase letters, numbers, - or _.", "error");
+    return;
+  }
+  if (!/^[a-z0-9_-]{4,}$/.test(password)) {
+    showMessage("Password must have at least 4 characters and use only a-z, 0-9, - or _.", "error");
+    return;
+  }
+  if (password !== passwordAgain) {
+    showMessage("The two passwords do not match.", "error");
+    return;
+  }
+  if (password === username || password === display_name.toLowerCase() ||
+      ["1234", "12345", "123456", "abcd", "qwerty", "password", "1111", "0000"].includes(password)) {
+    showMessage("Choose a stronger password. Do not use your nickname, UserID or an easy password.", "error");
+    return;
+  }
+
   button.disabled = true;
   button.textContent = "Creating account…";
   showMessage("");
-
   try {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: {
-        data: { username, display_name, country }
-      }
+      options: { data: { username, display_name, country, birthday, sex, location, site_language, referred_by } }
     });
-
     if (error) throw error;
-
     if (!data.session) {
-      showMessage("Instant registration is not enabled yet. The site owner must switch off Confirm email in YarnHub's Supabase Auth settings, then try again.", "error");
+      showMessage("Instant registration is not enabled yet. Please contact the YarnHub owner.", "error");
       return;
     }
-
     registerForm.reset();
     showMessage("Account created! Welcome to YarnHub.", "success");
     await renderSession(data.session);
   } catch (error) {
-    showMessage(error.message || "We couldn't create your account. Please try again.", "error");
+    const msg = error.message || "We couldn't create your account. Please try again.";
+    showMessage(msg.toLowerCase().includes("duplicate") ? "That UserID is already taken. Please choose another." : msg, "error");
   } finally {
     button.disabled = false;
     button.textContent = "Create my account";
   }
 });
-
 document.querySelector("#forgot-button").addEventListener("click", async () => {
-  const email = document.querySelector("#login-email").value.trim();
-  if (!email) {
-    showMessage("Enter your email address above first.", "error");
-    return;
-  }
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+  const email = window.prompt("Enter the email address you used when joining YarnHub. Email is only for password recovery, not login.");
+  if (!email) return;
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
     redirectTo: window.location.origin
   });
   showMessage(error ? error.message : "If that email is registered, a password reset link is on its way.", error ? "error" : "success");
