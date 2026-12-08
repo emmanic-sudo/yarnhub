@@ -61,28 +61,31 @@ registerForm.addEventListener("submit", async (event) => {
   button.disabled = true;
   button.textContent = "Creating account…";
   showMessage("");
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: window.location.origin,
-      data: { username, display_name, country }
+
+  try {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { username, display_name, country }
+      }
+    });
+
+    if (error) throw error;
+
+    if (!data.session) {
+      showMessage("Instant registration is not enabled yet. The site owner must switch off Confirm email in YarnHub's Supabase Auth settings, then try again.", "error");
+      return;
     }
-  });
-  button.disabled = false;
-  button.textContent = "Create my account";
-  if (error) {
-    showMessage(error.message, "error");
-    return;
-  }
-  if (data.session) {
-    showMessage("Your account is ready. Welcome to YarnHub!", "success");
+
     registerForm.reset();
-  } else {
-    showMessage("Account created. Check your email and tap the confirmation link before logging in.", "success");
-    registerForm.reset();
-    setMode("login");
-    showMessage("Account created. Check your email and tap the confirmation link before logging in.", "success");
+    showMessage("Account created! Welcome to YarnHub.", "success");
+    await renderSession(data.session);
+  } catch (error) {
+    showMessage(error.message || "We couldn't create your account. Please try again.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Create my account";
   }
 });
 
