@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10251f">
+  <meta name="description" content="YarnHub — Africa connects here. Meet people and start conversations.">
+  <title>YarnHub — Africa connects here</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="YarnHub home"><span class="brand-mark">Y</span><span>Yarn<span class="brand-accent">Hub</span></span></a>
+    <span class="header-note">Africa connects here</span>
+  </header>
+
+  <main class="wrap">
+    <section class="welcome">
+      <p class="eyebrow">WELCOME TO YARNHUB</p>
+      <h1>Meet people.<br><span>Start conversations.</span></h1>
+      <p class="intro">A community for people across Africa to connect, share ideas, discover new things and make friends.</p>
+    </section>
+
+    <section class="panel login-panel" aria-labelledby="login-title">
+      <h2 id="login-title">Member Login</h2>
+      <form id="login-form">
+        <label for="username">Username</label>
+        <input id="username" name="username" autocomplete="username" placeholder="Enter your username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+        <button class="button primary" type="submit">Login</button>
+      </form>
+      <div class="login-links"><a href="#forgot">Forgot password?</a><a href="#register">Register now</a></div>
+      <p class="demo-note">Preview mode: sign-in is a front-end demonstration. Real accounts will be connected to a secure backend later.</p>
+    </section>
+
+    <section class="services">
+      <div class="section-heading"><p class="eyebrow">EXPLORE THE COMMUNITY</p><h2>Our Services</h2></div>
+      <div class="service-grid">
+        <article class="service"><span>💬</span><h3>Forums</h3><p>Share thoughts and join conversations.</p></article>
+        <article class="service"><span>🎧</span><h3>Music &amp; Entertainment</h3><p>Discover what the community is enjoying.</p></article>
+        <article class="service"><span>👥</span><h3>Chatrooms</h3><p>Meet people and talk together.</p></article>
+        <article class="service"><span>🖼️</span><h3>Photo Gallery</h3><p>Share moments and memories.</p></article>
+        <article class="service"><span>🎮</span><h3>Games</h3><p>Take a break and have some fun.</p></article>
+        <article class="service"><span>📱</span><h3>Mobile Tips</h3><p>Helpful phone tips and guides.</p></article>
+        <article class="service"><span>📰</span><h3>African News</h3><p>Catch up on stories from across Africa.</p></article>
+        <article class="service"><span>📚</span><h3>Learning &amp; Discovery</h3><p>Explore useful knowledge and ideas.</p></article>
+      </div>
+    </section>
+
+    <section class="panel online-panel">
+      <div><p class="eyebrow">THE COMMUNITY</p><h2>Online Users</h2><p class="muted">Real member activity will appear here when accounts are connected.</p></div>
+      <div class="online-empty"><span class="online-dot"></span><span>Community members will show here</span></div>
+    </section>
+
+    <section class="panel register-panel" id="register">
+      <div><p class="eyebrow">YOUR COMMUNITY IS WAITING</p><h2>Join the conversation.</h2><p class="muted">Create your YarnHub account when registration is connected.</p></div>
+      <a class="button primary" href="mailto:hello@yarnhub.example?subject=YarnHub%20registration%20interest">Register interest</a>
+    </section>
+
+    <section class="panel dashboard" id="dashboard" hidden>
+      <p class="eyebrow">YARNHUB MEMBER AREA</p>
+      <h2 id="member-greeting">Welcome</h2>
+      <p class="muted">Your community dashboard preview.</p>
+      <nav class="dash-nav" aria-label="Member menu">
+        <a href="#inbox">Inbox</a><a href="#friends">Friends</a><a href="#forums">Forums</a><a href="#chat">Chat</a><a href="#timeline">Timeline</a>
+      </nav>
+      <div class="dash-grid">
+        <a href="#inbox">✉️ <b>Inbox</b><small>Messages area preview</small></a>
+        <a href="#friends">🤝 <b>Friends</b><small>Connect with members</small></a>
+        <a href="#clubs">🏘️ <b>Clubs</b><small>Community groups</small></a>
+        <a href="#downloads">⬇️ <b>Downloads</b><small>Shared resources</small></a>
+        <a href="#news">📰 <b>African News</b><small>Stories and updates</small></a>
+        <a href="#timeline">🧭 <b>Timeline</b><small>Community activity</small></a>
+      </div>
+      <button class="button secondary" id="logout-button" type="button">Log out of preview</button>
+    </section>
+  </main>
+
+  <footer><a href="#terms">Terms</a><a href="#privacy">Privacy</a><a href="mailto:hello@yarnhub.example">Contact</a><p>© <span id="year"></span> YarnHub. Africa connects here.</p></footer>
+  <script src="app.js"></script>
+</body>
+</html>
