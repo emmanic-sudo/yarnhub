@@ -19,7 +19,7 @@ async function load(){
 }
 function card(p,actions=""){
  const name=memberName(p),country=p?.country?" · "+p.country:"";
- const avatar=p?.avatar_url&&/^https?:\\/\\//i.test(p.avatar_url)?'<img class="friend-avatar friend-photo" src="'+esc(p.avatar_url)+'" alt="" loading="lazy">':'<span class="friend-avatar">'+esc(initials(name))+'</span>';
+ const avatar=p?.avatar_url&&/^https?:\/\//i.test(p.avatar_url)?'<img class="friend-avatar friend-photo" src="'+esc(p.avatar_url)+'" alt="" loading="lazy">':'<span class="friend-avatar">'+esc(initials(name))+'</span>';
  const profileUrl="profile.html?username="+encodeURIComponent(p?.username||"");
  return '<article class="friend-card">'+avatar+'<span class="friend-info"><a class="friend-member-link" href="'+profileUrl+'"><strong>'+esc(name)+'</strong></a><small>@'+esc(p?.username||"member")+esc(country)+'</small></span><span class="friend-actions">'+actions+'</span></article>';
 }
