@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10251f">
 <title>Member Profile | YarnHub</title>
-<link rel="stylesheet" href="styles.css?v=20261209-avatar-manager">
+<link rel="stylesheet" href="styles.css?v=20261209-profile-tabs">
 </head>
 <body class="member-page profile-page">
 <main class="dashboard profile-shell">
@@ -47,94 +47,30 @@
   </div>
   <p class="profile-status" id="profile-status" role="status"></p>
 </section>
+<nav class="profile-tabs" aria-label="Profile sections" role="tablist">
+<button class="profile-tab is-active" id="tab-basic" type="button" role="tab" aria-selected="true" aria-controls="panel-basic" data-profile-tab="basic">Basic</button>
+<button class="profile-tab" id="tab-site" type="button" role="tab" aria-selected="false" aria-controls="panel-site" data-profile-tab="site" tabindex="-1">Site Info</button>
+<button class="profile-tab" id="tab-personal" type="button" role="tab" aria-selected="false" aria-controls="panel-personal" data-profile-tab="personal" tabindex="-1">Personal Info</button>
+</nav>
+<div class="profile-tab-panel" id="panel-basic" role="tabpanel" aria-labelledby="tab-basic" data-profile-panel="basic">
 <section class="profile-card profile-motto" id="motto-section" hidden><h2 id="profile-motto-title"></h2><p id="profile-motto"></p></section>
-<section class="profile-card rank-progress-card">
-  <h2>YarnHub Rank Progress</h2>
-  <p id="rank-progress-label">Loading rank progress…</p>
-  <div class="rank-progress-track"><span id="rank-progress-fill"></span></div>
-  <div class="rank-progress-meta"><span id="rank-active-time">Active time: —</span><span id="rank-points">Points: —</span></div>
-  <p id="rank-next-step" class="profile-empty"></p>
-  <a class="profile-text-link" href="ranks.html">[ View All 10 Ranks & How to Earn Points ]</a>
-</section>
-<section class="profile-card">
-  <h2>Member Status</h2>
-  <div class="profile-stats-grid">
-    <div><strong>Topics</strong><span id="stat-topics">—</span></div>
-    <div><strong>Replies</strong><span id="stat-replies">—</span></div>
-    <div><strong>Friends</strong><span id="stat-friends">—</span></div>
-    <div><strong>People Like</strong><span id="stat-likes">0</span></div>
-    <div><strong>Love</strong><span id="stat-love">0</span></div>
-    <div><strong>Profile Views</strong><span id="stat-views">—</span></div>
-    <div><strong>Joined</strong><span id="stat-joined">—</span></div>
-    <div><strong>Country</strong><span id="stat-country">—</span></div>
-  </div>
-</section>
-<section class="profile-card">
-  <h2>Personal Information</h2>
-  <div class="profile-info-list" id="profile-info-list"><p class="profile-empty">Loading member information…</p></div>
-  <div id="profile-edit-area" hidden>
-    <details class="profile-edit">
-      <summary id="profile-edit-summary">✎ Edit My Profile</summary>
-      <form id="profile-edit-form" class="profile-edit-form">
-        <label>Display name<input name="display_name" maxlength="50"></label>
-        <label>Country<input name="country" maxlength="80"></label>
-        <label>City<input name="city" maxlength="80"></label>
-        <label>Mood<input name="mood" maxlength="100"></label>
-        <label>Real name<input name="real_name" maxlength="100"></label>
-        <label>Profile title / motto<input name="motto" maxlength="160"></label>
-        <label>Likes<input name="likes_text" maxlength="300"></label>
-        <label>Dislikes<input name="dislikes_text" maxlength="300"></label>
-        <label>Good habits<textarea name="good_habits" maxlength="500" rows="2"></textarea></label>
-        <label>Bad habits<textarea name="bad_habits" maxlength="500" rows="2"></textarea></label>
-        <label>Music<textarea name="music" maxlength="300" rows="2"></textarea></label>
-        <label>Sport<input name="sport" maxlength="120"></label>
-        <label>Profession<input name="profession" maxlength="120"></label>
-        <label>About Me<textarea name="about_me" maxlength="1500" rows="4"></textarea></label>
-        <button class="profile-save" type="submit">Save Profile</button>
-        <p id="profile-edit-status" role="status"></p>
-      </form>
-    </details>
-  </div>
-</section>
-<section class="profile-card profile-privacy-card" id="profile-privacy-card" hidden>
-  <h2>Privacy &amp; Visibility</h2>
-  <p class="profile-empty">Choose who can see each part of your personal information. Your privacy choices are enforced by YarnHub's database. Your basic profile country and short public bio remain visible.</p>
-  <p id="privacy-trial-banner" class="privacy-trial-banner" role="status"></p>
-  <form id="profile-privacy-form" class="profile-privacy-form">
-    <div id="privacy-fields" class="privacy-fields"></div>
-    <button class="profile-save" type="submit">Save Privacy Settings</button>
-    <p id="privacy-status" role="status"></p>
-  </form>
-</section>
-<section class="profile-card">
-  <h2>Member's Property</h2>
-  <div class="profile-property-links">
-    <a href="#guestbook">Guestbook</a><a href="#latest-actions">Latest Actions</a><a href="friends.html">Friends</a><a href="forum.html">Forum Posts</a>
-  </div>
-  <p class="profile-coming">Personal Album · Clubs · Blogs · More Info — Coming soon</p>
-</section>
-<section class="profile-card" id="latest-actions">
-  <h2 id="latest-actions-title">Member's Latest Actions</h2>
-  <div id="profile-latest-actions" class="profile-feed"><p class="profile-empty">No public activity to show yet.</p></div>
-  <a class="profile-text-link" id="profile-timeline" href="forum.html">[ TIMELINE / FORUM ]</a>
-</section>
-<section class="profile-card" id="guestbook">
-  <h2 id="guestbook-title">Guestbook</h2>
-  <form id="guestbook-form" class="guestbook-form" hidden>
-    <label for="guestbook-message">Leave a message</label>
-    <textarea id="guestbook-message" rows="3" maxlength="1000" placeholder="Write a friendly message…"></textarea>
-    <button class="profile-save" type="submit">Sign Guestbook</button>
-    <p id="guestbook-status" role="status"></p>
-  </form>
-  <div id="guestbook-entries" class="profile-feed"><p class="profile-empty">Loading guestbook…</p></div>
-</section>
-<section class="profile-card" id="profile-tabs">
-  <h2>Profile Information</h2>
-  <div class="profile-property-links"><a href="#profile-info-list">Basic Info</a><a href="#profile-info-list">Site Info</a><a href="#profile-info-list">Personal Info</a></div>
-</section>
+<section class="profile-card rank-progress-card"><h2>YarnHub Rank Progress</h2><p id="rank-progress-label">Loading rank progress…</p><div class="rank-progress-track"><span id="rank-progress-fill"></span></div><div class="rank-progress-meta"><span id="rank-active-time">Active time: —</span><span id="rank-points">Points: —</span></div><p id="rank-next-step" class="profile-empty"></p><a class="profile-text-link" href="ranks.html">[ View All 10 Ranks &amp; How to Earn Points ]</a></section>
+<section class="profile-card"><h2>Member Status</h2><div class="profile-stats-grid"><div><strong>Topics</strong><span id="stat-topics">—</span></div><div><strong>Replies</strong><span id="stat-replies">—</span></div><div><strong>Friends</strong><span id="stat-friends">—</span></div><div><strong>People Like</strong><span id="stat-likes">0</span></div><div><strong>Love</strong><span id="stat-love">0</span></div><div><strong>Profile Views</strong><span id="stat-views">—</span></div><div><strong>Joined</strong><span id="stat-joined">—</span></div><div><strong>Country</strong><span id="stat-country">—</span></div></div></section>
+</div>
+<div class="profile-tab-panel" id="panel-site" role="tabpanel" aria-labelledby="tab-site" data-profile-panel="site" hidden>
+<section class="profile-card"><h2>Member's Property</h2><div class="profile-property-links"><a href="#guestbook" data-open-profile-tab="site">Guestbook</a><a href="#latest-actions" data-open-profile-tab="site">Latest Actions</a><a href="friends.html">Friends</a><a href="forum.html">Forum Posts</a></div><p class="profile-coming">Personal Album · Clubs · Blogs · More Info — Coming soon</p></section>
+<section class="profile-card" id="latest-actions"><h2 id="latest-actions-title">Member's Latest Actions</h2><div id="profile-latest-actions" class="profile-feed"><p class="profile-empty">No public activity to show yet.</p></div><a class="profile-text-link" id="profile-timeline" href="forum.html">[ TIMELINE / FORUM ]</a></section>
+<section class="profile-card" id="guestbook"><h2 id="guestbook-title">Guestbook</h2><form id="guestbook-form" class="guestbook-form" hidden><label for="guestbook-message">Leave a message</label><textarea id="guestbook-message" rows="3" maxlength="1000" placeholder="Write a friendly message…"></textarea><button class="profile-save" type="submit">Sign Guestbook</button><p id="guestbook-status" role="status"></p></form><div id="guestbook-entries" class="profile-feed"><p class="profile-empty">Loading guestbook…</p></div></section>
+</div>
+<div class="profile-tab-panel" id="panel-personal" role="tabpanel" aria-labelledby="tab-personal" data-profile-panel="personal" hidden>
+<section class="profile-card"><h2>Personal Information</h2><div class="profile-info-list" id="profile-info-list"><p class="profile-empty">Loading member information…</p></div><div id="profile-edit-area" hidden><details class="profile-edit"><summary id="profile-edit-summary">✎ Edit My Profile</summary><form id="profile-edit-form" class="profile-edit-form">
+<label>Display name<input name="display_name" maxlength="50"></label><label>Country<input name="country" maxlength="80"></label><label>City<input name="city" maxlength="80"></label><label>Mood<input name="mood" maxlength="100"></label><label>Real name<input name="real_name" maxlength="100"></label><label>Profile title / motto<input name="motto" maxlength="160"></label><label>Likes<input name="likes_text" maxlength="300"></label><label>Dislikes<input name="dislikes_text" maxlength="300"></label><label>Good habits<textarea name="good_habits" maxlength="500" rows="2"></textarea></label><label>Bad habits<textarea name="bad_habits" maxlength="500" rows="2"></textarea></label><label>Music<textarea name="music" maxlength="300" rows="2"></textarea></label><label>Sport<input name="sport" maxlength="120"></label><label>Profession<input name="profession" maxlength="120"></label><label>About Me<textarea name="about_me" maxlength="1500" rows="4"></textarea></label><button class="profile-save" type="submit">Save Profile</button><p id="profile-edit-status" role="status"></p>
+</form></details></div></section>
+<section class="profile-card profile-privacy-card" id="profile-privacy-card" hidden><h2>Privacy &amp; Visibility</h2><p class="profile-empty">Choose who can see each part of your personal information. Your privacy choices are enforced by YarnHub's database. Your basic profile country and short public bio remain visible.</p><p id="privacy-trial-banner" class="privacy-trial-banner" role="status"></p><form id="profile-privacy-form" class="profile-privacy-form"><div id="privacy-fields" class="privacy-fields"></div><button class="profile-save" type="submit">Save Privacy Settings</button><p id="privacy-status" role="status"></p></form></section>
+</div>
 <footer class="member-footer"><a href="dashboard.html">⌂ Home</a> · <a href="friends.html">Friends</a> · <a href="forum.html">Forum</a></footer>
 </main>
-<script type="module" src="profile.js?v=20261209-privacy-trial"></script>
+<script type="module" src="profile.js?v=20261209-profile-tabs"></script>
 <script type="module" src="rank-heartbeat.js?v=20261209-rank-heartbeat"></script>
 </body>
 </html>
