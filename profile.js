@@ -7,12 +7,12 @@ let viewer=null,member=null,details={},isOwner=false,privacySettings={},profileA
 let rankData=null,rankDefinitions=[];
 const privacyFields=[
  ["real_name","Real name"],["city","City"],["mood","Mood"],
- ["motto","Profile motto"],["likes_text","Likes"],["dislikes_text","Dislikes"],
+ ["motto","Profile motto"],["signature","Profile signature"],["likes_text","Likes"],["dislikes_text","Dislikes"],
  ["good_habits","Good habits"],["bad_habits","Bad habits"],["music","Music"],
  ["sport","Sport"],["profession","Profession"],["about_me","About me"]
 ];
 const defaultPrivacy={
- real_name:"private",city:"private",mood:"public",motto:"public",
+ real_name:"private",city:"private",mood:"public",motto:"public",signature:"public",
  likes_text:"public",dislikes_text:"public",good_habits:"private",bad_habits:"private",
  music:"public",sport:"public",profession:"members",about_me:"public"
 };
@@ -173,6 +173,7 @@ async function boot(){
  $("#profile-mood").textContent=details.mood?"Mood: "+details.mood:"";
  if(details.motto){$("#motto-section").hidden=false;$("#profile-motto-title").textContent=member.display_name||member.username;$("#profile-motto").textContent=details.motto;}
  setAvatarPreview(member.avatar_url);initAvatarManager();
+  const signature=String(details.signature||"").trim();$("#profile-signature").textContent=signature;$("#profile-signature").hidden=!signature;
  $("#stat-country").textContent=member.country||"—";$("#stat-joined").textContent=new Date(member.created_at).toLocaleDateString();
  $("#latest-actions-title").textContent=(member.display_name||member.username)+"'s Latest Actions";
  $("#guestbook-title").textContent="Guestbook ("+member.username+")";
@@ -241,7 +242,7 @@ $("#profile-privacy-form").addEventListener("submit",async e=>{
 $("#profile-edit-form").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.currentTarget,btn=f.querySelector("button");btn.disabled=true;$("#profile-edit-status").textContent="Saving…";
  const fd=new FormData(f),profileUpdate={display_name:String(fd.get("display_name")).trim()||member.username,country:String(fd.get("country")).trim()};
- const detailFields=["real_name","city","mood","motto","likes_text","dislikes_text","good_habits","bad_habits","music","sport","profession","about_me"];
+ const detailFields=["real_name","city","mood","motto","signature","likes_text","dislikes_text","good_habits","bad_habits","music","sport","profession","about_me"];
  const detailUpdate={user_id:member.id};detailFields.forEach(k=>detailUpdate[k]=String(fd.get(k)||"").trim()||null);
  const [p,d]=await Promise.all([supabase.from("profiles").update(profileUpdate).eq("id",member.id),supabase.from("member_profile_details").upsert(detailUpdate,{onConflict:"user_id"})]);
  btn.disabled=false;if(p.error||d.error){$("#profile-edit-status").textContent="Could not save: "+(p.error||d.error).message;return;}
