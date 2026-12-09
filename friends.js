@@ -71,6 +71,7 @@ async function act(action,id,button){
   else {const status={accept:"accepted",decline:"declined",cancel:"cancelled"}[action];const {error}=await supabase.from("friend_requests").update({status}).eq("id",id).eq("status","pending");if(error)throw error;}
   say(action==="accept"?"Friend request accepted.":action==="decline"?"Friend request declined.":action==="cancel"?"Friend request cancelled.":"Friend removed.");await load();
 $("#directory-more").addEventListener("click",()=>loadDirectory(false));
+$("#directory-more").addEventListener("click",()=>loadDirectory(false));
  }catch(e){say(e.message||"That action could not be completed.");button.disabled=false;}
 }
 function setTab(tab){activeTab=tab;document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));["friends","incoming","sent","find"].forEach(x=>$("#panel-"+x).hidden=x!==tab);if(tab==="find"&&!directoryLoaded)loadDirectory(true);}
