@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10251f">
 <title>Member Profile | YarnHub</title>
-<link rel="stylesheet" href="styles.css?v=20261209-profile-tabs">
+<link rel="stylesheet" href="styles.css?v=20261209-signature">
 </head>
 <body class="member-page profile-page">
 <main class="dashboard profile-shell">
@@ -18,6 +18,7 @@
 <section class="profile-titlebar"><h1 id="profile-title">Member's Profile</h1><p id="profile-where">YarnHub community member</p></section>
 <section class="profile-intro">
   <div class="profile-avatar-wrap"><img id="profile-avatar" alt="Member profile picture" hidden><div id="profile-avatar-fallback" class="profile-avatar-fallback">Y</div></div>
+  <p class="profile-signature" id="profile-signature" hidden></p>
   <div class="profile-avatar-manager" id="profile-avatar-manager" hidden>
   <div class="avatar-manager-actions">
     <label class="profile-save avatar-upload-label" for="profile-avatar-file">Upload photo</label>
@@ -64,13 +65,13 @@
 </div>
 <div class="profile-tab-panel" id="panel-personal" role="tabpanel" aria-labelledby="tab-personal" data-profile-panel="personal" hidden>
 <section class="profile-card"><h2>Personal Information</h2><div class="profile-info-list" id="profile-info-list"><p class="profile-empty">Loading member information…</p></div><div id="profile-edit-area" hidden><details class="profile-edit"><summary id="profile-edit-summary">✎ Edit My Profile</summary><form id="profile-edit-form" class="profile-edit-form">
-<label>Display name<input name="display_name" maxlength="50"></label><label>Country<input name="country" maxlength="80"></label><label>City<input name="city" maxlength="80"></label><label>Mood<input name="mood" maxlength="100"></label><label>Real name<input name="real_name" maxlength="100"></label><label>Profile title / motto<input name="motto" maxlength="160"></label><label>Likes<input name="likes_text" maxlength="300"></label><label>Dislikes<input name="dislikes_text" maxlength="300"></label><label>Good habits<textarea name="good_habits" maxlength="500" rows="2"></textarea></label><label>Bad habits<textarea name="bad_habits" maxlength="500" rows="2"></textarea></label><label>Music<textarea name="music" maxlength="300" rows="2"></textarea></label><label>Sport<input name="sport" maxlength="120"></label><label>Profession<input name="profession" maxlength="120"></label><label>About Me<textarea name="about_me" maxlength="1500" rows="4"></textarea></label><button class="profile-save" type="submit">Save Profile</button><p id="profile-edit-status" role="status"></p>
+<label>Display name<input name="display_name" maxlength="50"></label><label>Country<input name="country" maxlength="80"></label><label>City<input name="city" maxlength="80"></label><label>Mood<input name="mood" maxlength="100"></label><label>Real name<input name="real_name" maxlength="100"></label><label>Profile title / motto<input name="motto" maxlength="160"></label><label>Signature below profile picture<textarea name="signature" maxlength="180" rows="2" placeholder="Write a short signature that appears below your profile picture…"></textarea><small>Maximum 180 characters.</small></label><label>Likes<input name="likes_text" maxlength="300"></label><label>Dislikes<input name="dislikes_text" maxlength="300"></label><label>Good habits<textarea name="good_habits" maxlength="500" rows="2"></textarea></label><label>Bad habits<textarea name="bad_habits" maxlength="500" rows="2"></textarea></label><label>Music<textarea name="music" maxlength="300" rows="2"></textarea></label><label>Sport<input name="sport" maxlength="120"></label><label>Profession<input name="profession" maxlength="120"></label><label>About Me<textarea name="about_me" maxlength="1500" rows="4"></textarea></label><button class="profile-save" type="submit">Save Profile</button><p id="profile-edit-status" role="status"></p>
 </form></details></div></section>
 <section class="profile-card profile-privacy-card" id="profile-privacy-card" hidden><h2>Privacy &amp; Visibility</h2><p class="profile-empty">Choose who can see each part of your personal information. Your privacy choices are enforced by YarnHub's database. Your basic profile country and short public bio remain visible.</p><p id="privacy-trial-banner" class="privacy-trial-banner" role="status"></p><form id="profile-privacy-form" class="profile-privacy-form"><div id="privacy-fields" class="privacy-fields"></div><button class="profile-save" type="submit">Save Privacy Settings</button><p id="privacy-status" role="status"></p></form></section>
 </div>
 <footer class="member-footer"><a href="dashboard.html">⌂ Home</a> · <a href="friends.html">Friends</a> · <a href="forum.html">Forum</a></footer>
 </main>
-<script type="module" src="profile.js?v=20261209-profile-tabs"></script>
+<script type="module" src="profile.js?v=20261209-signature"></script>
 <script type="module" src="rank-heartbeat.js?v=20261209-rank-heartbeat"></script>
 </body>
 </html>
