@@ -398,3 +398,10 @@
 
 .member-page .member-day-open{display:block;margin:6px 4px;padding:9px;background:#fff1a5;border:2px solid #f0d06b;color:#8b16bd;text-align:center;text-decoration:none;font-weight:bold}
 .member-page .member-day-page{margin-top:10px}
+
+
+/* Clickable member name in the dashboard greeting */
+.greeting-profile-link{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}
+.greeting-profile-link:hover{opacity:.82}
+.profile-avatar{margin:0 auto 12px;text-align:center}
+.profile-avatar-image{width:96px;height:96px;object-fit:cover;border-radius:50%}
