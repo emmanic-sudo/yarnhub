@@ -2,31 +2,34 @@
 
 **Africa connects here.**
 
-YarnHub is a lightweight, mobile-first African community website starter. It uses original YarnHub branding and a simple, low-data-friendly layout.
+YarnHub is a lightweight, mobile-first African community website built with original YarnHub branding.
 
-## Preview
+## Current project foundation
 
-The homepage includes:
-- YarnHub welcome section and member login preview
-- Community services directory
-- Online users placeholder
-- Registration interest link
-- A basic member dashboard preview
+- Username-based registration and login through Supabase Auth.
+- Member dashboard with private inbox and friend requests.
+- Separate Credits and Gold Coins wallets.
+- 30-minute reward claims: 200 Credits (+3 daily points) and 3 Gold Coins (+2 daily points).
+- Separate wallet transaction histories.
+- Member of the Day leaderboard with daily Top 10 rewards and scheduled UTC settlement.
+- Forum foundation with eight categories, public/private topics, replies, likes, bookmarks, follows, reports and moderation-role support.
 
-## Run locally
+## Services
 
-Open `index.html` in a browser. No build step is required.
+- Static frontend files are served through the YarnHub Cloudflare Worker.
+- Supabase project: YarnHub (separate from the Banj Emmanuel website).
+- Supabase Edge Function: `bonus-credit` (JWT verified).
 
-## Important: prototype only
+## Important implementation notes
 
-The current login is a **front-end demonstration only**. It does not create or authenticate accounts. Online users, registration, password recovery, chat, messages, profiles, moderation, and rewards are not connected yet. Do not enter a real password into this preview.
+- The current forum first release supports topic images through image URLs; direct file uploads, a full notification centre, moderator assignment UI and complete moderation tools are still to be added.
+- The current forum feed lists the newest topics; a combined last-20 activity feed (topics and replies) is still to be completed.
+- The rank/reputation system and seasonal leaderboards are planned but not yet implemented. Exact rank thresholds remain subject to final approval.
+- The daily Member of the Day payout job is scheduled for 00:05 UTC and awards the approved Top 10 prize table.
+- Changes committed to GitHub may need a fresh deployment from the Cloudflare Workers & Pages dashboard before they appear on the live site.
 
-## Planned next steps
+## Local preview
 
-1. Connect a secure backend for registration and authentication.
-2. Add database-backed profiles and online presence.
-3. Implement private messaging, friends, forums, and community activity.
-4. Add moderation, privacy controls, and abuse prevention.
-5. Test performance and usability on a range of mobile browsers and low-bandwidth connections.
+Open `index.html` in a browser. The frontend uses Supabase directly for supported member features.
 
-Keep the existing Banj Emmanuel website repository separate from this project.
+Keep the existing Banj Emmanuel website repository and backend separate from YarnHub.
