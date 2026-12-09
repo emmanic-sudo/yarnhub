@@ -71,6 +71,7 @@ async function act(action,id,button){
   else {const status={accept:"accepted",decline:"declined",cancel:"cancelled"}[action];const {error}=await supabase.from("friend_requests").update({status}).eq("id",id).eq("status","pending");if(error)throw error;}
   say(action==="accept"?"Friend request accepted.":action==="decline"?"Friend request declined.":action==="cancel"?"Friend request cancelled.":"Friend removed.");await load();
 $("#directory-more").addEventListener("click",()=>loadDirectory(false));
+$("#browse-all-members").addEventListener("click",()=>loadDirectory(true));
 $("#directory-more").addEventListener("click",()=>loadDirectory(false));
  }catch(e){say(e.message||"That action could not be completed.");button.disabled=false;}
 }
