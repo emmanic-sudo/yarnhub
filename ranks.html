@@ -13,4 +13,5 @@ const db=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable
 const {data,error}=await db.from("yarnhub_rank_definitions").select("*").order("level");
 const box=document.querySelector("#rank-list");box.replaceChildren();
 if(error){box.textContent="Could not load rank requirements."; }else (data||[]).forEach(r=>{const item=document.createElement("article");item.className="rank-list-item";const title=document.createElement("strong");title.textContent=r.level+". "+r.rank_name;const req=document.createElement("p");req.textContent=(r.active_seconds_required/3600/24).toLocaleString(undefined,{maximumFractionDigits:1})+" active days · "+r.lifetime_points_required.toLocaleString()+" lifetime points · "+r.contributions_required.toLocaleString()+" forum contributions";item.append(title,req);box.append(item);});
-</script></body></html>
+</script><script type="module" src="rank-heartbeat.js?v=20261209-rank-heartbeat"></script>
+</body></html>
