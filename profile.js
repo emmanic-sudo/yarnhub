@@ -262,4 +262,19 @@ for(const type of ["poke","hug"])$("#profile-"+type).addEventListener("click",as
  const result=data?await supabase.from("profile_reactions").delete().eq("profile_user_id",member.id).eq("actor_id",viewer.id).eq("reaction",type):await supabase.from("profile_reactions").insert({profile_user_id:member.id,actor_id:viewer.id,reaction:type});
  if(result.error)showStatus(result.error.message);else{await loadReactions();showStatus(type==="poke"?"Poke sent!":"Hug sent!");}
 });
+function initProfileTabs(){
+ const tabs=[...document.querySelectorAll("[data-profile-tab]")];
+ const panels=[...document.querySelectorAll("[data-profile-panel]")];
+ function activate(name,focus=false){
+  tabs.forEach(tab=>{const active=tab.dataset.profileTab===name;tab.classList.toggle("is-active",active);tab.setAttribute("aria-selected",String(active));tab.tabIndex=active?0:-1;if(active&&focus)tab.focus();});
+  panels.forEach(panel=>{panel.hidden=panel.dataset.profilePanel!==name;});
+ }
+ tabs.forEach((tab,index)=>{
+  tab.addEventListener("click",()=>activate(tab.dataset.profileTab));
+  tab.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();let next=index;if(event.key==="ArrowRight")next=(index+1)%tabs.length;if(event.key==="ArrowLeft")next=(index-1+tabs.length)%tabs.length;if(event.key==="Home")next=0;if(event.key==="End")next=tabs.length-1;activate(tabs[next].dataset.profileTab,true);});
+ });
+ document.querySelectorAll("[data-open-profile-tab]").forEach(link=>link.addEventListener("click",()=>activate(link.dataset.openProfileTab)));
+ activate("basic");
+}
+initProfileTabs();
 boot();
