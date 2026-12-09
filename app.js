@@ -222,12 +222,17 @@ async function renderSession(session) {
   loginPanel.hidden = true; registrationWelcome.hidden = true;
   dashboard.hidden = false;
   dashboard.scrollIntoView({ behavior: "smooth", block: "start" });
+  loadCommunityStats();
+  refreshBonus("status").catch(error => { bonusStatus.textContent = error.message || "Bonus timer unavailable"; });
   loginForm.reset();
   registerForm.reset();
 }
 
 const { data: { session } } = await supabase.auth.getSession();
 await renderSession(session);
-supabase.auth.onAuthStateChange((_event, nextSession) => {
-  if (registrationWelcome.hidden) window.setTimeout(() => renderSession(nextSession), 0);
+supabase.auth.onAuthStateChange((event, nextSession) => {
+  if (event === "SIGNED_IN") refreshBonus("login").catch(() => {});
+  window.setTimeout(() => {
+    if (registrationWelcome.hidden) renderSession(nextSession);
+  }, 0);
 });
