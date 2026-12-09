@@ -395,3 +395,6 @@
 .member-page .member-day-how summary{color:#8b16bd;font-weight:bold;cursor:pointer}
 .member-page .member-day-how p{margin:5px 0}
 .member-page .member-day-home{display:block;padding:7px;text-align:center;color:#8b16bd;font-weight:bold}
+
+.member-page .member-day-open{display:block;margin:6px 4px;padding:9px;background:#fff1a5;border:2px solid #f0d06b;color:#8b16bd;text-align:center;text-decoration:none;font-weight:bold}
+.member-page .member-day-page{margin-top:10px}
