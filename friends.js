@@ -47,7 +47,7 @@ $("#member-search").addEventListener("submit",async e=>{
   ]);
   if(byUser.error)throw byUser.error;if(byName.error)throw byName.error;
   const found=[...(byUser.data||[]),...(byName.data||[])].filter((p,i,a)=>p.id!==user.id&&a.findIndex(x=>x.id===p.id)===i);
-  const relation=new Map();requests.forEach(r=>{const other=r.requester_id===user.id?r.recipient_id:r.requester_id;relation.set(other,r);});
+  const relation=new Map();requests.forEach(r=>{const other=r.requester_id===user.id?r.recipient_id:r.requester_id;if(!relation.has(other))relation.set(other,r);});
   $("#search-results").innerHTML=found.length?found.map(p=>{
    const r=relation.get(p.id);let action='<button class="friend-primary" data-search-add="'+p.id+'">Add friend</button>';
    if(r?.status==="accepted")action='<button disabled>Already friends</button>';
