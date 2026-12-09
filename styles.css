@@ -512,3 +512,6 @@
 .gold-info-card .gold-claim-button{width:100%;margin-top:4px}
 
 .profile-vip-badge{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:6px auto 10px;padding:6px 13px;border:1px solid #d2ae58;border-radius:999px;background:linear-gradient(135deg,#173c2b,#10251f);color:#f0d184;font-size:.72rem;font-weight:900;letter-spacing:.1em;box-shadow:0 4px 14px #0002}
+
+/* Dedicated Bonus Credits centre */
+.bonus-credit-panel{max-width:680px;margin:0 auto}.bonus-credit-panel .gold-balance-number{color:#b9e8c2}.bonus-credit-panel .gold-claim-button{min-width:220px}.bonus-feedback{min-height:1.4em;margin:12px 0 0;color:#f4d98c;font-weight:750}.bonus-how{margin:18px 0}.bonus-how h2{margin:0 0 8px}.bonus-how ul{margin:0;padding-left:20px;color:var(--muted);line-height:1.8}.bonus-claim-link{grid-column:2;display:inline-block;padding:8px 12px;border:1px solid #c49a48;border-radius:8px;color:#f0d184;text-decoration:none;font-weight:800}
