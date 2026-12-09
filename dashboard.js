@@ -13,6 +13,8 @@ async function refreshGold(action="gold_status"){const data=await callBonus(acti
 
 const {data:{session}}=await supabase.auth.getSession();
 if(!session){window.location.replace("index.html");throw new Error("Sign in required");}
+async function rankPulse(){if(document.visibilityState==="visible")await supabase.rpc("yarnhub_rank_heartbeat");}
+await rankPulse();setInterval(rankPulse,60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")rankPulse();});
 const {data:profile,error:profileError}=await supabase.from("profiles").select("username,display_name,country").eq("id",session.user.id).single();
 if(profileError){document.body.innerHTML="<p>We could not load your YarnHub profile. Please return to login.</p>";throw profileError;}
 const hour=new Date().getHours();const greetingLine=hour>=22||hour<5?"You night owl!":hour<12?"Good morning!":hour<17?"Good afternoon!":"Good evening!";greeting.replaceChildren(document.createTextNode(greetingLine+" "));const greetingUser=document.createElement("a");greetingUser.className="greeting-profile-link";greetingUser.href="profile.html?username="+encodeURIComponent(profile.username);greetingUser.textContent=profile.display_name||profile.username;greeting.append(greetingUser,document.createTextNode("!"));
