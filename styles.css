@@ -565,3 +565,5 @@
 .profile-page .profile-signature{max-width:520px;margin:8px auto 12px;padding:8px 12px;border:1px dashed #bd984d;border-radius:7px;background:#0d241a;color:#f0d58f;font-size:.9rem;font-style:italic;overflow-wrap:anywhere;white-space:pre-wrap}
 .profile-page .profile-signature[hidden]{display:none}
 .profile-page .profile-edit-form small{color:#a9bdb0;font-size:.78rem}
+
+.stats-counter-link{color:inherit;text-decoration:underline;text-decoration-color:#b78a39;text-underline-offset:3px;cursor:pointer}.stats-counter-link:hover{color:#8d5d12}
