@@ -541,3 +541,14 @@
 .avatar-choice img{width:56px;height:56px;border-radius:50%;object-fit:cover}
 .avatar-choice span{font-size:.78rem}
 @media(max-width:420px){.avatar-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.avatar-manager-actions>*{flex:1 1 42%}}
+
+
+/* YarnHub profile tabs */
+.profile-page .profile-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 8px 0;padding:6px;background:#0c1c15;border:1px solid #806a40;border-radius:9px}
+.profile-page .profile-tab{min-width:0;padding:11px 5px;border:1px solid #49604d;border-radius:6px;background:#183326;color:#d8c18a;font:inherit;font-size:.9rem;font-weight:800;cursor:pointer}
+.profile-page .profile-tab:hover{border-color:#d2ae58}
+.profile-page .profile-tab.is-active{background:linear-gradient(135deg,#e8c36e,#bd9143);border-color:#f1d58f;color:#17251d;box-shadow:0 2px 9px #0003}
+.profile-page .profile-tab:focus-visible{outline:2px solid #f4d98c;outline-offset:2px}
+.profile-page .profile-tab-panel[hidden]{display:none}
+.profile-page .profile-tab-panel{padding-top:1px}
+@media(max-width:380px){.profile-page .profile-tab{font-size:.82rem;padding:10px 2px}}
