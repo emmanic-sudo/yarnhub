@@ -3,8 +3,19 @@ const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publi
 const $=s=>document.querySelector(s);
 const params=new URLSearchParams(location.search);
 const username=(params.get("username")||"").trim().toLowerCase();
-let viewer=null,member=null,details={},isOwner=false;
+let viewer=null,member=null,details={},isOwner=false,privacySettings={},profileAccess={};
 let rankData=null,rankDefinitions=[];
+const privacyFields=[
+ ["country","Country"],["real_name","Real name"],["city","City"],["mood","Mood"],
+ ["motto","Profile motto"],["likes_text","Likes"],["dislikes_text","Dislikes"],
+ ["good_habits","Good habits"],["bad_habits","Bad habits"],["music","Music"],
+ ["sport","Sport"],["profession","Profession"],["about_me","About me"]
+];
+const defaultPrivacy={
+ country:"public",real_name:"private",city:"private",mood:"public",motto:"public",
+ likes_text:"public",dislikes_text:"public",good_habits:"private",bad_habits:"private",
+ music:"public",sport:"public",profession:"members",about_me:"public"
+};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
 function infoRow(label,value){if(!value)return;const p=el("p","profile-info-row");const b=el("strong","",label+": ");p.append(b,document.createTextNode(value));$("#profile-info-list").append(p);}
@@ -63,10 +74,10 @@ async function loadReactions(){
 async function boot(){
  if(!username){$("#profile-display-name").textContent="Member not found";$("#profile-status").textContent="No UserID was provided.";return;}
  const {data:{session}}=await supabase.auth.getSession();viewer=session?.user||null;
- const {data,error}=await supabase.from("profiles").select("id,username,display_name,country,bio,avatar_url,created_at").eq("username",username).maybeSingle();
- if(error||!data){$("#profile-display-name").textContent="Profile not found";$("#profile-status").textContent="This member profile could not be found.";return;}
- member=data;isOwner=viewer?.id===member.id;
- const {data:extra}=await supabase.from("member_profile_details").select("*").eq("user_id",member.id).maybeSingle();details=extra||{};
+ const {data:payload,error}=await supabase.rpc("yarnhub_get_member_profile",{p_username:username});
+ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not found";$("#profile-status").textContent=error?.message||"This member profile could not be found.";return;}
+ member=payload.profile;isOwner=payload.is_owner===true;details=payload.details||{};
+ privacySettings=payload.privacy_settings||{};profileAccess=payload;
  document.title=(member.display_name||member.username)+"'s Profile | YarnHub";
  $("#profile-title").textContent=(member.display_name||member.username)+"'s Profile";
  $("#profile-display-name").textContent=member.display_name||member.username;$("#profile-handle").textContent="@"+member.username;$("#profile-where").textContent="YarnHub · "+(member.country||"Africa");
@@ -82,7 +93,7 @@ async function boot(){
  if(!isOwner){$("#profile-pm").href="inbox.html?to="+encodeURIComponent(member.username);}
  if(viewer&&!isOwner){await supabase.from("member_profile_views").insert({profile_user_id:member.id,viewer_id:viewer.id});}
  $("#profile-edit-area").hidden=!isOwner;
- if(isOwner)fillEditForm();
+ if(isOwner){fillEditForm();renderPrivacySettings();}
  $("#guestbook-form").hidden=!viewer||isOwner;
  await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge()]);
  if(isOwner){await rankHeartbeat();setInterval(()=>{if(document.visibilityState==="visible")rankHeartbeat();},60000);}
@@ -94,6 +105,51 @@ function fillEditForm(){
  const f=$("#profile-edit-form");const vals={display_name:member.display_name,country:member.country,avatar_url:member.avatar_url,...details};
  Object.entries(vals).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v||"";});
 }
+function renderPrivacySettings(){
+ const card=$("#profile-privacy-card"),fields=$("#privacy-fields"),form=$("#profile-privacy-form");
+ card.hidden=!isOwner;fields.replaceChildren();
+ const current={...defaultPrivacy,...privacySettings};
+ privacyFields.forEach(([key,label])=>{
+  const wrap=el("label","privacy-field"),name=el("span","",label),select=document.createElement("select");
+  select.name=key;
+  [["public","Everyone"],["members","Registered members"],["friends","Friends only · VIP"],["private","Only me"]].forEach(([value,title])=>{
+   const option=document.createElement("option");option.value=value;option.textContent=title;
+   if(value==="friends"&&!profileAccess.can_manage_vip_privacy)option.disabled=true;
+   select.append(option);
+  });
+  select.value=current[key]||"private";
+  wrap.append(name,select);fields.append(wrap);
+ });
+ updatePrivacyTrial();
+ if(profileAccess.trial_active){
+  const expires=new Date(profileAccess.trial_expires_at).getTime();
+  if(window.profilePrivacyTimer)clearInterval(window.profilePrivacyTimer);
+  window.profilePrivacyTimer=setInterval(()=>{
+   const left=Math.max(0,Math.ceil((expires-Date.now())/1000));
+   if(left<=0){profileAccess.trial_active=false;profileAccess.can_manage_vip_privacy=!!profileAccess.is_vip;renderPrivacySettings();return;}
+   updatePrivacyTrial(left);
+  },1000);
+ }
+}
+function updatePrivacyTrial(secondsOverride){
+ const banner=$("#privacy-trial-banner");if(!banner)return;
+ if(profileAccess.is_vip){banner.textContent="◆ VIP privacy controls are active. Friends-only visibility is unlocked.";return;}
+ if(profileAccess.trial_active){
+  const left=secondsOverride??Math.max(0,Math.ceil((new Date(profileAccess.trial_expires_at).getTime()-Date.now())/1000));
+  const mm=String(Math.floor(left/60)).padStart(2,"0"),ss=String(left%60).padStart(2,"0");
+  banner.textContent="Your free VIP privacy trial is active: "+mm+":"+ss+" remaining. Friends-only settings unlock during this trial.";
+ }else banner.textContent="Your 10-minute free trial has ended. Basic privacy settings remain free; Friends-only controls are for VIP members.";
+}
+$("#profile-privacy-form").addEventListener("submit",async e=>{
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector("button");button.disabled=true;$("#privacy-status").textContent="Saving privacy settings…";
+ const next={};privacyFields.forEach(([key])=>next[key]=form.elements[key].value);
+ const {data,error}=await supabase.rpc("yarnhub_save_profile_privacy",{p_field_visibility:next});
+ button.disabled=false;
+ if(error){$("#privacy-status").textContent=error.message;return;}
+ privacySettings=next;profileAccess.trial_active=!!data?.trial_active;profileAccess.is_vip=!!data?.is_vip;profileAccess.can_manage_vip_privacy=profileAccess.trial_active||profileAccess.is_vip;
+ $("#privacy-status").textContent="Your privacy settings have been saved.";
+ renderPrivacySettings();
+});
 $("#profile-edit-form").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.currentTarget,btn=f.querySelector("button");btn.disabled=true;$("#profile-edit-status").textContent="Saving…";
  const fd=new FormData(f),profileUpdate={display_name:String(fd.get("display_name")).trim()||member.username,country:String(fd.get("country")).trim(),avatar_url:String(fd.get("avatar_url")).trim()||null};
