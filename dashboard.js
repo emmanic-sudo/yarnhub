@@ -11,6 +11,14 @@ const {data:{session}}=await supabase.auth.getSession();if(!session){window.loca
 const {data:profile,error}=await supabase.from("profiles").select("username,display_name,country").eq("id",session.user.id).single();
 const {count:unreadInboxCount}=await supabase.from("messages").select("id",{count:"exact",head:true}).neq("sender_id",session.user.id).is("read_at",null);const unreadLabel=unreadInboxCount?"("+unreadInboxCount+" New)":"(0)";const inboxCount=document.querySelector("#inbox-count");if(inboxCount)inboxCount.textContent=unreadLabel;const inboxMenuCount=document.querySelector("#inbox-menu-count");if(inboxMenuCount)inboxMenuCount.textContent="["+ (unreadInboxCount||0)+" New Messages]";if(error){document.body.innerHTML="<p>We could not load your YarnHub profile. Please return to login.</p>";throw error;}
 greeting.textContent="Welcome, "+(profile.display_name||profile.username)+"!";countryLabel.textContent="@"+profile.username+(profile.country?" · "+profile.country:"");
+const {data:friendRows}=await supabase.from("friend_requests").select("requester_id,recipient_id,status").or("requester_id.eq."+session.user.id+",recipient_id.eq."+session.user.id);
+const friendData=friendRows||[];
+const acceptedFriends=friendData.filter(x=>x.status==="accepted").length;
+const incomingRequests=friendData.filter(x=>x.status==="pending"&&x.recipient_id===session.user.id).length;
+const friendNav=document.querySelector("#friends-nav-count"),friendMenu=document.querySelector("#friends-menu-count");
+if(friendNav)friendNav.textContent="("+acceptedFriends+" friends · "+incomingRequests+" requests)";
+if(friendMenu)friendMenu.textContent="["+acceptedFriends+" friends]: "+incomingRequests+" requests";
+
 document.querySelector("#member-date").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date());
 setInterval(()=>{document.querySelector("#member-date").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date());},60000);
 const messages=["A good conversation can turn a stranger into a friend.","Your story matters. Share it with kindness.","Across every border, a friendly hello brings us closer.","Respect is the language every community understands."];document.querySelector("#creative-sms").textContent="“"+messages[Math.floor(Math.random()*messages.length)]+"”";
