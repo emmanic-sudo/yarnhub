@@ -19,6 +19,14 @@
       <details class="member-day-expand">
         <summary>View Top 10</summary>
         <div id="member-day-leaderboard" class="member-day-list"><p class="empty-feed">Loading today's leaderboard…</p></div>
+        <div id="member-day-pagination" class="member-day-pagination" hidden>
+          <button id="member-day-prev" type="button" disabled>« Previous</button>
+          <span id="member-day-page-label">1/1</span>
+          <button id="member-day-next" type="button">Next »</button>
+        </div>
+        <div class="member-day-jump"><label for="member-day-jump-input">Jump to page:</label><input id="member-day-jump-input" type="number" min="1" value="1"><button id="member-day-jump-button" type="button">Go</button></div>
+        <details class="member-day-how"><summary>How to earn points</summary><p>200 Credits = 3 points.</p><p>3 Gold Coins = 2 points.</p><p>Each reward has its own 30-minute claim cooldown.</p></details>
+        <a class="member-day-home" href="dashboard.html">Home</a>
       </details>
       <details class="member-day-more">
         <summary>View more</summary>
