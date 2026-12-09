@@ -191,6 +191,12 @@ document.querySelector("#forgot-button").addEventListener("click", async () => {
 });
 
 document.querySelector("#logout-button").addEventListener("click", async () => {
+  try {
+    await refreshBonus("logout");
+  } catch (error) {
+    showMessage("Could not start your 30-minute Bonus Credits wait. Check your connection and try again.", "error");
+    return;
+  }
   const { error } = await supabase.auth.signOut();
   if (error) showMessage(error.message, "error");
 });
