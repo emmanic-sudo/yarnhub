@@ -302,3 +302,66 @@
 .member-page .subscribe-section h2{font-size:.96rem}
 .member-page .member-footer{padding:11px 7px;font-size:.8rem}
 @media(max-width:600px){.member-page .dashboard{width:100%;margin:0 auto 18px;border-radius:0;border-left:0;border-right:0}.member-page .member-top{padding:9px 9px 7px}.member-page .member-nav{gap:3px 6px}.member-page .member-nav a{font-size:.8rem}.member-page .member-day-row{grid-template-columns:29px minmax(0,1fr) auto;}.member-page .member-day-country{display:none}}
+
+
+/* Faithful ChatLanka-style classic WAP skin for YarnHub */
+.member-page{background:#f3c9f4;color:#8f2118;font-family:Arial,Helvetica,sans-serif}
+.member-page .dashboard{width:100%;max-width:760px;margin:0 auto 18px;padding:0;background:#f3c9f4;color:#8f2118;border:4px dotted #fff;border-radius:0;box-shadow:none;overflow:hidden;font-size:16px;line-height:1.35}
+.member-page .member-top{padding:10px 7px 8px;background:#1764c7;color:#fff;border-bottom:2px solid #eee}
+.member-page .member-brand{display:block;color:#fff;font-size:1.1rem;font-weight:bold}
+.member-page .member-brand span:last-child{color:#fff}
+.member-page .member-date{float:none;text-align:right;padding:3px 0 0;color:#e7efff;font-size:.9rem}
+.member-page .member-nav{display:block;margin:8px 0 0;line-height:1.65}
+.member-page .member-nav a{display:inline;color:#fff;text-decoration:none;padding:0;background:none;border:0;border-radius:0;font-size:1rem;white-space:nowrap}
+.member-page .member-nav a:first-child{color:#fff500;font-weight:bold}
+.member-page .member-nav b{font-weight:normal}
+.member-page .hub-welcome{margin:0;padding:7px 4px;background:#91d000;border:0;border-bottom:2px solid #fff;border-radius:0;text-align:center}
+.member-page .hub-welcome h1{font-family:Georgia,serif;font-size:1.08rem;font-weight:bold;color:#fff}
+.member-page #member-country{display:none}
+.member-page .member-day-section{margin:8px 0 0;padding:8px 4px 0;background:transparent;border:0;border-radius:0}
+.member-page .daily-highlights{margin:0 0 6px;padding:10px 4px;background:#d9f8eb;border:2px solid #83e95c;border-radius:12px;text-align:center;color:green;font-weight:bold;font-size:.94rem}
+.member-page .daily-highlights strong{color:#c22b24}
+.member-page .daily-highlights p{margin:2px 0}
+.member-page .member-day-list{margin:4px 0;display:grid;gap:2px}
+.member-page .member-day-row{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;gap:5px;align-items:center;padding:4px 6px;background:#f8f7fc;border:1px solid #b8b8c8;color:#8f2118;font-size:.82rem}
+.member-page .member-day-rank,.member-page .member-day-points{color:#8b16bd}
+.member-page .member-day-country{color:#8f2118}
+.member-page .daily-prizes{margin:4px 0;color:#8b16bd;font-size:.8rem}
+.member-page .daily-coming-soon{margin:4px 0 0;padding:0;background:transparent;border:0;text-align:center;color:green}
+.member-page .hub-section{margin:10px 0 0;padding:0 5px 8px;background:#f4ceca;border:1px solid #f4dc8b;border-radius:0;color:#8f2118}
+.member-page .hub-section h2{margin:0 0 5px;padding:7px 4px;background:#fff1a5;border:2px solid #f0d06b;border-radius:0;color:#68503e;text-align:center;font-size:1rem;font-weight:bold}
+.member-page .shout-section{margin-top:180px}
+.member-page .shout-feed{display:grid;gap:8px}
+.member-page .shout-post{padding:8px;background:#f8f7fc;border:2px solid #b8b8c8;color:#8f2118}
+.member-page .shout-post img{display:block;max-width:min(100%,365px);height:auto;margin:4px 0}
+.member-page .shout-actions a{color:#8b16bd;text-decoration:none}
+.member-page .section-links{justify-content:center;padding:12px 0 0;color:#8f2118}
+.member-page .section-links a,.member-page .member-menu-list a{color:#8b16bd;text-decoration:none}
+.member-page .menu-section{padding-bottom:8px}
+.member-page .take-bonus-label{margin:7px 0;color:#8b16bd;font-size:1.02rem;font-weight:bold}
+.member-page .wallet-grid{display:grid;grid-template-columns:1fr;gap:3px}
+.member-page .wallet-card{display:grid;grid-template-columns:24px 1fr;gap:3px;padding:3px 0;background:transparent;border:0;border-radius:0;color:#8f2118}
+.member-page .wallet-card>div{display:none}
+.member-page .wallet-icon{grid-row:1;grid-column:1}
+.member-page .bonus-claim{grid-column:2;width:auto;padding:2px 0;border:0;border-radius:0;background:transparent;color:#8b16bd;font-size:.92rem;font-weight:normal;text-align:left}
+.member-page .bonus-claim span{font-size:.74rem;color:#8f2118}
+.member-page .claim-points,.member-page .wallet-history{display:none}
+.member-page .member-menu-list{display:grid;gap:2px}
+.member-page .member-menu-list a{padding:2px 0;border:0;color:#8b16bd;font-size:1rem}
+.member-page .member-menu-list small{color:#8f2118}
+.member-page .stats-section{margin-top:0;padding:0 5px 20px}
+.member-page .stats-section p{margin:8px 0;font-size:.95rem;color:#8f2118}
+.member-page .stats-section strong{color:#8b16bd;font-weight:normal}
+.member-page .sms-section{padding:55px 0 40px;text-align:center}
+.member-page .sms-section h2{margin:0 0 5px;color:#8f2118;font-size:1.15rem}
+.member-page .sms-section blockquote{padding:5px 3px;background:#f4ceca;border-top:1px solid #f4dc8b;border-bottom:1px solid #f4dc8b;color:#8f2118;text-align:left}
+.member-page .posts-section p{color:#8b16bd}
+.member-page .posts-section .empty-feed{background:transparent;border:0;padding:2px;color:#8f2118}
+.member-page .latest-post-link{display:none}
+.member-page .subscribe-section{padding:28px 4px 14px;text-align:center;color:#8f2118}
+.member-page .subscribe-section h2{margin:0;color:#8f2118;font-size:1.1rem;font-weight:normal}
+.member-page .subscribe-section p{margin:4px 0;color:#8f2118}
+.member-page .member-footer{margin:0;padding:14px 4px;background:#1764c7;color:#fff;text-align:center;font-size:.88rem}
+.member-page .member-footer a,.member-page .member-footer button{color:#fff;text-decoration:none}
+.member-page .member-footer button{font-size:inherit}
+@media(max-width:600px){.member-page .dashboard{width:100%;margin:0 auto 12px;border-left:4px dotted #fff;border-right:4px dotted #fff}.member-page .member-top{padding:8px 6px}.member-page .member-nav{line-height:1.6}.member-page .member-nav a{font-size:.96rem}.member-page .member-day-row{grid-template-columns:26px minmax(0,1fr) auto}.member-page .member-day-country{display:none}.member-page .shout-section{margin-top:180px}}
