@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#10251f">
   <meta name="description" content="YarnHub — Africa connects here. Meet people and start conversations.">
   <title>YarnHub — Africa connects here</title>
-  <link rel="stylesheet" href="styles.css?v=20261209-dashboard1">
+  <link rel="stylesheet" href="styles.css?v=20261209-separated1">
 </head>
 <body>
   <header class="site-header">
@@ -72,17 +72,7 @@
       <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
     </section>
 
-    <section class="panel success-welcome" id="registration-welcome" hidden>
-      <div class="success-emblem" aria-hidden="true">✓</div>
-      <p class="eyebrow">YOUR YARNHUB JOURNEY BEGINS</p>
-      <h2>Welcome to YarnHub!</h2>
-      <p class="success-congrats">Congratulations! Your account has been created successfully.</p>
-      <p class="muted" id="new-member-id"></p>
-      <p class="success-copy">You are now part of a growing African community. Meet people, share ideas and start conversations.</p>
-      <button class="button primary enter-button" id="enter-homepage" type="button">ENTER TO HOMEPAGE</button>
-    </section>
-
-    <section class="services">
+        <section class="services">
       <div class="section-heading"><p class="eyebrow">EXPLORE THE COMMUNITY</p><h2>Our Services</h2></div>
       <div class="service-grid">
         <article class="service"><span>💬</span><h3>Forums</h3><p>Share thoughts and join conversations.</p></article>
@@ -101,71 +91,9 @@
       <div class="online-empty"><span class="online-dot"></span><span>YarnHub is getting ready for its first members</span></div>
     </section>
 
-    <section class="dashboard" id="dashboard" hidden>
-      <header class="member-top">
-        <a class="member-brand" href="#dashboard"><span class="brand-mark">Y</span> Yarn<span>Hub</span></a>
-        <div class="member-date" id="member-date"></div>
-        <nav class="member-nav" aria-label="Member links">
-          <a href="#inbox">Inbox <b id="inbox-count">(0)</b></a><a href="#friends">Friends</a><a href="#forums">Forum</a><a href="#chat">Chat</a><a href="#notifications">Notifications</a>
-        </nav>
-      </header>
-      <section class="daily-highlights">
-        <p>Member of the Day: <strong>Not selected yet</strong></p>
-        <p>Topic of the Day: <strong>Coming soon</strong></p>
-        <p>Club of the Week: <strong>Coming soon</strong></p>
-      </section>
-      <div class="member-greeting">
-        <h1 id="member-greeting">Welcome!</h1>
-        <p id="member-country"></p>
-      </div>
-      <section class="hub-section shout-section" id="shoutbox">
-        <h2>ShoutBox</h2>
-        <div class="empty-feed">No shouts yet. Your community conversation will appear here.</div>
-        <div class="section-links"><a href="#history">↗ History</a><span>|</span><a href="#shoutbox">📢 Shout</a></div>
-      </section>
-      <section class="hub-section menu-section" id="member-menu">
-        <h2>Menu</h2>
-        <button class="bonus-claim" id="bonus-claim" type="button">💠 TAKE BONUS CREDITS! <span id="bonus-status">Checking timer…</span></button>
-        <p class="bonus-balance">Your Bonus Credits: <strong id="bonus-balance">0</strong></p>
-        <div class="member-menu-list">
-          <a href="#farm">🌱 Community Farm</a>
-          <a href="#inbox">✉️ Inbox <small id="inbox-menu-count">[0 New Messages]</small></a>
-          <a href="#mms">✉️ MMs Inbox <small>(0 / 0)</small></a>
-          <a href="#friends">👥 Friends <small>[0|0]: 0 requests</small></a>
-          <a href="#clubs">🫂 Clubs</a>
-          <a href="#downloads">⬇️ Downloads</a>
-          <a href="#news">📰 African News</a>
-          <a href="#supercity">🏙️ SuperCity</a>
-          <a href="#timeline">◉ Timeline</a>
-          <a href="#gold-coins">🪙 Gold Coins</a>
-        </div>
-      </section>
-      <section class="hub-section stats-section">
-        <h2>Online Stats</h2>
-        <p>Users: <strong id="users-count">—</strong> | Staff: <strong>Not set up</strong> | VIP: <strong>Not set up</strong></p>
-      </section>
-      <section class="sms-section">
-        <h2>Random Creative SMS</h2>
-        <blockquote id="creative-sms">“A good conversation can turn a stranger into a friend.”</blockquote>
-      </section>
-      <section class="hub-section">
-        <h2>Latest Actions</h2>
-        <div class="empty-feed">Member activity will appear here when members start interacting.</div>
-      </section>
-      <section class="hub-section posts-section">
-        <h2>Latest Posts</h2>
-        <p><strong>Latest community posts</strong></p>
-        <div class="empty-feed">No posts yet. Be the first to start a conversation.</div>
-      </section>
-      <section class="subscribe-section">
-        <h2>Stay connected with YarnHub</h2>
-        <p>Africa connects here. More community updates coming soon.</p>
-      </section>
-      <footer class="member-footer"><a href="#dashboard">Home</a> · <a href="#help">Help</a> · <a href="#settings">Settings</a> · <a href="#stats">Stats</a> · <button id="logout-button" type="button">Logout</button></footer>
-    </section>
   </main>
 
   <footer><a href="#terms">Terms</a><a href="#privacy">Privacy</a><a href="mailto:hello@yarnhub.example">Contact</a><p>© <span id="year"></span> YarnHub. Africa connects here.</p></footer>
-  <script type="module" src="app.js?v=20261209-dashboard1"></script>
+  <script type="module" src="app.js?v=20261209-separated1"></script>
 </body>
 </html>
