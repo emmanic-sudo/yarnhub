@@ -365,3 +365,21 @@
 .member-page .member-footer a,.member-page .member-footer button{color:#fff;text-decoration:none}
 .member-page .member-footer button{font-size:inherit}
 @media(max-width:600px){.member-page .dashboard{width:100%;margin:0 auto 12px;border-left:4px dotted #fff;border-right:4px dotted #fff}.member-page .member-top{padding:8px 6px}.member-page .member-nav{line-height:1.6}.member-page .member-nav a{font-size:.96rem}.member-page .member-day-row{grid-template-columns:26px minmax(0,1fr) auto}.member-page .member-day-country{display:none}.member-page .shout-section{margin-top:180px}}
+
+
+/* Member of the Day: expandable Top 10 and competition information */
+.member-page .member-day-heading{margin-bottom:6px}
+.member-page .member-day-actions{display:flex;align-items:flex-start;gap:8px;margin:5px 0 8px}
+.member-page .member-day-expand,.member-page .member-day-more{flex:1;min-width:0;background:#f8f7fc;border:1px solid #b8b8c8;color:#8b16bd}
+.member-page .member-day-expand>summary,.member-page .member-day-more>summary{padding:7px 8px;color:#8b16bd;font-weight:bold;cursor:pointer;list-style-position:inside;text-align:center}
+.member-page .member-day-expand[open],.member-page .member-day-more[open]{flex-basis:100%}
+.member-page .member-day-list{padding:0 5px 6px}
+.member-page .member-day-info{padding:7px 9px;background:#f4ceca;color:#8f2118;font-size:.84rem}
+.member-page .member-day-info h3{margin:2px 0 6px;color:#8b16bd;font-size:.94rem}
+.member-page .member-day-info p{margin:5px 0}
+.member-page .member-day-info .daily-prizes{color:#8b16bd}
+.member-page .daily-coming-soon{display:grid;grid-template-columns:1fr;gap:5px;margin:7px 0 0}
+.member-page .daily-topic,.member-page .daily-club{padding:7px 5px;background:#d9f8eb;border:1px solid #83e95c;border-radius:6px;text-align:center;color:green;font-weight:bold}
+.member-page .daily-topic p,.member-page .daily-club p{margin:0}
+.member-page .daily-topic strong,.member-page .daily-club strong{color:#8b16bd}
+@media(max-width:600px){.member-page .member-day-actions{gap:6px}.member-page .member-day-expand>summary,.member-page .member-day-more>summary{font-size:.86rem;padding:7px 3px}}
