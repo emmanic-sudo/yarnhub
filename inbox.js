@@ -1,0 +1,59 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
+const $=s=>document.querySelector(s),list=$("#conversation-list"),search=$("#conversation-search"),chatEmpty=$("#chat-empty"),chatActive=$("#chat-active"),chatMessages=$("#chat-messages"),dialog=$("#new-chat-dialog"),uid=$("#new-chat-user"),newError=$("#new-chat-error"),form=$("#message-form"),textBox=$("#message-text");
+let user,profiles=new Map(),conversations=[],active=null,filter="all",channel=null;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials=s=>String(s||"?").slice(0,1).toUpperCase();
+const fmt=d=>new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}).format(new Date(d));
+async function loadConversations(){
+ const {data,error}=await supabase.from("conversations").select("id,user_one,user_two,last_message_at,created_at").order("last_message_at",{ascending:false});
+ if(error){list.innerHTML='<p class="inbox-empty">Could not load inbox: '+esc(error.message)+'</p>';return;}
+ conversations=data||[];const ids=[...new Set(conversations.map(c=>c.user_one===user.id?c.user_two:c.user_one))];
+ if(ids.length){const {data:ps}=await supabase.from("profiles").select("id,username,display_name,avatar_url,country").in("id",ids);(ps||[]).forEach(p=>profiles.set(p.id,p));}
+ const cids=conversations.map(c=>c.id);let lastBy={},unreadBy={};
+ if(cids.length){const {data:ms}=await supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,read_at").in("conversation_id",cids).order("created_at",{ascending:false}).limit(300);(ms||[]).forEach(m=>{if(!lastBy[m.conversation_id])lastBy[m.conversation_id]=m;if(m.sender_id!==user.id&&!m.read_at)unreadBy[m.conversation_id]=(unreadBy[m.conversation_id]||0)+1;});}
+ conversations=conversations.map(c=>({...c,otherId:c.user_one===user.id?c.user_two:c.user_one,last:lastBy[c.id],unread:unreadBy[c.id]||0}));
+ renderList();const total=Object.values(unreadBy).reduce((a,b)=>a+b,0);document.title=total?"("+total+") Inbox — YarnHub":"Inbox — YarnHub";
+}
+function renderList(){
+ const q=search.value.trim().toLowerCase();
+ const rows=conversations.filter(c=>{const p=profiles.get(c.otherId)||{},name=(p.display_name||p.username||"Member").toLowerCase();return (!q||name.includes(q)||String(p.username||"").includes(q))&&(filter==="all"||(filter==="unread"&&c.unread>0)||(filter==="sent"&&c.last?.sender_id===user.id));});
+ if(!rows.length){list.innerHTML='<p class="inbox-empty">No conversations here yet. Start a new message to say hello.</p>';return;}
+ list.innerHTML=rows.map(c=>{const p=profiles.get(c.otherId)||{},name=p.display_name||p.username||"YarnHub member",preview=c.last?.deleted_for_everyone_at?"This message was deleted":(c.last?.body||"Photo");return '<button class="conversation-row '+(active?.id===c.id?"selected":"")+'" data-id="'+c.id+'"><span class="avatar-circle">'+esc(initials(name))+'</span><span class="conversation-meta"><strong>'+esc(name)+'</strong><small>'+esc(preview)+'</small></span><span class="conversation-side">'+(c.unread?'<b class="unread-pill">'+c.unread+'</b>':"")+'<small>'+(c.last?fmt(c.last.created_at):"")+'</small></span></button>';}).join("");
+ list.querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>openConversation(b.dataset.id)));
+}
+async function openConversation(id){
+ active=conversations.find(c=>c.id===id);if(!active)return;const p=profiles.get(active.otherId)||{};$("#chat-name").textContent=p.display_name||p.username||"YarnHub member";$("#chat-status").textContent=p.username?"@"+p.username+(p.country?" · "+p.country:""):"YarnHub member";chatEmpty.hidden=true;chatActive.hidden=false;renderList();await loadMessages();
+ if(channel)await supabase.removeChannel(channel);
+ channel=supabase.channel("inbox-"+id).on("postgres_changes",{event:"*",schema:"public",table:"messages",filter:"conversation_id=eq."+id},()=>loadMessages()).subscribe();
+}
+async function loadMessages(){
+ if(!active)return;const {data,error}=await supabase.from("messages").select("id,sender_id,body,image_path,created_at,read_at,delivered_at,deleted_for_everyone_at").eq("conversation_id",active.id).order("created_at",{ascending:true}).limit(150);
+ if(error){chatMessages.innerHTML='<p class="inbox-empty">Could not load messages.</p>';return;}
+ const rows=data||[],incoming=rows.filter(m=>m.sender_id!==user.id&&!m.read_at);
+ if(incoming.length)await supabase.from("messages").update({read_at:new Date().toISOString(),delivered_at:new Date().toISOString()}).in("id",incoming.map(m=>m.id));
+ const html=[];
+ for(const m of rows){const mine=m.sender_id===user.id;let body=esc(m.body).replace(/\n/g,"<br>"),photo="";
+ if(m.image_path){const {data:signed}=await supabase.storage.from("inbox-media").createSignedUrl(m.image_path,3600);if(signed?.signedUrl)photo='<img class="message-photo" src="'+esc(signed.signedUrl)+'" alt="Shared image">';}
+ const content=m.deleted_for_everyone_at?'<em>This message was deleted.</em>':photo+'<div>'+body+'</div>';
+ html.push('<article class="message '+(mine?"mine":"theirs")+'"><div class="message-bubble">'+content+'</div><div class="message-meta">'+fmt(m.created_at)+' '+(mine&&!m.deleted_for_everyone_at?"· "+(m.read_at?"Seen":m.delivered_at?"Delivered":"Sent"):"")+' <button class="message-menu" data-message="'+m.id+'" aria-label="Message options">•••</button></div></article>');
+ }
+ chatMessages.innerHTML=html.join("")||'<p class="inbox-empty">No messages yet. Send the first hello!</p>';chatMessages.scrollTop=chatMessages.scrollHeight;chatMessages.querySelectorAll("[data-message]").forEach(b=>b.addEventListener("click",()=>messageOptions(b.dataset.message)));await loadConversations();
+}
+async function messageOptions(id){
+ const choice=prompt("Message options:\n1. Delete for me\n2. Delete for everyone\n3. Report message\nEnter 1, 2 or 3");if(!choice)return;
+ if(choice==="1"){const {error}=await supabase.from("message_hidden").insert({message_id:id,user_id:user.id});if(error)alert(error.message);}
+ else if(choice==="2"){if(!confirm("Delete this message for everyone? The chat will show 'This message was deleted.'"))return;const {error}=await supabase.from("messages").update({deleted_for_everyone_at:new Date().toISOString(),body:"",image_path:null}).eq("id",id);if(error)alert(error.message);}
+ else if(choice==="3"){const reason=prompt("Why are you reporting this message?");if(!reason)return;const {error}=await supabase.from("message_reports").insert({message_id:id,reporter_id:user.id,reason:reason.slice(0,120)});alert(error?"Could not send report: "+error.message:"Report sent to YarnHub moderators.");}
+ await loadMessages();
+}
+form.addEventListener("submit",async e=>{e.preventDefault();if(!active)return;const body=textBox.value.trim();if(!body)return;const button=form.querySelector('button[type=submit]');button.disabled=true;try{const {error}=await supabase.from("messages").insert({conversation_id:active.id,sender_id:user.id,body});if(error)throw error;textBox.value="";await loadMessages();}catch(err){alert("Message not sent: "+err.message);}finally{button.disabled=false;textBox.focus();}});
+$("#new-message").addEventListener("click",()=>{uid.value="";newError.textContent="";dialog.showModal();});
+$("#new-chat-form").addEventListener("submit",async e=>{e.preventDefault();const username=uid.value.trim().toLowerCase();if(!/^[a-z][a-z0-9_-]{3,19}$/.test(username)){newError.textContent="Enter a valid YarnHub UserID.";return;}const btn=$("#start-chat");btn.disabled=true;newError.textContent="Finding member…";try{const {data:target,error}=await supabase.from("profiles").select("id,username,display_name,avatar_url,country").eq("username",username).maybeSingle();if(error)throw error;if(!target)throw new Error("We couldn't find that UserID.");if(target.id===user.id)throw new Error("You cannot message yourself.");profiles.set(target.id,target);
+ const {data:existing,error:findError}=await supabase.from("conversations").select("id").or("and(user_one.eq."+user.id+",user_two.eq."+target.id+"),and(user_one.eq."+target.id+",user_two.eq."+user.id+")").maybeSingle();if(findError)throw findError;let cid=existing?.id;
+ if(!cid){const {data:created,error:createError}=await supabase.from("conversations").insert({user_one:user.id,user_two:target.id,created_by:user.id}).select("id").single();if(createError)throw createError;cid=created.id;}
+ dialog.close();await loadConversations();await openConversation(cid);
+ }catch(err){newError.textContent=err.message||"Could not start conversation.";}finally{btn.disabled=false;}});
+$("#block-user").addEventListener("click",async()=>{if(!active)return;const p=profiles.get(active.otherId)||{};if(!confirm("Block "+(p.username||"this member")+"? They will not be able to send you messages."))return;const {error}=await supabase.from("user_blocks").insert({blocker_id:user.id,blocked_id:active.otherId});if(error)alert(error.message);else alert("Member blocked.");});
+search.addEventListener("input",renderList);document.querySelectorAll(".inbox-tabs button").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;document.querySelectorAll(".inbox-tabs button").forEach(x=>x.classList.toggle("active",x===b));renderList();}));
+const {data:{session}}=await supabase.auth.getSession();if(!session){location.replace("index.html");throw new Error("Login required");}user=session.user;await loadConversations();
