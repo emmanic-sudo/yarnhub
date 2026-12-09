@@ -15,7 +15,7 @@ const {data:{session}}=await supabase.auth.getSession();
 if(!session){window.location.replace("index.html");throw new Error("Sign in required");}
 const {data:profile,error:profileError}=await supabase.from("profiles").select("username,display_name,country").eq("id",session.user.id).single();
 if(profileError){document.body.innerHTML="<p>We could not load your YarnHub profile. Please return to login.</p>";throw profileError;}
-const hour=new Date().getHours();const greetingLine=hour>=22||hour<5?"You night owl!":hour<12?"Good morning!":hour<17?"Good afternoon!":"Good evening!";greeting.textContent=greetingLine+" "+(profile.display_name||profile.username)+"!";
+const hour=new Date().getHours();const greetingLine=hour>=22||hour<5?"You night owl!":hour<12?"Good morning!":hour<17?"Good afternoon!":"Good evening!";greeting.replaceChildren(document.createTextNode(greetingLine+" "));const greetingUser=document.createElement("a");greetingUser.className="greeting-profile-link";greetingUser.href="profile.html?username="+encodeURIComponent(profile.username);greetingUser.textContent=profile.display_name||profile.username;greeting.append(greetingUser,document.createTextNode("!"));
 countryLabel.textContent="@"+profile.username+(profile.country?" · "+profile.country:"");
 const {count:unreadInboxCount}=await supabase.from("messages").select("id",{count:"exact",head:true}).neq("sender_id",session.user.id).is("read_at",null);
 const unreadLabel=unreadInboxCount?"("+unreadInboxCount+" New)":"(0)";
