@@ -510,3 +510,5 @@
 .gold-info-card input:not([type=checkbox]),.gold-info-card select{display:block;width:100%;box-sizing:border-box;margin:7px 0 12px;padding:11px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
 .gold-info-card label{font-size:.85rem;font-weight:700}
 .gold-info-card .gold-claim-button{width:100%;margin-top:4px}
+
+.profile-vip-badge{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:6px auto 10px;padding:6px 13px;border:1px solid #d2ae58;border-radius:999px;background:linear-gradient(135deg,#173c2b,#10251f);color:#f0d184;font-size:.72rem;font-weight:900;letter-spacing:.1em;box-shadow:0 4px 14px #0002}
