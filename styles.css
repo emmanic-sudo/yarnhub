@@ -247,3 +247,14 @@
 .wallet-history-row span{color:var(--muted);overflow-wrap:anywhere}
 .wallet-history-row strong{color:var(--green);white-space:nowrap}
 @media(max-width:600px){.wallet-history-grid{grid-template-columns:1fr}}
+
+
+/* Keep the daily Top 10 inside the Member of the Day feature */
+.member-day-section{padding:12px;background:#13241f;border:1px solid var(--line);border-radius:16px}
+.member-day-section .daily-highlights{margin:0 0 10px;padding:12px;background:#d9f8e9;border:2px solid #8de36c;border-radius:12px;text-align:center;color:#17613b}
+.member-day-section .daily-highlight-main{font-size:1.05rem}
+.member-day-section .daily-highlights p{margin:4px 0}
+.member-day-section .daily-highlights strong{color:#8b16bd}
+.member-day-section .member-day-list{margin:10px 0}
+.member-day-section .daily-coming-soon{margin:12px 0 0;padding:10px;background:#f3f0e8;border-color:#d8cba9;color:#66553a}
+.member-day-section .daily-prizes{margin-top:12px}
