@@ -5,27 +5,102 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10251f">
 <title>Member Profile | YarnHub</title>
-<link rel="stylesheet" href="styles.css?v=20261209-profile-links">
+<link rel="stylesheet" href="styles.css?v=20261209-member-profile">
 </head>
-<body class="member-page">
-<main class="dashboard">
+<body class="member-page profile-page">
+<main class="dashboard profile-shell">
 <header class="member-top">
-<a class="member-brand" href="dashboard.html">Yarn<span>Hub</span></a>
-<nav class="member-nav"><a href="dashboard.html">Home</a><a href="friends.html">Friends</a><a href="inbox.html">Inbox</a></nav>
+  <a class="member-brand" href="dashboard.html">Yarn<span>Hub</span></a>
+  <nav class="member-nav" aria-label="Member navigation">
+    <a href="dashboard.html">Home</a><a href="inbox.html">Inbox</a><a href="friends.html">Friends</a><a href="forum.html">Forum</a>
+  </nav>
 </header>
-<section class="hub-section" id="profile-card">
-<h2>Member Profile</h2>
-<p id="profile-loading">Loading profile…</p>
-<div id="profile-content" hidden>
-<div id="profile-avatar" class="profile-avatar" hidden></div>
-<h1 id="profile-name"></h1>
-<p id="profile-userid"></p>
-<p id="profile-country"></p>
-</div>
-<p id="profile-error" role="status" hidden></p>
+<section class="profile-titlebar"><h1 id="profile-title">Member's Profile</h1><p id="profile-where">YarnHub community member</p></section>
+<section class="profile-intro">
+  <div class="profile-rank" id="profile-rank">✦ YarnHub Member ✦</div>
+  <div class="profile-avatar-wrap"><img id="profile-avatar" alt="Member profile picture" hidden><div id="profile-avatar-fallback" class="profile-avatar-fallback">Y</div></div>
+  <h2 id="profile-display-name">Loading profile…</h2>
+  <p class="profile-handle" id="profile-handle"></p>
+  <p class="profile-mood" id="profile-mood"></p>
+  <p class="profile-bio" id="profile-bio"></p>
+  <div class="profile-actions" id="profile-actions" hidden>
+    <a class="profile-action" id="profile-pm" href="inbox.html">✉ Send PM</a>
+    <button class="profile-action" id="profile-poke" type="button">👉 Poke</button>
+    <button class="profile-action" id="profile-hug" type="button">🤍 Hug</button>
+    <button class="profile-action profile-love" id="profile-love" type="button">🧡 Give Love</button>
+  </div>
+  <p class="profile-status" id="profile-status" role="status"></p>
 </section>
-<footer class="member-footer"><a href="dashboard.html">Home</a></footer>
+<section class="profile-card profile-motto" id="motto-section" hidden><h2 id="profile-motto-title"></h2><p id="profile-motto"></p></section>
+<section class="profile-card">
+  <h2>Member Status</h2>
+  <div class="profile-stats-grid">
+    <div><strong>Topics</strong><span id="stat-topics">—</span></div>
+    <div><strong>Replies</strong><span id="stat-replies">—</span></div>
+    <div><strong>Friends</strong><span id="stat-friends">—</span></div>
+    <div><strong>People Like</strong><span id="stat-likes">0</span></div>
+    <div><strong>Love</strong><span id="stat-love">0</span></div>
+    <div><strong>Profile Views</strong><span id="stat-views">—</span></div>
+    <div><strong>Joined</strong><span id="stat-joined">—</span></div>
+    <div><strong>Country</strong><span id="stat-country">—</span></div>
+  </div>
+</section>
+<section class="profile-card">
+  <h2>Personal Information</h2>
+  <div class="profile-info-list" id="profile-info-list"><p class="profile-empty">Loading member information…</p></div>
+  <div id="profile-edit-area" hidden>
+    <details class="profile-edit">
+      <summary id="profile-edit-summary">✎ Edit My Profile</summary>
+      <form id="profile-edit-form" class="profile-edit-form">
+        <label>Display name<input name="display_name" maxlength="50"></label>
+        <label>Country<input name="country" maxlength="80"></label>
+        <label>Profile picture URL<input name="avatar_url" type="url" maxlength="500" placeholder="https://…"></label>
+        <label>City<input name="city" maxlength="80"></label>
+        <label>Mood<input name="mood" maxlength="100"></label>
+        <label>Real name<input name="real_name" maxlength="100"></label>
+        <label>Profile title / motto<input name="motto" maxlength="160"></label>
+        <label>Likes<input name="likes_text" maxlength="300"></label>
+        <label>Dislikes<input name="dislikes_text" maxlength="300"></label>
+        <label>Good habits<textarea name="good_habits" maxlength="500" rows="2"></textarea></label>
+        <label>Bad habits<textarea name="bad_habits" maxlength="500" rows="2"></textarea></label>
+        <label>Music<textarea name="music" maxlength="300" rows="2"></textarea></label>
+        <label>Sport<input name="sport" maxlength="120"></label>
+        <label>Profession<input name="profession" maxlength="120"></label>
+        <label>About Me<textarea name="about_me" maxlength="1500" rows="4"></textarea></label>
+        <button class="profile-save" type="submit">Save Profile</button>
+        <p id="profile-edit-status" role="status"></p>
+      </form>
+    </details>
+  </div>
+</section>
+<section class="profile-card">
+  <h2>Member's Property</h2>
+  <div class="profile-property-links">
+    <a href="#guestbook">Guestbook</a><a href="#latest-actions">Latest Actions</a><a href="friends.html">Friends</a><a href="forum.html">Forum Posts</a>
+  </div>
+  <p class="profile-coming">Personal Album · Clubs · Blogs · More Info — Coming soon</p>
+</section>
+<section class="profile-card" id="latest-actions">
+  <h2 id="latest-actions-title">Member's Latest Actions</h2>
+  <div id="profile-latest-actions" class="profile-feed"><p class="profile-empty">No public activity to show yet.</p></div>
+  <a class="profile-text-link" id="profile-timeline" href="forum.html">[ TIMELINE / FORUM ]</a>
+</section>
+<section class="profile-card" id="guestbook">
+  <h2 id="guestbook-title">Guestbook</h2>
+  <form id="guestbook-form" class="guestbook-form" hidden>
+    <label for="guestbook-message">Leave a message</label>
+    <textarea id="guestbook-message" rows="3" maxlength="1000" placeholder="Write a friendly message…"></textarea>
+    <button class="profile-save" type="submit">Sign Guestbook</button>
+    <p id="guestbook-status" role="status"></p>
+  </form>
+  <div id="guestbook-entries" class="profile-feed"><p class="profile-empty">Loading guestbook…</p></div>
+</section>
+<section class="profile-card" id="profile-tabs">
+  <h2>Profile Information</h2>
+  <div class="profile-property-links"><a href="#profile-info-list">Basic Info</a><a href="#profile-info-list">Site Info</a><a href="#profile-info-list">Personal Info</a></div>
+</section>
+<footer class="member-footer"><a href="dashboard.html">⌂ Home</a> · <a href="friends.html">Friends</a> · <a href="forum.html">Forum</a></footer>
 </main>
-<script type="module" src="profile.js?v=20261209-profile-links"></script>
+<script type="module" src="profile.js?v=20261209-member-profile"></script>
 </body>
 </html>
