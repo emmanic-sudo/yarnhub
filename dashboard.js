@@ -69,12 +69,12 @@ function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.classNa
 await loadWalletHistory();
 bonusButton.addEventListener("click",async()=>{
   bonusButton.disabled=true;bonusStatus.textContent="Collecting…";
-  try{const result=await callBonus("claim");bonusBalance.textContent=Number(result?.balance??0).toLocaleString();await refreshBonus("status");if(result?.ok){bonusStatus.textContent="200 Credits added · +3 points";await loadMemberDay();}else bonusStatus.textContent="Not ready yet.";}
+  try{const result=await callBonus("claim");bonusBalance.textContent=Number(result?.balance??0).toLocaleString();await refreshBonus("status");if(result?.ok){bonusStatus.textContent="200 Credits added · +3 points";await loadMemberDay();await loadWalletHistory();}else bonusStatus.textContent="Not ready yet.";}
   catch(e){bonusStatus.textContent=e.message||"Try again.";bonusButton.disabled=false;}
 });
 goldButton.addEventListener("click",async()=>{
   goldButton.disabled=true;goldStatus.textContent="Collecting…";
-  try{const result=await callBonus("gold_claim");goldBalance.textContent=Number(result?.balance??0).toLocaleString();await refreshGold("gold_status");if(result?.ok){goldStatus.textContent="3 Gold Coins added · +2 points";await loadMemberDay();}else goldStatus.textContent="Not ready yet.";}
+  try{const result=await callBonus("gold_claim");goldBalance.textContent=Number(result?.balance??0).toLocaleString();await refreshGold("gold_status");if(result?.ok){goldStatus.textContent="3 Gold Coins added · +2 points";await loadMemberDay();await loadWalletHistory();}else goldStatus.textContent="Not ready yet.";}
   catch(e){goldStatus.textContent=e.message||"Try again.";goldButton.disabled=false;}
 });
 $("#logout-button").addEventListener("click",async()=>{
