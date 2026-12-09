@@ -89,3 +89,47 @@
 .member-footer a,.member-footer button{color:white}
 .member-footer button{background:transparent;border:0;font:inherit;cursor:pointer}
 @media(max-width:600px){.dashboard{margin:8px -8px 0;width:calc(100% + 16px);font-size:16px}.member-date{float:none;padding:4px 0 0}.member-nav{gap:4px 7px}.daily-highlights{font-size:.9rem}.member-menu-list a{font-size:1rem}.hub-section{margin-left:4px;margin-right:4px}}
+
+/* YarnHub's own forest-green, warm-gold member identity */
+.member-page{background:radial-gradient(ellipse at 50% -20%,#234638 0,transparent 48%),#0b1714;color:#f4f7f4}
+.member-page .site-header{border-bottom-color:#ffffff18}
+.member-page .dashboard{max-width:760px;margin:20px auto;padding:0;background:#10231c;border:1px solid #365344;border-radius:18px;color:#edf4ee;box-shadow:0 18px 55px #0003;overflow:hidden;font-size:16px}
+.member-top{background:linear-gradient(120deg,#103d31,#1b5a45);padding:16px}
+.member-brand{display:inline-flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:1.3rem;font-weight:900}
+.member-brand span:last-child{color:#f0c66b}
+.member-date{float:right;padding-top:10px;font-size:.84rem;color:#d6e9dd}
+.member-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.member-nav a{color:#f4f7f4;text-decoration:none;padding:5px 8px;border-radius:7px;background:#ffffff12;font-size:.9rem}
+.member-nav a:first-child{color:#f0c66b}
+.daily-highlights{margin:12px;padding:14px;background:#17392d;border:1px solid #4c765c;border-radius:13px;text-align:center;color:#c9e9d2;font-weight:750}
+.daily-highlights p{margin:4px}
+.daily-highlights strong{color:#f0c66b}
+.hub-welcome{margin:12px;padding:20px 14px;text-align:center;background:linear-gradient(135deg,#1a4938,#132c23);border:1px solid #4a7158;border-radius:14px}
+.hub-welcome-kicker{margin:0 0 6px;color:#e7c36f;font-size:.72rem;font-weight:850;letter-spacing:.15em}
+.hub-welcome h1{margin:0;color:#fff;font-size:1.55rem}
+.hub-welcome-copy{margin:5px 0;color:#c3d7ca}
+.hub-section{margin:12px;padding:0 10px 12px;background:#142a21;border:1px solid #365344;border-radius:12px}
+.hub-section h2{margin:0 -10px 10px;padding:10px;background:#1c3c2e;border-bottom:1px solid #b68b43;color:#f0cf83;text-align:left;font-size:1.05rem;letter-spacing:0}
+.empty-feed{padding:14px;background:#0d1e17;border:1px solid #304a3c;border-radius:9px;color:#afc4b6;min-height:54px}
+.section-links{display:flex;justify-content:center;gap:12px;padding:14px 0 0}
+.section-links a,.member-menu-list a{color:#e8c36e;text-decoration:none}
+.bonus-claim{width:100%;border:1px solid #a77c35;border-radius:9px;background:#e8c36e;text-align:left;padding:12px;color:#18251d;font:inherit;font-weight:900;cursor:pointer}
+.bonus-claim span{display:block;font-size:.82rem;font-weight:700;color:#3e4b40}
+.bonus-claim:disabled{opacity:1;cursor:default}
+.bonus-balance{color:#c7d9cd}
+.bonus-balance strong,.stats-section strong{color:#f0c66b}
+.member-menu-list{display:grid;gap:5px}
+.member-menu-list a{padding:8px;border-bottom:1px solid #ffffff12}
+.member-menu-list small{color:#b9c9be}
+.sms-section{text-align:center;padding:14px}
+.sms-section h2{color:#f0c66b}
+.sms-section blockquote{margin:0;padding:12px;background:#142a21;border:1px solid #365344;border-radius:9px;color:#e3ece5;text-align:left}
+.posts-section p{color:#f0c66b}
+.subscribe-section{text-align:center;padding:18px;color:#c6d8cc}
+.member-footer{background:#103d31;color:#fff;padding:16px;text-align:center}
+.member-footer a,.member-footer button{color:#f0c66b}
+.member-footer button{background:transparent;border:0;font:inherit;cursor:pointer}
+.separate-welcome{margin:55px auto;text-align:center;max-width:560px}
+.separate-welcome h1{margin:0 0 12px;font-size:clamp(2rem,7vw,2.8rem)}
+.separate-welcome .enter-button{width:100%;text-decoration:none}
+@media(max-width:700px){.member-page .dashboard{margin:10px 0;border-radius:12px}.member-date{float:none;padding:5px 0 0}.member-nav{gap:5px}.member-nav a{font-size:.82rem}.hub-section{margin:9px}.daily-highlights{margin:9px}.hub-welcome{margin:9px}}
