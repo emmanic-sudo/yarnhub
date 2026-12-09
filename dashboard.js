@@ -24,7 +24,14 @@ const paintDate=()=>$("#member-date").textContent=new Intl.DateTimeFormat(undefi
 paintDate();setInterval(paintDate,60000);
 const messages=["A good conversation can turn a stranger into a friend.","Your story matters. Share it with kindness.","Across every border, a friendly hello brings us closer.","Respect is the language every community understands."];
 $("#creative-sms").textContent="“"+messages[Math.floor(Math.random()*messages.length)]+"”";
-const {count}=await supabase.from("profiles").select("id",{count:"exact",head:true});usersCount.textContent=count==null?"—":String(count);
+const [{count:userTotal,error:userCountError},{data:staffRows,error:staffError},{data:vipRows,error:vipError}]=await Promise.all([
+  supabase.from("profiles").select("id",{count:"exact",head:true}),
+  supabase.rpc("yarnhub_list_staff_members"),
+  supabase.rpc("yarnhub_list_vip_members")
+]);
+usersCount.textContent=userCountError?"—":String(userTotal??0);
+$("#staff-count").textContent=staffError?"—":String(staffRows?.length??0);
+$("#vip-count").textContent=vipError?"—":String(vipRows?.length??0);
 
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 $("#logout-button").addEventListener("click",async()=>{
