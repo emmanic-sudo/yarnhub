@@ -1,20 +1,101 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
 const $=s=>document.querySelector(s);
-const username=new URLSearchParams(location.search).get("username");
-const loading=$("#profile-loading"),content=$("#profile-content"),errorBox=$("#profile-error");
-function showError(message){loading.hidden=true;errorBox.hidden=false;errorBox.textContent=message;}
-if(!username){showError("No member was selected.");}
-else{
- const {data,error}=await supabase.from("profiles").select("id,username,display_name,country,avatar_url").eq("username",username).maybeSingle();
- if(error||!data){showError("This member profile could not be found.");}
- else{
-  loading.hidden=true;content.hidden=false;
-  $("#profile-name").textContent=data.display_name||data.username;
-  $("#profile-userid").textContent="@"+data.username;
-  $("#profile-country").textContent=data.country||"";
-  const avatar=$("#profile-avatar");
-  if(data.avatar_url){const img=document.createElement("img");img.src=data.avatar_url;img.alt="";img.loading="lazy";img.className="profile-avatar-image";avatar.append(img);avatar.hidden=false;}
-  document.title=(data.display_name||data.username)+" | YarnHub";
- }
+const params=new URLSearchParams(location.search);
+const username=(params.get("username")||"").trim().toLowerCase();
+let viewer=null,member=null,details={},isOwner=false;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
+function infoRow(label,value){if(!value)return;const p=el("p","profile-info-row");const b=el("strong","",label+": ");p.append(b,document.createTextNode(value));$("#profile-info-list").append(p);}
+function relativeDate(date){const sec=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/1000));if(sec<60)return "just now";if(sec<3600)return Math.floor(sec/60)+" minutes ago";if(sec<86400)return Math.floor(sec/3600)+" hours ago";return Math.floor(sec/86400)+" days ago";}
+function showStatus(s){$("#profile-status").textContent=s;}
+async function loadCounts(){
+ const [topics,replies,friends,loves,views]=await Promise.all([
+  supabase.from("forum_topics").select("id",{count:"exact",head:true}).eq("author_id",member.id),
+  supabase.from("forum_replies").select("id",{count:"exact",head:true}).eq("author_id",member.id),
+  supabase.from("friend_requests").select("id",{count:"exact",head:true}).eq("status","accepted").or("requester_id.eq."+member.id+",recipient_id.eq."+member.id),
+  supabase.from("profile_loves").select("actor_id",{count:"exact",head:true}).eq("profile_user_id",member.id),
+  viewer?supabase.from("member_profile_views").select("id",{count:"exact",head:true}).eq("profile_user_id",member.id):Promise.resolve({count:null})
+ ]);
+ $("#stat-topics").textContent=topics.count??"—";$("#stat-replies").textContent=replies.count??"—";$("#stat-friends").textContent=friends.count??"—";$("#stat-likes").textContent=loves.count??0;$("#stat-love").textContent=loves.count??0;$("#stat-views").textContent=views.count??"Sign in to view";
 }
+async function loadGuestbook(){
+ const box=$("#guestbook-entries");const {data,error}=await supabase.from("profile_guestbook").select("id,author_id,message,created_at").eq("profile_user_id",member.id).order("created_at",{ascending:false}).limit(20);
+ box.replaceChildren();if(error){box.append(el("p","profile-empty","Guestbook is unavailable right now."));return;}
+ if(!data?.length){box.append(el("p","profile-empty","No guestbook messages yet."));return;}
+ const ids=[...new Set(data.map(x=>x.author_id))];const {data:authors}=await supabase.from("profiles").select("id,username,display_name").in("id",ids);const map=new Map((authors||[]).map(x=>[x.id,x]));
+ data.forEach(row=>{const article=el("article","guestbook-entry"),author=map.get(row.author_id);const p=el("p","");const a=el("a","profile-text-link",author?.display_name||author?.username||"YarnHub member");a.href="profile.html?username="+encodeURIComponent(author?.username||"");p.append(a,document.createTextNode(": "+row.message));article.append(p,el("small","",relativeDate(row.created_at)));if(viewer?.id===member.id||viewer?.id===row.author_id){const del=el("button","guestbook-delete","Delete");del.type="button";del.addEventListener("click",async()=>{const {error}=await supabase.from("profile_guestbook").delete().eq("id",row.id);if(error)alert(error.message);else loadGuestbook();});article.append(del);}box.append(article);});
+}
+async function loadActions(){
+ const box=$("#profile-latest-actions");const [topics,replies]=await Promise.all([
+  supabase.from("forum_topics").select("id,title,created_at").eq("author_id",member.id).order("created_at",{ascending:false}).limit(8),
+  supabase.from("forum_replies").select("id,topic_id,body,created_at").eq("author_id",member.id).order("created_at",{ascending:false}).limit(8)
+ ]);
+ const rows=[...(topics.data||[]).map(x=>({...x,kind:"topic"})),...(replies.data||[]).map(x=>({...x,kind:"reply"}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,10);
+ box.replaceChildren();if(!rows.length){box.append(el("p","profile-empty","No public forum activity yet."));return;}
+ rows.forEach(row=>{const p=el("p","profile-action-row");const a=el("a","profile-text-link",row.kind==="topic"?"Created topic: "+row.title:"Replied: "+String(row.body||"").slice(0,100));a.href=row.kind==="topic"?"forum.html?topic="+row.id:"forum.html?topic="+row.topic_id;p.append(a,document.createTextNode(" · "+relativeDate(row.created_at)));box.append(p);});
+}
+async function loadReactions(){
+ if(!viewer||isOwner){$("#profile-actions").hidden=isOwner;return;}
+ const {data}=await supabase.from("profile_loves").select("actor_id").eq("profile_user_id",member.id).eq("actor_id",viewer.id).maybeSingle();
+ $("#profile-love").textContent=data?"🧡 Love sent · Remove":"🧡 Give Love";
+ for(const type of ["poke","hug"]){const {data:r}=await supabase.from("profile_reactions").select("reaction").eq("profile_user_id",member.id).eq("actor_id",viewer.id).eq("reaction",type).maybeSingle();$("#profile-"+type).textContent=type==="poke"?(r?"👉 Poked":"👉 Poke"):(r?"🤍 Hug sent":"🤍 Hug");}
+}
+async function boot(){
+ if(!username){$("#profile-display-name").textContent="Member not found";$("#profile-status").textContent="No UserID was provided.";return;}
+ const {data:{session}}=await supabase.auth.getSession();viewer=session?.user||null;
+ const {data,error}=await supabase.from("profiles").select("id,username,display_name,country,bio,avatar_url,created_at").eq("username",username).maybeSingle();
+ if(error||!data){$("#profile-display-name").textContent="Profile not found";$("#profile-status").textContent="This member profile could not be found.";return;}
+ member=data;isOwner=viewer?.id===member.id;
+ const {data:extra}=await supabase.from("member_profile_details").select("*").eq("user_id",member.id).maybeSingle();details=extra||{};
+ document.title=(member.display_name||member.username)+"'s Profile | YarnHub";
+ $("#profile-title").textContent=(member.display_name||member.username)+"'s Profile";
+ $("#profile-display-name").textContent=member.display_name||member.username;$("#profile-handle").textContent="@"+member.username;$("#profile-where").textContent="YarnHub · "+(member.country||"Africa");
+ $("#profile-bio").textContent=member.bio||details.about_me||"Welcome to my YarnHub profile.";
+ $("#profile-mood").textContent=details.mood?"Mood: "+details.mood:"";
+ if(details.motto){$("#motto-section").hidden=false;$("#profile-motto-title").textContent=member.display_name||member.username;$("#profile-motto").textContent=details.motto;}
+ const avatar=$("#profile-avatar");if(member.avatar_url){avatar.src=member.avatar_url;avatar.hidden=false;$("#profile-avatar-fallback").hidden=true;}else{$("#profile-avatar-fallback").textContent=(member.display_name||member.username).slice(0,1).toUpperCase();}
+ $("#stat-country").textContent=member.country||"—";$("#stat-joined").textContent=new Date(member.created_at).toLocaleDateString();
+ $("#latest-actions-title").textContent=(member.display_name||member.username)+"'s Latest Actions";
+ $("#guestbook-title").textContent="Guestbook ("+member.username+")";
+ $("#profile-timeline").href="forum.html?author="+encodeURIComponent(member.username);
+ $("#profile-actions").hidden=isOwner;
+ if(!isOwner){$("#profile-pm").href="inbox.html?to="+encodeURIComponent(member.username);}
+ if(viewer&&!isOwner){await supabase.from("member_profile_views").insert({profile_user_id:member.id,viewer_id:viewer.id});}
+ $("#profile-edit-area").hidden=!isOwner;
+ if(isOwner)fillEditForm();
+ $("#guestbook-form").hidden=!viewer||isOwner;
+ await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions()]);
+ $("#profile-info-list").replaceChildren();
+ infoRow("Real Name",details.real_name);infoRow("City",details.city);infoRow("Country",member.country);infoRow("Likes",details.likes_text);infoRow("Dislikes",details.dislikes_text);infoRow("Good Habits",details.good_habits);infoRow("Bad Habits",details.bad_habits);infoRow("Music",details.music);infoRow("Sport",details.sport);infoRow("Profession",details.profession);infoRow("About Me",details.about_me||member.bio);
+ if(!$("#profile-info-list").children.length)$("#profile-info-list").append(el("p","profile-empty","This member has not added personal information yet."));
+}
+function fillEditForm(){
+ const f=$("#profile-edit-form");const vals={display_name:member.display_name,country:member.country,avatar_url:member.avatar_url,...details};
+ Object.entries(vals).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v||"";});
+}
+$("#profile-edit-form").addEventListener("submit",async e=>{
+ e.preventDefault();const f=e.currentTarget,btn=f.querySelector("button");btn.disabled=true;$("#profile-edit-status").textContent="Saving…";
+ const fd=new FormData(f),profileUpdate={display_name:String(fd.get("display_name")).trim()||member.username,country:String(fd.get("country")).trim(),avatar_url:String(fd.get("avatar_url")).trim()||null};
+ const detailFields=["real_name","city","mood","motto","likes_text","dislikes_text","good_habits","bad_habits","music","sport","profession","about_me"];
+ const detailUpdate={user_id:member.id};detailFields.forEach(k=>detailUpdate[k]=String(fd.get(k)||"").trim()||null);
+ const [p,d]=await Promise.all([supabase.from("profiles").update(profileUpdate).eq("id",member.id),supabase.from("member_profile_details").upsert(detailUpdate,{onConflict:"user_id"})]);
+ btn.disabled=false;if(p.error||d.error){$("#profile-edit-status").textContent="Could not save: "+(p.error||d.error).message;return;}
+ $("#profile-edit-status").textContent="Profile saved.";location.reload();
+});
+$("#guestbook-form").addEventListener("submit",async e=>{
+ e.preventDefault();const msg=$("#guestbook-message").value.trim();if(!msg)return;const btn=e.currentTarget.querySelector("button");btn.disabled=true;
+ const {error}=await supabase.from("profile_guestbook").insert({profile_user_id:member.id,author_id:viewer.id,message:msg});
+ btn.disabled=false;if(error){$("#guestbook-status").textContent=error.message;return;}$("#guestbook-message").value="";$("#guestbook-status").textContent="Guestbook message added.";await loadGuestbook();
+});
+$("#profile-love").addEventListener("click",async()=>{
+ if(!viewer){showStatus("Sign in to give love.");return;}const {data}=await supabase.from("profile_loves").select("actor_id").eq("profile_user_id",member.id).eq("actor_id",viewer.id).maybeSingle();
+ const result=data?await supabase.from("profile_loves").delete().eq("profile_user_id",member.id).eq("actor_id",viewer.id):await supabase.from("profile_loves").insert({profile_user_id:member.id,actor_id:viewer.id});
+ if(result.error)showStatus(result.error.message);else{await loadCounts();await loadReactions();showStatus(data?"Love removed.":"You gave love.");}
+});
+for(const type of ["poke","hug"])$("#profile-"+type).addEventListener("click",async()=>{
+ if(!viewer){showStatus("Sign in to send a "+type+".");return;}const {data}=await supabase.from("profile_reactions").select("reaction").eq("profile_user_id",member.id).eq("actor_id",viewer.id).eq("reaction",type).maybeSingle();
+ const result=data?await supabase.from("profile_reactions").delete().eq("profile_user_id",member.id).eq("actor_id",viewer.id).eq("reaction",type):await supabase.from("profile_reactions").insert({profile_user_id:member.id,actor_id:viewer.id,reaction:type});
+ if(result.error)showStatus(result.error.message);else{await loadReactions();showStatus(type==="poke"?"Poke sent!":"Hug sent!");}
+});
+boot();
