@@ -167,3 +167,33 @@
 .friend-empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed #385348;border-radius:12px}
 .friend-message{min-height:1.3em;color:var(--green);font-size:.88rem}
 @media(max-width:560px){.friends-shell{padding:0 12px}.friend-stats{gap:7px}.friend-stat{padding:10px}.friend-stat strong{font-size:1.3rem}.friend-card{align-items:flex-start;flex-wrap:wrap}.friend-actions{width:100%;justify-content:flex-start}.friend-search{flex-wrap:wrap}.friend-search input{flex-basis:100%}}
+
+
+/* YarnHub dual currency + Member of the Day */
+.section-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.section-title-row h2{margin:0}
+.daily-reset-label{font-size:.75rem;color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:5px 10px}
+.member-day-section{margin:18px 0}
+.member-day-list{display:grid;gap:7px;margin:14px 0}
+.member-day-row{display:grid;grid-template-columns:42px minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#0e1d17}
+.member-day-rank{color:var(--accent)}
+.member-day-name{font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.member-day-country{color:var(--muted);font-size:.78rem}
+.member-day-points{color:var(--green);white-space:nowrap}
+.daily-prizes{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.daily-prizes summary{cursor:pointer;color:var(--accent);font-weight:700}
+.prize-table-wrap{overflow-x:auto;margin-top:10px}
+.prize-table-wrap table{width:100%;border-collapse:collapse;font-size:.88rem}
+.prize-table-wrap th,.prize-table-wrap td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.wallet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 18px}
+.wallet-card{display:grid;grid-template-columns:38px minmax(0,1fr);gap:8px 10px;align-items:center;padding:15px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#192e25,#102019)}
+.wallet-icon{font-size:1.7rem;grid-row:span 2}
+.wallet-card>div{display:grid}
+.wallet-card>div small,.claim-points{font-size:.76rem;color:var(--muted)}
+.wallet-card>div strong{font-size:1.55rem;color:var(--accent)}
+.wallet-card .bonus-claim{grid-column:1/-1;width:100%;display:grid;gap:2px;padding:11px;border:0;border-radius:10px;background:var(--accent);color:#182119;font-weight:850;cursor:pointer}
+.wallet-card .bonus-claim span{font-size:.75rem;font-weight:600}
+.wallet-card .bonus-claim:disabled{opacity:.65;cursor:not-allowed}
+.wallet-card .gold-claim{background:linear-gradient(110deg,#f3d98f,#c18b34)}
+.claim-points{grid-column:1/-1;margin:0}
+@media(max-width:600px){.wallet-grid{grid-template-columns:1fr}.member-day-row{grid-template-columns:34px minmax(0,1fr) auto}.member-day-country{display:none}.member-day-points{font-size:.85rem}}
