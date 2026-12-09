@@ -2,14 +2,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
 const $=s=>document.querySelector(s);
 const bonusButton=$("#bonus-claim"),bonusStatus=$("#bonus-status"),bonusBalance=$("#bonus-balance");
-const goldButton=$("#gold-claim"),goldStatus=$("#gold-status"),goldBalance=$("#gold-balance");
 const usersCount=$("#users-count"),greeting=$("#member-greeting"),countryLabel=$("#member-country");
 function formatWait(seconds){const m=Math.floor(seconds/60),r=seconds%60;return m?m+"m "+String(r).padStart(2,"0")+"s":r+"s";}
 function paintTimer(data,status,button){const paint=()=>{const left=data?.next_available_at?Math.max(0,Math.ceil((new Date(data.next_available_at).getTime()-Date.now())/1000)):0;status.textContent=left?"Available in "+formatWait(left):"Ready to collect";button.disabled=left>0;};paint();return setInterval(paint,1000);}
-let bonusTicker=null,goldTicker=null;
+let bonusTicker=null;
 async function callBonus(action){const {data,error}=await supabase.functions.invoke("bonus-credit",{body:{action}});if(error)throw new Error(data?.error||"Reward service could not load.");return data;}
 async function refreshBonus(action="status"){const data=await callBonus(action);bonusBalance.textContent=Number(data?.balance??0).toLocaleString();if(bonusTicker)clearInterval(bonusTicker);bonusTicker=paintTimer(data,bonusStatus,bonusButton);return data;}
-async function refreshGold(action="gold_status"){const data=await callBonus(action);goldBalance.textContent=Number(data?.balance??0).toLocaleString();if(goldTicker)clearInterval(goldTicker);goldTicker=paintTimer(data,goldStatus,goldButton);return data;}
 
 const {data:{session}}=await supabase.auth.getSession();
 if(!session){window.location.replace("index.html");throw new Error("Sign in required");}
@@ -34,7 +32,7 @@ paintDate();setInterval(paintDate,60000);
 const messages=["A good conversation can turn a stranger into a friend.","Your story matters. Share it with kindness.","Across every border, a friendly hello brings us closer.","Respect is the language every community understands."];
 $("#creative-sms").textContent="“"+messages[Math.floor(Math.random()*messages.length)]+"”";
 const {count}=await supabase.from("profiles").select("id",{count:"exact",head:true});usersCount.textContent=count==null?"—":String(count);
-try{await refreshBonus("login");await refreshGold("gold_status");}catch(e){bonusStatus.textContent=e.message;goldStatus.textContent=e.message;}
+try{await refreshBonus("login");}catch(e){bonusStatus.textContent=e.message;}
 
 async function loadWalletHistory(){
  const {data,error}=await supabase.rpc("yarnhub_get_my_wallet_transactions");
@@ -59,11 +57,6 @@ bonusButton.addEventListener("click",async()=>{
   bonusButton.disabled=true;bonusStatus.textContent="Collecting…";
   try{const result=await callBonus("claim");bonusBalance.textContent=Number(result?.balance??0).toLocaleString();await refreshBonus("status");if(result?.ok){bonusStatus.textContent="200 Credits added · +3 points";await loadWalletHistory();}else bonusStatus.textContent="Not ready yet.";}
   catch(e){bonusStatus.textContent=e.message||"Try again.";bonusButton.disabled=false;}
-});
-goldButton.addEventListener("click",async()=>{
-  goldButton.disabled=true;goldStatus.textContent="Collecting…";
-  try{const result=await callBonus("gold_claim");goldBalance.textContent=Number(result?.balance??0).toLocaleString();await refreshGold("gold_status");if(result?.ok){goldStatus.textContent="3 Gold Coins added · +2 points";await loadWalletHistory();}else goldStatus.textContent="Not ready yet.";}
-  catch(e){goldStatus.textContent=e.message||"Try again.";goldButton.disabled=false;}
 });
 $("#logout-button").addEventListener("click",async()=>{
   try{await refreshBonus("logout");}catch(e){alert("Could not start your 30-minute reward wait. Check your connection and try again.");return;}
