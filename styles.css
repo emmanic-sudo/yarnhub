@@ -258,3 +258,47 @@
 .member-day-section .member-day-list{margin:10px 0}
 .member-day-section .daily-coming-soon{margin:12px 0 0;padding:10px;background:#f3f0e8;border-color:#d8cba9;color:#66553a}
 .member-day-section .daily-prizes{margin-top:12px}
+
+
+/* December 2026: compact classic WAP community dashboard layout */
+.member-page .dashboard{max-width:720px;margin:10px auto 24px;border-radius:8px;border-color:#42604e;font-size:15px}
+.member-page .member-top{padding:10px 12px 9px;background:linear-gradient(110deg,#104331,#1b6248)}
+.member-page .member-brand{font-size:1.16rem}
+.member-page .member-brand small{font-size:.68rem;font-weight:500;color:#d5e6d8}
+.member-page .member-date{font-size:.78rem;padding-top:7px}
+.member-page .member-nav{gap:4px 6px;margin-top:9px}
+.member-page .member-nav a{padding:3px 6px;border-radius:4px;background:transparent;text-decoration:underline;font-size:.84rem}
+.member-page .hub-welcome{margin:0;padding:11px 8px 8px;border:0;border-radius:0;background:#173629}
+.member-page .hub-welcome h1{font-size:1.1rem;color:#f2cf79}
+.member-page .hub-welcome-copy{font-size:.84rem;margin:2px 0;color:#d1e1d5}
+.member-page #member-country{font-size:.78rem;color:#b6cdbd}
+.member-page .member-day-section{margin:0;padding:8px 10px 10px;border:0;border-radius:0;background:#10271e}
+.member-page .daily-highlights{margin:0 0 7px;padding:6px 4px;border:0;border-radius:4px;background:#1c4431;color:#e7f3e9;font-size:.9rem;text-align:left}
+.member-page .daily-highlights p{margin:2px 0}
+.member-page .daily-highlights strong{color:#f1d17c}
+.member-page .daily-highlights .muted{font-size:.75rem;color:#b9d0c0}
+.member-page .member-day-list{display:grid;gap:3px;margin:6px 0}
+.member-page .member-day-row{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:7px;align-items:center;padding:5px 7px;background:#17372a;border-bottom:1px solid #345443;border-radius:3px;font-size:.82rem}
+.member-page .member-day-country{color:#a9c3b2}
+.member-page .member-day-points{color:#f0cc72}
+.member-page .daily-prizes{font-size:.78rem;color:#dce9df}
+.member-page .daily-coming-soon{margin:7px 0 0;padding:5px 7px;background:#17372a;border:0;text-align:left;font-size:.85rem}
+.member-page .hub-section{margin:8px 7px;padding:0 8px 8px;border-radius:5px;background:#142c21}
+.member-page .hub-section h2{margin:0 -8px 7px;padding:6px 8px;border:0;border-bottom:1px solid #a98545;border-radius:4px 4px 0 0;background:#1d4431;color:#f0d18a;text-align:left;font-size:.96rem}
+.member-page .empty-feed{min-height:0;padding:8px;background:#10231b;border:1px solid #2c4b3a;border-radius:3px;font-size:.82rem}
+.member-page .section-links{justify-content:flex-start;padding:7px 2px 0;font-size:.82rem}
+.member-page .menu-section{padding-bottom:8px}
+.member-page .wallet-grid{gap:7px}
+.member-page .wallet-card{padding:8px;border-radius:5px}
+.member-page .member-menu-list{gap:0}
+.member-page .member-menu-list a{padding:5px 2px;border-bottom:1px dotted #385444;font-size:.9rem}
+.member-page .stats-section p{font-size:.88rem}
+.member-page .sms-section{padding:8px 12px 12px}
+.member-page .sms-section h2{font-size:.94rem}
+.member-page .sms-section blockquote{padding:8px;font-size:.84rem}
+.member-page .posts-section p{margin:6px 0;font-size:.85rem}
+.member-page .latest-post-link a{color:#f0cc72;font-size:.82rem}
+.member-page .subscribe-section{padding:10px;font-size:.82rem}
+.member-page .subscribe-section h2{font-size:.96rem}
+.member-page .member-footer{padding:11px 7px;font-size:.8rem}
+@media(max-width:600px){.member-page .dashboard{width:100%;margin:0 auto 18px;border-radius:0;border-left:0;border-right:0}.member-page .member-top{padding:9px 9px 7px}.member-page .member-nav{gap:3px 6px}.member-page .member-nav a{font-size:.8rem}.member-page .member-day-row{grid-template-columns:29px minmax(0,1fr) auto;}.member-page .member-day-country{display:none}}
