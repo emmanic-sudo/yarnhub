@@ -405,3 +405,8 @@
 .greeting-profile-link:hover{opacity:.82}
 .profile-avatar{margin:0 auto 12px;text-align:center}
 .profile-avatar-image{width:96px;height:96px;object-fit:cover;border-radius:50%}
+
+
+/* Dashboard layout repair: remove accidental large blank gap before ShoutBox */
+.member-page .shout-section{margin-top:10px!important}
+@media(max-width:600px){.member-page .shout-section{margin-top:10px!important}}
