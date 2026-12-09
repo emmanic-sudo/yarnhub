@@ -17,8 +17,9 @@
 </header>
 <section class="profile-titlebar"><h1 id="profile-title">Member's Profile</h1><p id="profile-where">YarnHub community member</p></section>
 <section class="profile-intro">
-  <div class="profile-rank" id="profile-rank">✦ YarnHub Member ✦</div>
   <div class="profile-avatar-wrap"><img id="profile-avatar" alt="Member profile picture" hidden><div id="profile-avatar-fallback" class="profile-avatar-fallback">Y</div></div>
+  <div class="profile-rank" id="profile-rank">✦ Pending ✦</div>
+  <p class="profile-rank-detail" id="profile-rank-detail">YarnHub member rank</p>
   <h2 id="profile-display-name">Loading profile…</h2>
   <p class="profile-handle" id="profile-handle"></p>
   <p class="profile-mood" id="profile-mood"></p>
@@ -32,6 +33,14 @@
   <p class="profile-status" id="profile-status" role="status"></p>
 </section>
 <section class="profile-card profile-motto" id="motto-section" hidden><h2 id="profile-motto-title"></h2><p id="profile-motto"></p></section>
+<section class="profile-card rank-progress-card">
+  <h2>YarnHub Rank Progress</h2>
+  <p id="rank-progress-label">Loading rank progress…</p>
+  <div class="rank-progress-track"><span id="rank-progress-fill"></span></div>
+  <div class="rank-progress-meta"><span id="rank-active-time">Active time: —</span><span id="rank-points">Points: —</span></div>
+  <p id="rank-next-step" class="profile-empty"></p>
+  <a class="profile-text-link" href="ranks.html">[ View All 10 Ranks & How to Earn Points ]</a>
+</section>
 <section class="profile-card">
   <h2>Member Status</h2>
   <div class="profile-stats-grid">
