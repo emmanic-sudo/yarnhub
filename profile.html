@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10251f">
+<title>Member Profile | YarnHub</title>
+<link rel="stylesheet" href="styles.css?v=20261209-profile-links">
+</head>
+<body class="member-page">
+<main class="dashboard">
+<header class="member-top">
+<a class="member-brand" href="dashboard.html">Yarn<span>Hub</span></a>
+<nav class="member-nav"><a href="dashboard.html">Home</a><a href="friends.html">Friends</a><a href="inbox.html">Inbox</a></nav>
+</header>
+<section class="hub-section" id="profile-card">
+<h2>Member Profile</h2>
+<p id="profile-loading">Loading profile…</p>
+<div id="profile-content" hidden>
+<div id="profile-avatar" class="profile-avatar" hidden></div>
+<h1 id="profile-name"></h1>
+<p id="profile-userid"></p>
+<p id="profile-country"></p>
+</div>
+<p id="profile-error" role="status" hidden></p>
+</section>
+<footer class="member-footer"><a href="dashboard.html">Home</a></footer>
+</main>
+<script type="module" src="profile.js?v=20261209-profile-links"></script>
+</body>
+</html>
