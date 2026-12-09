@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10251f"><meta name="robots" content="noindex,nofollow"><title>Friends — YarnHub</title><link rel="stylesheet" href="styles.css?v=20261209-friends1"></head>
+<body class="member-page"><header class="site-header"><a class="brand" href="dashboard.html"><span class="brand-mark">Y</span><span>Yarn<span class="brand-accent">Hub</span></span></a><a href="dashboard.html" class="inbox-back">← Member Home</a></header>
+<main class="friends-shell">
+<section class="friends-head"><p class="eyebrow">YOUR YARNHUB CIRCLE</p><h1>Friends</h1><p>Meet members, build friendships and stay connected across Africa.</p></section>
+<section class="friend-stats" aria-label="Friendship statistics"><div class="friend-stat"><strong id="stat-friends">—</strong><span>My Friends</span></div><div class="friend-stat"><strong id="stat-incoming">—</strong><span>Requests received</span></div><div class="friend-stat"><strong id="stat-members">—</strong><span>YarnHub members</span></div></section>
+<nav class="friend-tabs" aria-label="Friends sections"><button class="active" data-tab="friends">My Friends</button><button data-tab="incoming">Friend Requests <span id="incoming-tab-count"></span></button><button data-tab="sent">Sent Requests</button><button data-tab="find">Find Members</button></nav>
+<section class="friend-panel"><p id="friend-message" class="friend-message" role="status"></p>
+<div id="panel-friends" class="friend-list"><p class="friend-empty">Loading your friends…</p></div>
+<div id="panel-incoming" class="friend-list" hidden></div>
+<div id="panel-sent" class="friend-list" hidden></div>
+<div id="panel-find" hidden><form id="member-search" class="friend-search"><input id="member-query" minlength="2" maxlength="40" placeholder="Search by UserID or nickname…" autocomplete="off"><button class="button primary" type="submit">Search</button></form><div id="search-results" class="friend-list"><p class="friend-empty">Search YarnHub members to find new friends.</p></div></div>
+</section></main><script type="module" src="friends.js?v=20261209-friends1"></script></body></html>
