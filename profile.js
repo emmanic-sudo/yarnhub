@@ -26,6 +26,7 @@ async function loadRank(){
  $("#rank-next-step").textContent="Next rank requires "+formatActive(next.active_seconds_required)+" active time, "+next.lifetime_points_required+" lifetime points and "+next.contributions_required+" forum contributions.";
  }
 }
+async function loadVipBadge(){const badge=$("#profile-vip-badge");if(!viewer){badge.hidden=true;return;}const {data,error}=await supabase.rpc("yarnhub_get_member_vip_badge",{p_username:member.username});badge.hidden=!!error||data!==true;}
 async function rankHeartbeat(){if(!viewer||!isOwner)return;const {error}=await supabase.rpc("yarnhub_rank_heartbeat");if(!error)await loadRank();}
 async function loadCounts(){
  const [topics,replies,friends,loves,views]=await Promise.all([
@@ -83,7 +84,7 @@ async function boot(){
  $("#profile-edit-area").hidden=!isOwner;
  if(isOwner)fillEditForm();
  $("#guestbook-form").hidden=!viewer||isOwner;
- await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank()]);
+ await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge()]);
  if(isOwner){await rankHeartbeat();setInterval(()=>{if(document.visibilityState==="visible")rankHeartbeat();},60000);}
  $("#profile-info-list").replaceChildren();
  infoRow("Real Name",details.real_name);infoRow("City",details.city);infoRow("Country",member.country);infoRow("Likes",details.likes_text);infoRow("Dislikes",details.dislikes_text);infoRow("Good Habits",details.good_habits);infoRow("Bad Habits",details.bad_habits);infoRow("Music",details.music);infoRow("Sport",details.sport);infoRow("Profession",details.profession);infoRow("About Me",details.about_me||member.bio);
