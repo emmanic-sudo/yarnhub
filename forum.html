@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10251f"><title>YarnHub Forum — Africa connects here</title><link rel="stylesheet" href="styles.css?v=20261209-forum1"></head>
+<body class="member-page">
+<header class="site-header"><a class="brand" href="dashboard.html"><span class="brand-mark">Y</span><span>Yarn<span class="brand-accent">Hub</span></span></a><span class="header-note">Africa connects here</span></header>
+<main class="forum-shell">
+  <section class="forum-hero"><p class="eyebrow">YARNHUB COMMUNITY</p><h1>Forum</h1><p>Share ideas, ask questions and join conversations across Africa.</p><nav><a href="dashboard.html">Home</a> · <a href="inbox.html">Inbox</a> · <a href="friends.html">Friends</a></nav></section>
+  <section class="forum-stats" aria-live="polite"><span><strong id="forum-topic-count">—</strong> topics</span><span><strong id="forum-reply-count">—</strong> replies</span><span><strong id="forum-member-count">—</strong> members</span></section>
+  <section class="forum-categories-panel"><h2>Forum Categories</h2><div id="forum-categories" class="forum-categories"><p class="empty-feed">Loading categories…</p></div></section>
+  <section class="forum-tools"><input id="forum-search" type="search" placeholder="Search topics or keywords"><select id="forum-sort" aria-label="Sort topics"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="replies">Most replies</option></select></section>
+  <section class="forum-compose" id="forum-compose" hidden><h2>Start a discussion</h2><form id="forum-topic-form">
+    <label for="topic-category">Category</label><select id="topic-category" required></select>
+    <label for="topic-title">Topic title</label><input id="topic-title" maxlength="140" minlength="4" required placeholder="What would you like to discuss?">
+    <label for="topic-body">Message</label><textarea id="topic-body" maxlength="12000" required rows="5" placeholder="Write your message…"></textarea>
+    <label for="topic-image">Picture URL (optional)</label><input id="topic-image" type="url" placeholder="https://…">
+    <label for="topic-link">Related link (optional)</label><input id="topic-link" type="url" placeholder="https://…">
+    <label class="forum-private-option"><input id="topic-private" type="checkbox"> Private discussion (only you and forum moderators can view)</label>
+    <button class="button primary" type="submit">Publish topic</button><p id="forum-compose-message" class="friend-message" role="status"></p>
+  </form></section>
+  <section class="forum-topic-section"><div class="forum-section-heading"><h2 id="forum-list-heading">Last 20 Posts</h2><span id="forum-list-count"></span></div><div id="forum-topic-list" class="forum-topic-list"><p class="empty-feed">Loading discussions…</p></div></section>
+  <footer class="member-footer"><a href="dashboard.html">Home</a> · <a href="index.html">Logout / Login</a></footer>
+</main>
+<script type="module" src="forum.js?v=20261209-forum1"></script></body></html>
