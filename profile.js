@@ -6,13 +6,13 @@ const username=(params.get("username")||"").trim().toLowerCase();
 let viewer=null,member=null,details={},isOwner=false,privacySettings={},profileAccess={};
 let rankData=null,rankDefinitions=[];
 const privacyFields=[
- ["country","Country"],["real_name","Real name"],["city","City"],["mood","Mood"],
+ ["real_name","Real name"],["city","City"],["mood","Mood"],
  ["motto","Profile motto"],["likes_text","Likes"],["dislikes_text","Dislikes"],
  ["good_habits","Good habits"],["bad_habits","Bad habits"],["music","Music"],
  ["sport","Sport"],["profession","Profession"],["about_me","About me"]
 ];
 const defaultPrivacy={
- country:"public",real_name:"private",city:"private",mood:"public",motto:"public",
+ real_name:"private",city:"private",mood:"public",motto:"public",
  likes_text:"public",dislikes_text:"public",good_habits:"private",bad_habits:"private",
  music:"public",sport:"public",profession:"members",about_me:"public"
 };
@@ -126,7 +126,7 @@ function renderPrivacySettings(){
   if(window.profilePrivacyTimer)clearInterval(window.profilePrivacyTimer);
   window.profilePrivacyTimer=setInterval(()=>{
    const left=Math.max(0,Math.ceil((expires-Date.now())/1000));
-   if(left<=0){profileAccess.trial_active=false;profileAccess.can_manage_vip_privacy=!!profileAccess.is_vip;renderPrivacySettings();return;}
+   if(left<=0){clearInterval(window.profilePrivacyTimer);window.profilePrivacyTimer=null;profileAccess.trial_active=false;profileAccess.can_manage_vip_privacy=!!profileAccess.is_vip;renderPrivacySettings();return;}
    updatePrivacyTrial(left);
   },1000);
  }
