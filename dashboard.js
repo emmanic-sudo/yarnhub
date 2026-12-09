@@ -48,6 +48,25 @@ $("#creative-sms").textContent="“"+messages[Math.floor(Math.random()*messages.
 const {count}=await supabase.from("profiles").select("id",{count:"exact",head:true});usersCount.textContent=count==null?"—":String(count);
 try{await refreshBonus("login");await refreshGold("gold_status");}catch(e){bonusStatus.textContent=e.message;goldStatus.textContent=e.message;}
 await loadMemberDay();
+async function loadWalletHistory(){
+ const {data,error}=await supabase.rpc("yarnhub_get_my_wallet_transactions");
+ const credits=$("#credits-history"),gold=$("#gold-history");
+ if(error){credits.textContent="History unavailable.";gold.textContent="History unavailable.";return;}
+ const render=(target,rows)=>{
+  target.replaceChildren();
+  if(!rows.length){target.append(node("p","muted","No transactions yet."));return;}
+  rows.forEach(tx=>{
+   const line=node("div","wallet-history-row");
+   const left=node("span","",tx.source+" · "+new Date(tx.created_at).toLocaleString());
+   const right=node("strong","",(tx.amount>0?"+":"")+Number(tx.amount).toLocaleString());
+   line.append(left,right);target.append(line);
+  });
+ };
+ render(credits,(data||[]).filter(x=>x.currency==="credits"));
+ render(gold,(data||[]).filter(x=>x.currency==="gold_coins"));
+}
+function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+await loadWalletHistory();
 bonusButton.addEventListener("click",async()=>{
   bonusButton.disabled=true;bonusStatus.textContent="Collecting…";
   try{const result=await callBonus("claim");bonusBalance.textContent=Number(result?.balance??0).toLocaleString();await refreshBonus("status");if(result?.ok){bonusStatus.textContent="200 Credits added · +3 points";await loadMemberDay();}else bonusStatus.textContent="Not ready yet.";}
