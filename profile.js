@@ -21,6 +21,94 @@ function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=
 function infoRow(label,value){if(!value)return;const p=el("p","profile-info-row");const b=el("strong","",label+": ");p.append(b,document.createTextNode(value));$("#profile-info-list").append(p);}
 function relativeDate(date){const sec=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/1000));if(sec<60)return "just now";if(sec<3600)return Math.floor(sec/60)+" minutes ago";if(sec<86400)return Math.floor(sec/3600)+" hours ago";return Math.floor(sec/86400)+" days ago";}
 function showStatus(s){$("#profile-status").textContent=s;}
+
+const yarnHubAvatars=[
+ ["baobab","🌳","#173d2c","#d5aa55"],["lion","🦁","#4a2b18","#e8b85d"],
+ ["sunrise","🌅","#512c37","#e8a45b"],["elephant","🐘","#243b4b","#b9c8d1"],
+ ["star","⭐","#26334e","#f0cf78"],["butterfly","🦋","#2e3154","#c6a7e8"],
+ ["bird","🕊️","#24443e","#d9e5d2"],["diamond","💎","#173f49","#8fd4d4"],
+ ["flower","🌺","#4b293a","#f1a6bd"],["turtle","🐢","#244333","#9acb83"],
+ ["moon","🌙","#282d50","#d6d2f1"],["fire","🔥","#542c20","#f3a05a"]
+];
+function avatarData(name,emoji,bg,accent){
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+bg+'"/><stop offset="1" stop-color="'+accent+'"/></linearGradient></defs><rect width="240" height="240" rx="120" fill="url(#g)"/><circle cx="120" cy="120" r="101" fill="none" stroke="#f7df9a" stroke-opacity=".75" stroke-width="4"/><circle cx="120" cy="120" r="87" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/><text x="120" y="151" text-anchor="middle" font-size="92">'+emoji+'</text></svg>';
+ return "data:image/svg+xml;charset=UTF-8,"+encodeURIComponent(svg);
+}
+function setAvatarPreview(url){
+ const img=$("#profile-avatar"),fallback=$("#profile-avatar-fallback");
+ if(url){img.src=url;img.hidden=false;fallback.hidden=true;}
+ else{img.removeAttribute("src");img.hidden=true;fallback.hidden=false;fallback.textContent=(member.display_name||member.username).slice(0,1).toUpperCase();}
+}
+function oldAvatarStoragePath(url){
+ const marker="/storage/v1/object/public/yarnhub-avatars/";
+ if(!url||!url.includes(marker))return null;
+ try{const path=decodeURIComponent(url.split(marker)[1].split("?")[0]);return path.startsWith(viewer.id+"/")?path:null;}catch{return null;}
+}
+async function cleanupOldAvatar(url){
+ const path=oldAvatarStoragePath(url);if(!path)return;
+ const {error}=await supabase.storage.from("yarnhub-avatars").remove([path]);
+ if(error)console.warn("Old avatar cleanup failed:",error.message);
+}
+async function saveAvatarUrl(url,successMessage){
+ const oldUrl=member.avatar_url;
+ const {error}=await supabase.from("profiles").update({avatar_url:url}).eq("id",member.id);
+ if(error){$("#avatar-manager-status").textContent="Could not save picture: "+error.message;return false;}
+ member.avatar_url=url;setAvatarPreview(url);await cleanupOldAvatar(oldUrl);
+ $("#avatar-manager-status").textContent=successMessage;return true;
+}
+function renderAvatarPicker(){
+ const grid=$("#avatar-picker-grid");grid.replaceChildren();
+ yarnHubAvatars.forEach(([name,emoji,bg,accent])=>{
+  const button=el("button","avatar-choice");button.type="button";button.title=name;
+  const img=document.createElement("img");img.alt=name+" avatar";img.src=avatarData(name,emoji,bg,accent);
+  const caption=el("span","",name.charAt(0).toUpperCase()+name.slice(1));button.append(img,caption);
+  button.addEventListener("click",async()=>{
+   const url=avatarData(name,emoji,bg,accent);const buttons=[...grid.querySelectorAll("button")];buttons.forEach(x=>x.disabled=true);
+   $("#avatar-manager-status").textContent="Saving your avatar…";
+   const saved=await saveAvatarUrl(url,"YarnHub avatar selected successfully.");
+   buttons.forEach(x=>x.disabled=false);if(saved)$("#yarnhub-avatar-picker").hidden=true;
+  });grid.append(button);
+ });
+}
+async function uploadProfileAvatar(file){
+ if(!file)return;
+ const allowed=["image/jpeg","image/png","image/webp"];
+ if(!allowed.includes(file.type)){ $("#avatar-manager-status").textContent="Choose a JPG, PNG or WebP image.";return; }
+ if(file.size>2*1024*1024){$("#avatar-manager-status").textContent="That image is larger than 2 MB. Choose a smaller picture.";return;}
+ const input=$("#profile-avatar-file");input.disabled=true;$("#avatar-manager-status").textContent="Uploading your picture…";
+ const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
+ const path=viewer.id+"/"+crypto.randomUUID()+"."+ext;
+ const {error:uploadError}=await supabase.storage.from("yarnhub-avatars").upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});
+ if(uploadError){input.disabled=false;$("#avatar-manager-status").textContent="Upload failed: "+uploadError.message;return;}
+ const {data}=supabase.storage.from("yarnhub-avatars").getPublicUrl(path);
+ const oldUrl=member.avatar_url;
+ const {error:updateError}=await supabase.from("profiles").update({avatar_url:data.publicUrl}).eq("id",member.id);
+ if(updateError){
+  await supabase.storage.from("yarnhub-avatars").remove([path]);input.disabled=false;
+  $("#avatar-manager-status").textContent="Picture uploaded but could not be saved: "+updateError.message;return;
+ }
+ member.avatar_url=data.publicUrl;setAvatarPreview(data.publicUrl);await cleanupOldAvatar(oldUrl);
+ input.value="";input.disabled=false;$("#avatar-manager-status").textContent="Profile picture uploaded successfully.";
+}
+async function removeProfileAvatar(){
+ if(!member.avatar_url){$("#avatar-manager-status").textContent="You do not have a profile picture to remove.";return;}
+ const button=$("#remove-profile-avatar");button.disabled=true;$("#avatar-manager-status").textContent="Removing picture…";
+ const oldUrl=member.avatar_url;
+ const {error}=await supabase.from("profiles").update({avatar_url:null}).eq("id",member.id);
+ button.disabled=false;
+ if(error){$("#avatar-manager-status").textContent="Could not remove picture: "+error.message;return;}
+ member.avatar_url=null;setAvatarPreview(null);await cleanupOldAvatar(oldUrl);
+ $("#avatar-manager-status").textContent="Profile picture removed.";
+}
+function initAvatarManager(){
+ $("#profile-avatar-manager").hidden=!isOwner;
+ if(!isOwner)return;
+ renderAvatarPicker();
+ $("#profile-avatar-file").addEventListener("change",e=>uploadProfileAvatar(e.target.files?.[0]));
+ $("#choose-yarnhub-avatar").addEventListener("click",()=>{$("#yarnhub-avatar-picker").hidden=!$("#yarnhub-avatar-picker").hidden;});
+ $("#remove-profile-avatar").addEventListener("click",removeProfileAvatar);
+}
+
 function formatActive(seconds){const h=Math.floor(seconds/3600),d=Math.floor(h/24),m=Math.floor((seconds%3600)/60);return d?d+"d "+(h%24)+"h":h?h+"h "+m+"m":m+"m";}
 async function loadRank(){
  const [progress,defs]=await Promise.all([supabase.from("yarnhub_member_rank_progress").select("active_seconds,lifetime_points,seasonal_points,forum_contributions,current_rank").eq("user_id",member.id).maybeSingle(),supabase.from("yarnhub_rank_definitions").select("level,rank_name,active_seconds_required,lifetime_points_required,contributions_required").order("level")]);
@@ -84,7 +172,7 @@ async function boot(){
  $("#profile-bio").textContent=member.bio||details.about_me||"Welcome to my YarnHub profile.";
  $("#profile-mood").textContent=details.mood?"Mood: "+details.mood:"";
  if(details.motto){$("#motto-section").hidden=false;$("#profile-motto-title").textContent=member.display_name||member.username;$("#profile-motto").textContent=details.motto;}
- const avatar=$("#profile-avatar");if(member.avatar_url){avatar.src=member.avatar_url;avatar.hidden=false;$("#profile-avatar-fallback").hidden=true;}else{$("#profile-avatar-fallback").textContent=(member.display_name||member.username).slice(0,1).toUpperCase();}
+ setAvatarPreview(member.avatar_url);initAvatarManager();
  $("#stat-country").textContent=member.country||"—";$("#stat-joined").textContent=new Date(member.created_at).toLocaleDateString();
  $("#latest-actions-title").textContent=(member.display_name||member.username)+"'s Latest Actions";
  $("#guestbook-title").textContent="Guestbook ("+member.username+")";
@@ -102,7 +190,7 @@ async function boot(){
  if(!$("#profile-info-list").children.length)$("#profile-info-list").append(el("p","profile-empty","This member has not added personal information yet."));
 }
 function fillEditForm(){
- const f=$("#profile-edit-form");const vals={display_name:member.display_name,country:member.country,avatar_url:member.avatar_url,...details};
+ const f=$("#profile-edit-form");const vals={display_name:member.display_name,country:member.country,...details};
  Object.entries(vals).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v||"";});
 }
 function renderPrivacySettings(){
@@ -152,7 +240,7 @@ $("#profile-privacy-form").addEventListener("submit",async e=>{
 });
 $("#profile-edit-form").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.currentTarget,btn=f.querySelector("button");btn.disabled=true;$("#profile-edit-status").textContent="Saving…";
- const fd=new FormData(f),profileUpdate={display_name:String(fd.get("display_name")).trim()||member.username,country:String(fd.get("country")).trim(),avatar_url:String(fd.get("avatar_url")).trim()||null};
+ const fd=new FormData(f),profileUpdate={display_name:String(fd.get("display_name")).trim()||member.username,country:String(fd.get("country")).trim()};
  const detailFields=["real_name","city","mood","motto","likes_text","dislikes_text","good_habits","bad_habits","music","sport","profession","about_me"];
  const detailUpdate={user_id:member.id};detailFields.forEach(k=>detailUpdate[k]=String(fd.get(k)||"").trim()||null);
  const [p,d]=await Promise.all([supabase.from("profiles").update(profileUpdate).eq("id",member.id),supabase.from("member_profile_details").upsert(detailUpdate,{onConflict:"user_id"})]);
