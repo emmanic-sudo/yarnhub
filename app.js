@@ -7,6 +7,12 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const loginForm = document.querySelector("#login-form");
 const registerForm = document.querySelector("#register-form");
 const dashboard = document.querySelector("#dashboard");
+const loginPanel = document.querySelector(".login-panel");
+const registrationWelcome = document.querySelector("#registration-welcome");
+const newMemberId = document.querySelector("#new-member-id");
+const enterHomepage = document.querySelector("#enter-homepage");
+const COOLDOWN_KEY = "yarnhub-registration-cooldown-until";
+const COOLDOWN_MS = 1800000;
 const greeting = document.querySelector("#member-greeting");
 const countryLabel = document.querySelector("#member-country");
 const message = document.querySelector("#auth-message");
@@ -32,7 +38,11 @@ function setMode(mode) {
 }
 
 loginTab.addEventListener("click", () => setMode("login"));
-registerTab.addEventListener("click", () => setMode("register"));
+function cooldownLeft(){return Math.max(0, Number(localStorage.getItem(COOLDOWN_KEY)||0)-Date.now());}
+function updateRegisterTab(){const left=cooldownLeft();registerTab.disabled=left>0;registerTab.textContent=left>0?"Register again in "+Math.ceil(left/60000)+"m":"Create account";}
+registerTab.addEventListener("click",()=>{if(cooldownLeft()>0){showMessage("Please wait for the 30-minute registration period to finish.","error");return;}setMode("register");});
+updateRegisterTab();window.setInterval(updateRegisterTab,15000);
+enterHomepage.addEventListener("click",async()=>{registrationWelcome.hidden=true;loginPanel.hidden=true;const result=await supabase.auth.getSession();await renderSession(result.data.session);});
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -113,9 +123,9 @@ registerForm.addEventListener("submit", async (event) => {
       showMessage("Instant registration is not enabled yet. Please contact the YarnHub owner.", "error");
       return;
     }
-    registerForm.reset();
-    showMessage("Account created! Welcome to YarnHub.", "success");
-    await renderSession(data.session);
+    localStorage.setItem(COOLDOWN_KEY,String(Date.now()+COOLDOWN_MS));updateRegisterTab();registerForm.reset();loginPanel.hidden=true;dashboard.hidden=true;
+    const p=await supabase.from("profiles").select("username, display_name, country").eq("id",data.session.user.id).single();if(p.error)throw p.error;
+    newMemberId.textContent="Your UserID: @"+p.data.username+(p.data.country?" · "+p.data.country:"");registrationWelcome.hidden=false;registrationWelcome.scrollIntoView({behavior:"smooth",block:"center"});
   } catch (error) {
     const msg = error.message || "We couldn't create your account. Please try again.";
     showMessage(msg.toLowerCase().includes("duplicate") ? "That UserID is already taken. Please choose another." : msg, "error");
@@ -140,7 +150,7 @@ document.querySelector("#logout-button").addEventListener("click", async () => {
 
 async function renderSession(session) {
   if (!session) {
-    dashboard.hidden = true;
+    dashboard.hidden = true; loginPanel.hidden = false; registrationWelcome.hidden = true;
     return;
   }
   const { data: profile, error } = await supabase
@@ -156,6 +166,7 @@ async function renderSession(session) {
 
   greeting.textContent = "Welcome, " + (profile.display_name || profile.username) + "!";
   countryLabel.textContent = "@" + profile.username + (profile.country ? " · " + profile.country : "");
+  loginPanel.hidden = true; registrationWelcome.hidden = true;
   dashboard.hidden = false;
   dashboard.scrollIntoView({ behavior: "smooth", block: "start" });
   loginForm.reset();
@@ -165,5 +176,5 @@ async function renderSession(session) {
 const { data: { session } } = await supabase.auth.getSession();
 await renderSession(session);
 supabase.auth.onAuthStateChange((_event, nextSession) => {
-  window.setTimeout(() => renderSession(nextSession), 0);
+  if (registrationWelcome.hidden) window.setTimeout(() => renderSession(nextSession), 0);
 });
