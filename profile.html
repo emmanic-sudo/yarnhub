@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10251f">
 <title>Member Profile | YarnHub</title>
-<link rel="stylesheet" href="styles.css?v=20261209-privacy-trial">
+<link rel="stylesheet" href="styles.css?v=20261209-avatar-manager">
 </head>
 <body class="member-page profile-page">
 <main class="dashboard profile-shell">
@@ -18,6 +18,20 @@
 <section class="profile-titlebar"><h1 id="profile-title">Member's Profile</h1><p id="profile-where">YarnHub community member</p></section>
 <section class="profile-intro">
   <div class="profile-avatar-wrap"><img id="profile-avatar" alt="Member profile picture" hidden><div id="profile-avatar-fallback" class="profile-avatar-fallback">Y</div></div>
+  <div class="profile-avatar-manager" id="profile-avatar-manager" hidden>
+  <div class="avatar-manager-actions">
+    <label class="profile-save avatar-upload-label" for="profile-avatar-file">Upload photo</label>
+    <input id="profile-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <button class="profile-save avatar-secondary" id="choose-yarnhub-avatar" type="button">Choose YarnHub avatar</button>
+    <button class="avatar-remove" id="remove-profile-avatar" type="button">Remove picture</button>
+  </div>
+  <div class="avatar-picker" id="yarnhub-avatar-picker" hidden>
+    <p>Choose your YarnHub avatar</p>
+    <div class="avatar-picker-grid" id="avatar-picker-grid"></div>
+  </div>
+  <p class="avatar-manager-status" id="avatar-manager-status" role="status"></p>
+  <small>JPG, PNG or WebP · Maximum 2 MB</small>
+</div>
   <div class="profile-rank" id="profile-rank">✦ Pending ✦</div>
   <span class="profile-vip-badge" id="profile-vip-badge" hidden>◆ VIP MEMBER</span>
   <p class="profile-rank-detail" id="profile-rank-detail">YarnHub member rank</p>
@@ -64,7 +78,6 @@
       <form id="profile-edit-form" class="profile-edit-form">
         <label>Display name<input name="display_name" maxlength="50"></label>
         <label>Country<input name="country" maxlength="80"></label>
-        <label>Profile picture URL<input name="avatar_url" type="url" maxlength="500" placeholder="https://…"></label>
         <label>City<input name="city" maxlength="80"></label>
         <label>Mood<input name="mood" maxlength="100"></label>
         <label>Real name<input name="real_name" maxlength="100"></label>
