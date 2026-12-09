@@ -14,6 +14,53 @@ const enterHomepage = document.querySelector("#enter-homepage");
 const COOLDOWN_KEY = "yarnhub-registration-cooldown-until";
 const COOLDOWN_MS = 1800000;
 const greeting = document.querySelector("#member-greeting");
+const bonusButton = document.querySelector("#bonus-claim");
+const bonusStatus = document.querySelector("#bonus-status");
+const bonusBalance = document.querySelector("#bonus-balance");
+const usersCount = document.querySelector("#users-count");
+let bonusTicker = null;
+const creativeMessages = [
+  "A good conversation can turn a stranger into a friend.",
+  "Your story matters. Share it with kindness.",
+  "Across every border, a friendly hello brings us closer.",
+  "Respect is the language every community understands."
+];
+document.querySelector("#creative-sms").textContent = "“" + creativeMessages[Math.floor(Math.random()*creativeMessages.length)] + "”";
+function formatWait(seconds){
+  const mins=Math.floor(seconds/60), secs=seconds%60;
+  return mins ? mins+"m "+String(secs).padStart(2,"0")+"s" : secs+"s";
+}
+async function refreshBonus(action="status"){
+  const {data,error}=await supabase.functions.invoke("bonus-credit",{body:{action}});
+  if(error) throw new Error(data?.error || "Bonus Credits could not load.");
+  bonusBalance.textContent=String(data?.balance ?? 0);
+  const ready=!data?.next_available_at || new Date(data.next_available_at).getTime()<=Date.now();
+  if(bonusTicker) window.clearInterval(bonusTicker);
+  const paint=()=>{
+    const left=data?.next_available_at ? Math.max(0,Math.ceil((new Date(data.next_available_at).getTime()-Date.now())/1000)) : 0;
+    if(left<=0){bonusStatus.textContent="Ready to collect";bonusButton.disabled=false;}
+    else{bonusStatus.textContent="Available in "+formatWait(left);bonusButton.disabled=true;}
+  };
+  paint();
+  if(!ready) bonusTicker=window.setInterval(paint,1000);
+}
+async function loadCommunityStats(){
+  const {count,error}=await supabase.from("profiles").select("id",{count:"exact",head:true});
+  usersCount.textContent=error?"—":String(count ?? 0);
+}
+bonusButton.addEventListener("click",async()=>{
+  bonusButton.disabled=true;bonusStatus.textContent="Collecting…";
+  try{
+    const {data,error}=await supabase.functions.invoke("bonus-credit",{body:{action:"claim"}});
+    if(error) throw new Error(data?.error || "Could not collect Bonus Credits.");
+    bonusBalance.textContent=String(data?.balance ?? 0);
+    if(data?.ok){bonusStatus.textContent="200 credits added!";await refreshBonus("status");}
+    else{await refreshBonus("status");}
+  }catch(error){bonusStatus.textContent=error.message || "Try again.";bonusButton.disabled=false;}
+});
+document.querySelector("#member-date").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date());
+window.setInterval(()=>{document.querySelector("#member-date").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date());},60000);
+
 const countryLabel = document.querySelector("#member-country");
 const message = document.querySelector("#auth-message");
 const loginTab = document.querySelector("#show-login");
@@ -42,7 +89,7 @@ function cooldownLeft(){return Math.max(0, Number(localStorage.getItem(COOLDOWN_
 function updateRegisterTab(){const left=cooldownLeft();registerTab.disabled=left>0;registerTab.textContent=left>0?"Register again in "+Math.ceil(left/60000)+"m":"Create account";}
 registerTab.addEventListener("click",()=>{if(cooldownLeft()>0){showMessage("Please wait for the 30-minute registration period to finish.","error");return;}setMode("register");});
 updateRegisterTab();window.setInterval(updateRegisterTab,15000);
-enterHomepage.addEventListener("click",async()=>{registrationWelcome.hidden=true;loginPanel.hidden=true;const result=await supabase.auth.getSession();await renderSession(result.data.session);});
+enterHomepage.addEventListener("click",async()=>{registrationWelcome.hidden=true;loginPanel.hidden=true;const result=await supabase.auth.getSession();await renderSession(result.data.session);if(result.data.session){try{await refreshBonus("login");}catch(e){showMessage(e.message,"error");}}});
 
 loginForm.addEventListener("submit", async (event) => {
   event.preventDefault();
