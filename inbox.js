@@ -11,7 +11,7 @@ async function loadConversations(){
  conversations=data||[];const ids=[...new Set(conversations.map(c=>c.user_one===user.id?c.user_two:c.user_one))];
  if(ids.length){const {data:ps}=await supabase.from("profiles").select("id,username,display_name,avatar_url,country").in("id",ids);(ps||[]).forEach(p=>profiles.set(p.id,p));}
  const cids=conversations.map(c=>c.id);let lastBy={},unreadBy={};
- if(cids.length){const {data:ms}=await supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,read_at").in("conversation_id",cids).order("created_at",{ascending:false}).limit(300);(ms||[]).forEach(m=>{if(!lastBy[m.conversation_id])lastBy[m.conversation_id]=m;if(m.sender_id!==user.id&&!m.read_at)unreadBy[m.conversation_id]=(unreadBy[m.conversation_id]||0)+1;});}
+ if(cids.length){const {data:ms}=await supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,read_at,delivered_at").in("conversation_id",cids).order("created_at",{ascending:false}).limit(300);(ms||[]).forEach(m=>{if(!lastBy[m.conversation_id])lastBy[m.conversation_id]=m;if(m.sender_id!==user.id&&!m.read_at)unreadBy[m.conversation_id]=(unreadBy[m.conversation_id]||0)+1;});const notDelivered=(ms||[]).filter(m=>m.sender_id!==user.id&&!m.delivered_at);if(notDelivered.length)await supabase.from("messages").update({delivered_at:new Date().toISOString()}).in("id",notDelivered.map(m=>m.id));}
  conversations=conversations.map(c=>({...c,otherId:c.user_one===user.id?c.user_two:c.user_one,last:lastBy[c.id],unread:unreadBy[c.id]||0}));
  renderList();const total=Object.values(unreadBy).reduce((a,b)=>a+b,0);document.title=total?"("+total+") Inbox — YarnHub":"Inbox — YarnHub";
 }
