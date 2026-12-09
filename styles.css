@@ -46,3 +46,46 @@
   .dash-grid{grid-template-columns:1fr}
   .service-grid{grid-template-columns:1fr 1fr}
 }
+
+/* YarnHub member homepage — screenshot-inspired mobile community layout */
+:root{--hub-pink:#f8d6f5;--hub-peach:#f5d0cc;--hub-purple:#8b16bd;--hub-yellow:#fff2a8;--hub-brown:#7b281d}
+.dashboard{max-width:760px;margin:18px auto 0;padding:0;background:var(--hub-pink);border:4px solid #fff;border-radius:0;color:var(--hub-brown);box-shadow:none;font-size:17px}
+.member-top{background:linear-gradient(180deg,#0789c4,#2458c7);padding:12px 10px 8px;color:white}
+.member-brand{display:inline-flex;align-items:center;gap:8px;color:white;text-decoration:none;font-size:1.3rem;font-weight:900}
+.member-brand span:last-child{color:#fff2a8}
+.member-date{float:right;padding-top:10px;font-size:.88rem}
+.member-nav{display:flex;flex-wrap:wrap;gap:5px 8px;margin-top:8px}
+.member-nav a{color:white;text-decoration:none}
+.member-nav a:first-child{color:#fff500;font-weight:900}
+.daily-highlights{margin:5px 0 12px;padding:12px 8px;background:#d9f8e9;border:2px solid #8de36c;border-radius:12px;text-align:center;color:green;font-weight:850}
+.daily-highlights p{margin:2px 0}
+.daily-highlights strong{color:#8b16bd}
+.member-greeting{padding:8px 12px;text-align:center}
+.member-greeting h1{margin:0;font-size:1.4rem;color:#8b16bd}
+.member-greeting p{margin:0}
+.hub-section{margin:10px 5px 12px;padding:0 5px 10px;background:var(--hub-peach);border:1px solid #e8b7a8}
+.hub-section h2{margin:4px 0 8px;padding:5px;background:var(--hub-yellow);border:2px solid #efcf67;text-align:center;color:#6f5540;font-size:1.08rem;letter-spacing:0}
+.empty-feed{padding:12px;background:#faf9ff;border:1px solid #b8b5c4;color:#7b281d;min-height:54px}
+.section-links{display:flex;justify-content:center;gap:10px;padding:14px 0 0;font-weight:800}
+.section-links a,.member-menu-list a{color:var(--hub-purple);text-decoration:none}
+.menu-section{padding-bottom:12px}
+.bonus-claim{width:100%;border:0;background:transparent;text-align:left;padding:8px 4px;color:#8b16bd;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer}
+.bonus-claim span{display:block;font-size:.82rem;font-weight:700;color:#7b281d}
+.bonus-claim:disabled{opacity:1;cursor:default}
+.bonus-balance{margin:0 4px 6px;color:#7b281d}
+.bonus-balance strong{color:#8b16bd}
+.member-menu-list{display:grid;gap:5px}
+.member-menu-list a{font-size:1.03rem;padding:2px 0}
+.member-menu-list small{color:#7b281d}
+.stats-section p{margin:8px 0;font-size:1.02rem}
+.stats-section strong{color:#8b16bd}
+.sms-section{text-align:center;padding:14px 0 22px}
+.sms-section h2{font-size:1.12rem;margin:0 0 4px;color:#7b281d}
+.sms-section blockquote{margin:0;padding:8px 4px;background:var(--hub-peach);border-top:1px solid #efcf67;border-bottom:1px solid #efcf67;text-align:left}
+.posts-section p{color:#8b16bd;font-weight:800}
+.subscribe-section{text-align:center;padding:18px 8px;color:#8b16bd}
+.subscribe-section h2{margin:0;font-size:1.1rem}
+.member-footer{background:linear-gradient(180deg,#0789c4,#2458c7);color:white;padding:14px 8px;text-align:center}
+.member-footer a,.member-footer button{color:white}
+.member-footer button{background:transparent;border:0;font:inherit;cursor:pointer}
+@media(max-width:600px){.dashboard{margin:8px -8px 0;width:calc(100% + 16px);font-size:16px}.member-date{float:none;padding:4px 0 0}.member-nav{gap:4px 7px}.daily-highlights{font-size:.9rem}.member-menu-list a{font-size:1rem}.hub-section{margin-left:4px;margin-right:4px}}
