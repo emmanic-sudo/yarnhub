@@ -238,3 +238,12 @@
 .forum-reply-form{display:grid;gap:8px}
 .forum-reply-form textarea{width:100%;padding:11px;border:1px solid #385348;border-radius:10px;background:#0b1914;color:var(--text);font:inherit}
 @media(max-width:620px){.forum-shell{padding:0 11px}.forum-tools{flex-wrap:wrap}.forum-tools input{flex-basis:100%}.forum-tools select{width:100%}.forum-topic-card{padding:13px}}
+
+.wallet-history{margin:8px 0 18px;border-top:1px solid var(--line);padding-top:12px}
+.wallet-history summary{cursor:pointer;color:var(--accent);font-weight:750}
+.wallet-history-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}
+.wallet-history-grid h3{font-size:.92rem;margin:0 0 8px}
+.wallet-history-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.76rem}
+.wallet-history-row span{color:var(--muted);overflow-wrap:anywhere}
+.wallet-history-row strong{color:var(--green);white-space:nowrap}
+@media(max-width:600px){.wallet-history-grid{grid-template-columns:1fr}}
