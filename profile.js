@@ -4,11 +4,29 @@ const $=s=>document.querySelector(s);
 const params=new URLSearchParams(location.search);
 const username=(params.get("username")||"").trim().toLowerCase();
 let viewer=null,member=null,details={},isOwner=false;
+let rankData=null,rankDefinitions=[];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
 function infoRow(label,value){if(!value)return;const p=el("p","profile-info-row");const b=el("strong","",label+": ");p.append(b,document.createTextNode(value));$("#profile-info-list").append(p);}
 function relativeDate(date){const sec=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/1000));if(sec<60)return "just now";if(sec<3600)return Math.floor(sec/60)+" minutes ago";if(sec<86400)return Math.floor(sec/3600)+" hours ago";return Math.floor(sec/86400)+" days ago";}
 function showStatus(s){$("#profile-status").textContent=s;}
+function formatActive(seconds){const h=Math.floor(seconds/3600),d=Math.floor(h/24),m=Math.floor((seconds%3600)/60);return d?d+"d "+(h%24)+"h":h?h+"h "+m+"m":m+"m";}
+async function loadRank(){
+ const [progress,defs]=await Promise.all([supabase.from("yarnhub_member_rank_progress").select("active_seconds,lifetime_points,seasonal_points,forum_contributions,current_rank").eq("user_id",member.id).maybeSingle(),supabase.from("yarnhub_rank_definitions").select("level,rank_name,active_seconds_required,lifetime_points_required,contributions_required").order("level")]);
+ if(progress.error||defs.error){$("#profile-rank").textContent="✦ YarnHub Member ✦";$("#rank-progress-label").textContent="Rank progress is temporarily unavailable.";return;}
+ rankData=progress.data||{active_seconds:0,lifetime_points:0,seasonal_points:0,forum_contributions:0,current_rank:1};rankDefinitions=defs.data||[];
+ const current=rankDefinitions.find(x=>x.level===rankData.current_rank)||rankDefinitions[0];const next=rankDefinitions.find(x=>x.level===rankData.current_rank+1);
+ $("#profile-rank").textContent="✦ "+(current?.rank_name||"Pending")+" ✦";$("#profile-rank").dataset.level=String(current?.level||1);
+ $("#profile-rank-detail").textContent="Rank "+(current?.level||1)+" of 10 · "+rankData.lifetime_points+" lifetime reputation points";
+ $("#rank-active-time").textContent="Verified active time: "+formatActive(rankData.active_seconds);
+ $("#rank-points").textContent="Lifetime points: "+rankData.lifetime_points+" · Contributions: "+rankData.forum_contributions;
+ if(!next){$("#rank-progress-label").textContent="Maximum rank achieved.";$("#rank-progress-fill").style.width="100%";$("#rank-next-step").textContent="You have reached YarnHub Immortal.";}else{
+ const ratios=[rankData.active_seconds/Math.max(1,next.active_seconds_required),rankData.lifetime_points/Math.max(1,next.lifetime_points_required),rankData.forum_contributions/Math.max(1,next.contributions_required)];const pct=Math.max(0,Math.min(100,Math.floor(Math.min(...ratios)*100)));
+ $("#rank-progress-label").textContent=current.rank_name+" → "+next.rank_name+" · "+pct+"%";$("#rank-progress-fill").style.width=pct+"%";
+ $("#rank-next-step").textContent="Next rank requires "+formatActive(next.active_seconds_required)+" active time, "+next.lifetime_points_required+" lifetime points and "+next.contributions_required+" forum contributions.";
+ }
+}
+async function rankHeartbeat(){if(!viewer||!isOwner)return;const {error}=await supabase.rpc("yarnhub_rank_heartbeat");if(!error)await loadRank();}
 async function loadCounts(){
  const [topics,replies,friends,loves,views]=await Promise.all([
   supabase.from("forum_topics").select("id",{count:"exact",head:true}).eq("author_id",member.id),
@@ -65,7 +83,8 @@ async function boot(){
  $("#profile-edit-area").hidden=!isOwner;
  if(isOwner)fillEditForm();
  $("#guestbook-form").hidden=!viewer||isOwner;
- await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions()]);
+ await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank()]);
+ if(isOwner){await rankHeartbeat();setInterval(()=>{if(document.visibilityState==="visible")rankHeartbeat();},60000);}
  $("#profile-info-list").replaceChildren();
  infoRow("Real Name",details.real_name);infoRow("City",details.city);infoRow("Country",member.country);infoRow("Likes",details.likes_text);infoRow("Dislikes",details.dislikes_text);infoRow("Good Habits",details.good_habits);infoRow("Bad Habits",details.bad_habits);infoRow("Music",details.music);infoRow("Sport",details.sport);infoRow("Profession",details.profession);infoRow("About Me",details.about_me||member.bio);
  if(!$("#profile-info-list").children.length)$("#profile-info-list").append(el("p","profile-empty","This member has not added personal information yet."));
