@@ -1,24 +1,25 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10251f"><meta name="robots" content="noindex,nofollow"><title>YarnHub Gold Coins</title><link rel="stylesheet" href="styles.css?v=20261209-gold-centre"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10251f"><meta name="robots" content="noindex,nofollow"><title>YarnHub Gold Coins</title><link rel="stylesheet" href="styles.css?v=20261209-vip-shop"></head>
 <body>
 <main class="gold-page">
 <header class="gold-page-header"><a class="gold-page-brand" href="dashboard.html">Yarn<span>Hub</span></a><nav class="gold-page-links"><a href="dashboard.html">Home</a><a href="inbox.html">Inbox</a><a href="friends.html">Friends</a><a href="forum.html">Forum</a></nav></header>
 <section class="gold-intro"><p class="eyebrow">YARNHUB REWARDS</p><h1>Gold Coins</h1><p>Collect Gold Coins and unlock premium experiences.</p></section>
 <section class="gold-balance-panel" aria-live="polite"><div class="gold-balance-label">YOUR GOLD COINS</div><div class="gold-balance-number" id="gold-balance">— GC</div><p class="gold-last-claim" id="gold-last-claim">Checking your last claim…</p><button class="gold-claim-button" id="gold-claim" type="button" disabled>Collect 3 Gold Coins</button><p class="gold-claim-status" id="gold-status">Checking claim timer…</p><p class="gold-last-claim">One claim every 30 minutes · +2 Member of the Day points</p></section>
+<section class="gold-info-card" id="vip-account"><h2>Your VIP Membership</h2><p id="vip-status" class="gold-muted">Checking membership…</p><label class="gold-renew-label"><input id="vip-auto-renew" type="checkbox" disabled> Enable automatic renewal (30-day plans only)</label><p id="vip-renew-message" class="gold-muted" aria-live="polite"></p></section>
 <section class="gold-shop-section"><h2>YarnHub Premium Shop</h2><p class="gold-shop-note">All plans include the full VIP package: the green-and-gold VIP shield, premium profile frames and themes, VIP community spaces, gifts, bonuses and special competitions.</p>
 <div class="gold-plan-grid">
-<article class="gold-plan"><h3>1 Month VIP</h3><div class="gold-plan-price">100 GC</div><p>30 days of VIP membership.</p><button type="button" disabled>Purchases opening soon</button></article>
-<article class="gold-plan"><h3>3 Months VIP</h3><div class="gold-plan-price">250 GC</div><p>90 days of VIP membership.</p><button type="button" disabled>Purchases opening soon</button></article>
-<article class="gold-plan"><h3>6 Months VIP</h3><div class="gold-plan-price">500 GC</div><p>180 days of VIP membership.</p><button type="button" disabled>Purchases opening soon</button></article>
-<article class="gold-plan"><h3>1 Year VIP</h3><div class="gold-plan-price">800 GC</div><p>365 days of VIP membership.</p><button type="button" disabled>Purchases opening soon</button></article>
-<article class="gold-plan"><h3>Lifetime VIP</h3><div class="gold-plan-price">2,000 GC</div><p>Permanent VIP membership.</p><button type="button" disabled>Purchases opening soon</button></article>
-</div><p class="gold-shop-note">These are proposed launch prices based on the ChatLanka model. Purchases will open after the secure VIP wallet and membership system is implemented.</p></section>
+<article class="gold-plan"><h3>1 Month VIP</h3><div class="gold-plan-price">100 GC</div><p>30 days of VIP membership.</p><button type="button" class="vip-buy-button" data-plan="month_1">Buy 1 Month VIP</button></article>
+<article class="gold-plan"><h3>3 Months VIP</h3><div class="gold-plan-price">250 GC</div><p>90 days of VIP membership.</p><button type="button" class="vip-buy-button" data-plan="month_3">Buy 3 Months VIP</button></article>
+<article class="gold-plan"><h3>6 Months VIP</h3><div class="gold-plan-price">500 GC</div><p>180 days of VIP membership.</p><button type="button" class="vip-buy-button" data-plan="month_6">Buy 6 Months VIP</button></article>
+<article class="gold-plan"><h3>1 Year VIP</h3><div class="gold-plan-price">800 GC</div><p>365 days of VIP membership.</p><button type="button" class="vip-buy-button" data-plan="year_1">Buy 1 Year VIP</button></article>
+<article class="gold-plan"><h3>Lifetime VIP</h3><div class="gold-plan-price">2,000 GC</div><p>Permanent VIP membership.</p><button type="button" class="vip-buy-button" data-plan="lifetime">Buy Lifetime VIP</button></article>
+</div><p class="gold-shop-note">VIP purchases deduct Gold Coins directly from your secure YarnHub wallet. Monthly auto-renewal is optional and can be switched off anytime.</p></section>
 <div class="gold-info-grid">
 <section class="gold-info-card"><h3>Credits Exchange</h3><p class="gold-muted">Exchange Credits for Gold Coins with a weekly limit. The rate and limit will be announced after balancing the YarnHub economy.</p><strong>Coming soon</strong></section>
-<section class="gold-info-card"><h3>Premium Gifts</h3><p class="gold-muted">Purchase VIP membership for another YarnHub member.</p><strong>Coming soon</strong></section>
+<section class="gold-info-card"><h3>Send a VIP Gift</h3><p class="gold-muted">Give another YarnHub member a premium membership.</p><label for="vip-gift-user">Recipient UserID</label><input id="vip-gift-user" autocomplete="off" placeholder="Enter exact YarnHub UserID"><label for="vip-gift-plan">Gift plan</label><select id="vip-gift-plan"><option value="month_1">1 Month · 100 GC</option><option value="month_3">3 Months · 250 GC</option><option value="month_6">6 Months · 500 GC</option><option value="year_1">1 Year · 800 GC</option><option value="lifetime">Lifetime · 2,000 GC</option></select><button type="button" id="vip-gift-button" class="gold-claim-button">Send VIP Gift</button><p id="vip-gift-status" class="gold-muted" aria-live="polite"></p></section>
 <section class="gold-info-card"><h3>Gold Coin Collectors</h3><p class="gold-muted">Top collectors and latest Gold Coin claims will appear here using verified member activity.</p><strong>Leaderboard coming soon</strong></section>
 <section class="gold-info-card"><h3>Gold Coin History</h3><div id="gold-history" class="gold-history-list"><p class="gold-muted">Loading your transactions…</p></div></section>
 </div>
 <footer class="member-footer" style="margin-top:28px"><a href="dashboard.html">Back to Home</a> · <button id="logout-button" type="button">Logout</button></footer>
-</main><script type="module" src="gold-coins.js?v=20261209-gold-centre"></script>
+</main><script type="module" src="gold-coins.js?v=20261209-vip-shop"></script>
 </body></html>
