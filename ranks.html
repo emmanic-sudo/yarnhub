@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10251f"><title>YarnHub Ranks</title><link rel="stylesheet" href="styles.css?v=20261209-ranks"></head>
+<body class="member-page profile-page"><main class="dashboard profile-shell">
+<header class="member-top"><a class="member-brand" href="dashboard.html">Yarn<span>Hub</span></a><nav class="member-nav"><a href="dashboard.html">Home</a><a href="forum.html">Forum</a><a href="profile.html">Profile</a></nav></header>
+<section class="profile-titlebar"><h1>YarnHub Member Ranks</h1><p>Earn your place. Build the community. Rise through the ranks.</p></section>
+<section class="profile-card"><h2>How Rank Progress Works</h2><p class="profile-empty">Your permanent rank is earned through verified active time, lifetime reputation points and genuine forum contributions. You must meet all three requirements to advance. Your rank does not fall because you become inactive.</p><p class="profile-empty">Each successful promotion records a 250 Credits reward in your rank history. Credit wallet payout is being connected and is not yet marked as paid.</p></section>
+<section class="profile-card"><h2>The 10 Ranks</h2><div id="rank-list" class="rank-list"><p class="profile-empty">Loading rank requirements…</p></div></section>
+<section class="profile-card"><h2>How to Earn Reputation</h2><ul class="rank-howto"><li>Create a forum topic: +3 lifetime points and 1 contribution.</li><li>Post a forum reply: +1 lifetime point and 1 contribution.</li><li>Stay active on YarnHub with the site open and visible to accumulate verified active time.</li><li>Seasonal points are tracked separately and are intended for quarterly competitions.</li></ul><p class="profile-empty">Only genuine forum topic and reply submissions currently award reputation. Likes, bookmarks and other activity are not yet included in rank points.</p></section>
+<footer class="member-footer"><a href="dashboard.html">⌂ Home</a></footer></main>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2.120.0";
+const db=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
+const {data,error}=await db.from("yarnhub_rank_definitions").select("*").order("level");
+const box=document.querySelector("#rank-list");box.replaceChildren();
+if(error){box.textContent="Could not load rank requirements."; }else (data||[]).forEach(r=>{const item=document.createElement("article");item.className="rank-list-item";const title=document.createElement("strong");title.textContent=r.level+". "+r.rank_name;const req=document.createElement("p");req.textContent=(r.active_seconds_required/3600/24).toLocaleString(undefined,{maximumFractionDigits:1})+" active days · "+r.lifetime_points_required.toLocaleString()+" lifetime points · "+r.contributions_required.toLocaleString()+" forum contributions";item.append(title,req);box.append(item);});
+</script></body></html>
