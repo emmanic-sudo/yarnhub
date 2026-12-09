@@ -383,3 +383,15 @@
 .member-page .daily-topic p,.member-page .daily-club p{margin:0}
 .member-page .daily-topic strong,.member-page .daily-club strong{color:#8b16bd}
 @media(max-width:600px){.member-page .member-day-actions{gap:6px}.member-page .member-day-expand>summary,.member-page .member-day-more>summary{font-size:.86rem;padding:7px 3px}}
+
+
+/* Paginated Member of the Day leaderboard */
+.member-page .member-day-pagination{display:flex;justify-content:center;align-items:center;gap:10px;padding:8px 4px;color:#8f2118;font-weight:bold}
+.member-page .member-day-pagination button,.member-page .member-day-jump button{padding:4px 8px;background:#1764c7;color:#fff;border:1px solid #0d4b9d;border-radius:3px}
+.member-page .member-day-pagination button:disabled{opacity:.45}
+.member-page .member-day-jump{display:flex;justify-content:center;align-items:center;gap:6px;padding:7px 3px;color:#8f2118;font-size:.84rem}
+.member-page .member-day-jump input{width:58px;padding:4px;border:1px solid #b8b8c8}
+.member-page .member-day-how{margin:5px 4px;padding:7px;background:#f4ceca;border:1px solid #e7c5a4;color:#8f2118;font-size:.84rem}
+.member-page .member-day-how summary{color:#8b16bd;font-weight:bold;cursor:pointer}
+.member-page .member-day-how p{margin:5px 0}
+.member-page .member-day-home{display:block;padding:7px;text-align:center;color:#8b16bd;font-weight:bold}
