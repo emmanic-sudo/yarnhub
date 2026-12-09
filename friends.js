@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user,requests=[],memberMap=new Map(),activeTab="friends";
+let directoryOffset=0,directoryLoading=false,directoryDone=false,directoryLoaded=false;
 const say=t=>$("#friend-message").textContent=t||"";
 const initials=s=>String(s||"?").trim().slice(0,1).toUpperCase();
 const memberName=p=>p?.display_name||p?.username||"YarnHub member";
@@ -18,7 +19,43 @@ async function load(){
 }
 function card(p,actions=""){
  const name=memberName(p),country=p?.country?" · "+p.country:"";
- return '<article class="friend-card"><span class="friend-avatar">'+esc(initials(name))+'</span><span class="friend-info"><strong>'+esc(name)+'</strong><small>@'+esc(p?.username||"member")+esc(country)+'</small></span><span class="friend-actions">'+actions+'</span></article>';
+ const avatar=p?.avatar_url&&/^https?:\\/\\//i.test(p.avatar_url)?'<img class="friend-avatar friend-photo" src="'+esc(p.avatar_url)+'" alt="" loading="lazy">':'<span class="friend-avatar">'+esc(initials(name))+'</span>';
+ const profileUrl="profile.html?username="+encodeURIComponent(p?.username||"");
+ return '<article class="friend-card">'+avatar+'<span class="friend-info"><a class="friend-member-link" href="'+profileUrl+'"><strong>'+esc(name)+'</strong></a><small>@'+esc(p?.username||"member")+esc(country)+'</small></span><span class="friend-actions">'+actions+'</span></article>';
+}
+function relationFor(id){
+ let found=null;
+ for(const r of requests){const other=r.requester_id===user.id?r.recipient_id:r.requester_id;if(other===id){found=r;break;}}
+ return found;
+}
+function memberAction(p){
+ const r=relationFor(p.id);
+ if(r?.status==="accepted")return '<button disabled>Already friends</button>';
+ if(r?.status==="pending")return r.requester_id===user.id?'<button disabled>Request sent</button>':'<button disabled>They requested you</button>';
+ return '<button class="friend-primary" data-search-add="'+p.id+'">Add friend</button>';
+}
+function wireAddButtons(root){
+ root.querySelectorAll("[data-search-add]").forEach(b=>b.addEventListener("click",()=>sendRequest(b.dataset.searchAdd,b)));
+}
+async function loadDirectory(reset=true){
+ if(directoryLoading)return;
+ if(reset){directoryOffset=0;directoryDone=false;directoryLoaded=true;$("#search-results").innerHTML='<p class="friend-empty">Loading YarnHub members…</p>';}
+ if(directoryDone)return;
+ directoryLoading=true;$("#directory-more").disabled=true;$("#directory-more").textContent="Loading…";
+ try{
+  const from=directoryOffset,to=from+19;
+  const {data,error}=await supabase.from("profiles").select("id,username,display_name,country,avatar_url,created_at").neq("id",user.id).order("created_at",{ascending:false}).range(from,to);
+  if(error)throw error;
+  const rows=data||[];
+  const html=rows.map(p=>card(p,memberAction(p))).join("");
+  if(reset)$("#search-results").innerHTML=html||'<p class="friend-empty">No other members have joined yet.</p>';
+  else if(html)$("#search-results").insertAdjacentHTML("beforeend",html);
+  directoryOffset+=rows.length;directoryDone=rows.length<20;
+  if(rows.length)wireAddButtons($("#search-results"));
+  $("#directory-more").hidden=directoryDone;
+  if(directoryDone&&directoryOffset>0)$("#directory-more").hidden=true;
+ }catch(err){if(reset)$("#search-results").innerHTML='<p class="friend-empty">Could not load members: '+esc(err.message)+'</p>';else say("Could not load more members: "+err.message);}
+ finally{directoryLoading=false;$("#directory-more").disabled=false;$("#directory-more").textContent="Load more members";}
 }
 function renderAll(){
  const friends=requests.filter(r=>r.status==="accepted"),incoming=requests.filter(r=>r.status==="pending"&&r.recipient_id===user.id),sent=requests.filter(r=>r.status==="pending"&&r.requester_id===user.id);
@@ -33,9 +70,10 @@ async function act(action,id,button){
   if(action==="remove"){if(!confirm("Remove this person from your friends?")){button.disabled=false;return;}const {error}=await supabase.from("friend_requests").delete().eq("id",id).eq("status","accepted");if(error)throw error;}
   else {const status={accept:"accepted",decline:"declined",cancel:"cancelled"}[action];const {error}=await supabase.from("friend_requests").update({status}).eq("id",id).eq("status","pending");if(error)throw error;}
   say(action==="accept"?"Friend request accepted.":action==="decline"?"Friend request declined.":action==="cancel"?"Friend request cancelled.":"Friend removed.");await load();
+$("#directory-more").addEventListener("click",()=>loadDirectory(false));
  }catch(e){say(e.message||"That action could not be completed.");button.disabled=false;}
 }
-function setTab(tab){activeTab=tab;document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));["friends","incoming","sent","find"].forEach(x=>$("#panel-"+x).hidden=x!==tab);}
+function setTab(tab){activeTab=tab;document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));["friends","incoming","sent","find"].forEach(x=>$("#panel-"+x).hidden=x!==tab);if(tab==="find"&&!directoryLoaded)loadDirectory(true);}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
 $("#member-search").addEventListener("submit",async e=>{
  e.preventDefault();const q=$("#member-query").value.trim();if(q.length<2){$("#search-results").innerHTML='<p class="friend-empty">Enter at least 2 characters.</p>';return;}
@@ -47,20 +85,14 @@ $("#member-search").addEventListener("submit",async e=>{
   ]);
   if(byUser.error)throw byUser.error;if(byName.error)throw byName.error;
   const found=[...(byUser.data||[]),...(byName.data||[])].filter((p,i,a)=>p.id!==user.id&&a.findIndex(x=>x.id===p.id)===i);
-  const relation=new Map();requests.forEach(r=>{const other=r.requester_id===user.id?r.recipient_id:r.requester_id;if(!relation.has(other))relation.set(other,r);});
-  $("#search-results").innerHTML=found.length?found.map(p=>{
-   const r=relation.get(p.id);let action='<button class="friend-primary" data-search-add="'+p.id+'">Add friend</button>';
-   if(r?.status==="accepted")action='<button disabled>Already friends</button>';
-   else if(r?.status==="pending")action=r.requester_id===user.id?'<button disabled>Request sent</button>':'<button disabled>They requested you</button>';
-   return card(p,action);
-  }).join(""):'<p class="friend-empty">No members found. Try another name or UserID.</p>';
-  $("#search-results").querySelectorAll("[data-search-add]").forEach(b=>b.addEventListener("click",()=>sendRequest(b.dataset.searchAdd,b)));
+  $("#search-results").innerHTML=found.length?found.map(p=>card(p,memberAction(p))).join(""):'<p class="friend-empty">No members found. Try another name or UserID.</p>';
+  $("#directory-more").hidden=true;wireAddButtons($("#search-results"));
  }catch(err){$("#search-results").innerHTML='<p class="friend-empty">Search failed: '+esc(err.message)+'</p>';}
 });
 async function sendRequest(targetId,button){
  button.disabled=true;say("Sending friend request…");
  const {error}=await supabase.from("friend_requests").insert({requester_id:user.id,recipient_id:targetId,status:"pending"});
  if(error){say(error.message.includes("friend request already exists")?"A request or friendship already exists.":error.message);button.disabled=false;return;}
- say("Friend request sent!");await load();$("#member-search").requestSubmit();
+ say("Friend request sent!");await load();if($("#member-query").value.trim())$("#member-search").requestSubmit();else loadDirectory(true);
 }
 await load();
