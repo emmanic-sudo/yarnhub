@@ -524,3 +524,20 @@
 .privacy-field{display:grid;gap:6px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#0e1d17;color:var(--text);font-size:.9rem}
 .privacy-field select{width:100%;min-width:0;padding:10px;border:1px solid #456253;border-radius:9px;background:#15271f;color:var(--text);font:inherit}
 @media(max-width:560px){.privacy-fields{grid-template-columns:1fr}}
+
+/* YarnHub member profile picture manager */
+.profile-avatar-manager{width:min(100%,460px);margin:12px auto 4px;text-align:center}
+.avatar-manager-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.avatar-upload-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.avatar-secondary{background:#263d31;border:1px solid #9c8048;color:#f5e6bd}
+.avatar-remove{border:1px solid #7e554d;border-radius:10px;padding:10px 14px;background:#35231f;color:#f0c2b6;font:inherit;cursor:pointer}
+.avatar-manager-status{min-height:1.4em;color:#e8d49c;font-size:.9rem}
+.profile-avatar-manager small{color:var(--muted)}
+.avatar-picker{margin-top:12px;padding:14px;border:1px solid #806a40;border-radius:14px;background:#12241c}
+.avatar-picker>p{margin:0 0 12px;color:#f1d99e;font-weight:700}
+.avatar-picker-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.avatar-choice{display:grid;justify-items:center;gap:5px;padding:8px;border:1px solid #385545;border-radius:12px;background:#1b3025;color:#f4e6c5;font:inherit;cursor:pointer}
+.avatar-choice:hover{border-color:#d4ae60;background:#253c2e}
+.avatar-choice img{width:56px;height:56px;border-radius:50%;object-fit:cover}
+.avatar-choice span{font-size:.78rem}
+@media(max-width:420px){.avatar-picker-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.avatar-manager-actions>*{flex:1 1 42%}}
