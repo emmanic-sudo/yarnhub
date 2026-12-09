@@ -97,3 +97,4 @@ async function sendRequest(targetId,button){
  say("Friend request sent!");await load();if($("#member-query").value.trim())$("#member-search").requestSubmit();else loadDirectory(true);
 }
 await load();
+$("#directory-more").addEventListener("click",()=>loadDirectory(false));
