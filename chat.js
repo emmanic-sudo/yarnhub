@@ -6,7 +6,7 @@ const rooms={
  "online-cricket":{title:"Online Cricket",subtitle:"Six-ball cricket challenges with friends."},
  "yarnhub-poker":{title:"YarnHub Poker",subtitle:"Draw a card against YarnHub System."}
 };
-let session,profile,role="member",currentRoom="jack-n-mate",chatChannel,presenceChannel,roomMessages=[],roundTimer,roundPoll,ownCards=[],lastSettledRound="";
+let session,profile,role="member",currentRoom=new URLSearchParams(location.search).get("room")||"jack-n-mate",chatChannel,presenceChannel,roomMessages=[],roundTimer,roundPoll,ownCards=[],lastSettledRound="";
 const fmt=n=>Number(n||0).toLocaleString();
 setInterval(()=>{const now=Date.now();roomMessages=roomMessages.filter(m=>new Date(m.expires_at).getTime()>now);document.querySelectorAll(".room-message[data-expires-at]").forEach(el=>{if(new Date(el.dataset.expiresAt).getTime()<=now)el.remove();});},5000);
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -17,7 +17,7 @@ async function init(){
  const {data:me}=await supabase.from("profiles").select("username,display_name").eq("id",session.user.id).single();
  profile=me||{username:"member",display_name:"Member"};
  const {data:myRole}=await supabase.rpc("yarnhub_get_my_chat_role");role=myRole||"member";
- await enterRoom(currentRoom);
+ if(!rooms[currentRoom])currentRoom="jack-n-mate";\n await enterRoom(currentRoom);
 }
 async function enterRoom(slug){
  currentRoom=slug;
