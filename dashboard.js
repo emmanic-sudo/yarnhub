@@ -83,7 +83,7 @@ async function loadMemberDayLeader(){
   return;
  }
  link.onclick=null;
- link.textContent="No. 1: @"+leader.username+" · "+Number(leader.total_points||0)+" points";
+ link.textContent="No. 1: @"+leader.username;
  link.href="profile.html?username="+encodeURIComponent(leader.username);
  link.setAttribute("aria-label","View profile of today's number one member, "+leader.username);
 }
