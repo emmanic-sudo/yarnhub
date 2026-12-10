@@ -103,7 +103,7 @@ async function loadJackmateState(){
  const players=$("#jackmate-players");players.replaceChildren();
  (state.players||[]).forEach(p=>{
   const card=document.createElement("div");card.className="jackmate-player";
-  const name=document.createElement("strong");name.textContent=p.display_name||p.username;
+  const name=document.createElement("strong");name.textContent=p.username==="system_1"?"🤖 YarnHub System · BOT":(p.display_name||p.username);if(p.username==="system_1")card.classList.add("bot-player");
   const count=document.createElement("span");count.textContent=p.card_count+" / 2 cards";
   card.append(name,count);
   if(state.status==="settled"){const score=document.createElement("b");score.textContent="Highest: "+(p.score??"—")+(p.is_winner?" 🏆":"");card.append(score);}
