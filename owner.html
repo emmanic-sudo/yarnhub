@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10251f">
+<meta name="robots" content="noindex,nofollow">
+<title>YarnHub Owner Control Panel</title>
+<link rel="stylesheet" href="styles.css?v=20261210-owner-panel">
+</head>
+<body class="owner-page">
+<main class="owner-shell">
+  <header class="owner-header">
+    <a class="owner-brand" href="dashboard.html">Yarn<span>Hub</span></a>
+    <a class="owner-back" href="dashboard.html">← Member Home</a>
+  </header>
+  <section class="owner-hero">
+    <p class="owner-eyebrow">YARNHUB PLATFORM MANAGEMENT</p>
+    <h1>Owner Control Panel</h1>
+    <p>Manage the people trusted to help run YarnHub. Only the permanent Owner can make these changes.</p>
+    <div class="owner-identity"><span class="owner-crown">♛</span><div><strong id="owner-display-name">Checking Owner access…</strong><small id="owner-userid"></small></div><span class="owner-pill">OWNER</span></div>
+  </section>
+  <section class="owner-card" id="staff-management" hidden>
+    <div class="owner-section-heading"><div><p class="owner-eyebrow">ACCESS CONTROL</p><h2>Appoint Staff</h2></div><span class="owner-lock">🔒 Owner only</span></div>
+    <p class="owner-muted">Enter a member's exact YarnHub UserID. Members must already have an account.</p>
+    <form id="staff-form" class="owner-form">
+      <label for="staff-userid">Member UserID</label>
+      <input id="staff-userid" name="username" autocomplete="off" minlength="4" maxlength="20" pattern="[a-z][a-z0-9_-]{3,19}" placeholder="e.g. memberid" required>
+      <label for="staff-role">Staff role</label>
+      <select id="staff-role" name="role"><option value="moderator">Moderator</option><option value="admin">Admin</option></select>
+      <button class="owner-primary" id="appoint-staff" type="submit">Appoint Staff Member</button>
+      <p class="owner-status" id="staff-status" role="status" aria-live="polite"></p>
+    </form>
+    <div class="owner-role-notes">
+      <article><strong>Admin</strong><p>Platform operations and member support. Cannot appoint staff or change the Owner.</p></article>
+      <article><strong>Moderator</strong><p>Community moderation responsibilities. Cannot manage platform roles or change the Owner.</p></article>
+    </div>
+  </section>
+  <section class="owner-card" id="staff-list-card" hidden>
+    <div class="owner-section-heading"><div><p class="owner-eyebrow">CURRENT TEAM</p><h2>Admins &amp; Moderators</h2></div><span class="owner-count" id="staff-total">0 staff</span></div>
+    <div id="staff-list" class="owner-staff-list"><p class="owner-muted">Loading staff…</p></div>
+  </section>
+  <section class="owner-card owner-protection">
+    <h2>Permanent Owner Protection</h2>
+    <ul><li>YarnHub has exactly one Owner.</li><li>The Owner cannot be removed or downgraded through staff management.</li><li>Admins and Moderators cannot appoint another Owner.</li><li>All staff changes are recorded in a private audit log.</li></ul>
+  </section>
+  <p class="owner-footer"><a href="dashboard.html">Dashboard</a> · <a href="profile.html?username=emmanic">My Profile</a> · <button id="owner-logout" type="button">Logout</button></p>
+</main>
+<script type="module" src="owner.js?v=20261210-owner-panel"></script>
+</body>
+</html>
