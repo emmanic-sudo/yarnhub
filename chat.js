@@ -79,6 +79,9 @@ async function jackmateAction(fn,args={}){
  const {data,error}=await supabase.rpc(fn,args);if(error)throw error;return data;
 }
 async function joinJackmate(){
+ const current=await jackmateAction("yarnhub_jackmate_state").catch(()=>null);
+ if(current?.status==="open"&&(current.players||[]).some(p=>p.username===profile.username)){alert("You are already in this round. Pick your card below.");return;}
+ if(current?.status==="open"&&current.bet)$("#jackmate-bet").value=String(current.bet);
  const bet=Number($("#jackmate-bet").value);if(!Number.isInteger(bet)||bet<1||bet>100000){alert("Enter a bet from 1 to 100,000 Credits.");return;}
  const btn=$("#jackmate-join");btn.disabled=true;
  try{await jackmateAction("yarnhub_jackmate_join",{p_bet:bet});await loadCreditBalance();await loadJackmateState();}
@@ -116,6 +119,9 @@ async function loadJackmateState(){
  $("#jackmate-card-count").textContent=(mine?.card_count||0)+" / 2 cards";
  $("#jackmate-my-cards").textContent=ownCards.length?"Your picks: "+ownCards.join(" · "):"";
  const joined=!!mine;
+ if(state.status==="open"&&!joined)$("#jackmate-bet").value=String(state.bet);
+ $("#jackmate-join").textContent=joined?"Already Joined":(state.status==="open"?"Join Round":"Start Round");
+ $("#jackmate-join").disabled=joined;
  $("#jackmate-pick").disabled=state.status!=="open"||remaining<=0||!joined||(mine?.card_count||0)>=2;
  $("#jackmate-pick-hint").textContent=!joined?"Join this round to pick a card.":state.status==="settled"?"Round complete. Highest individual card wins.":mine.card_count>=2?"You have used both picks.":"Pick one or two cards before the timer ends.";
  if(state.status==="settled"&&state.winner_ids?.length){$("#jackmate-pick-hint").textContent="🏆 Round winner: "+(state.players.filter(p=>p.is_winner).map(p=>p.display_name||p.username).join(", ")||"Winner")+" — highest single card "+state.best_card+".";}
