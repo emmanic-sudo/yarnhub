@@ -6,7 +6,7 @@ const rooms={
  "online-cricket":{title:"Online Cricket",subtitle:"Six-ball cricket challenges with friends."},
  "yarnhub-poker":{title:"YarnHub Poker",subtitle:"Draw a card against YarnHub System."}
 };
-let session,profile,role="member",currentRoom=document.body.dataset.room||new URLSearchParams(location.search).get("room")||"jack-n-mate",chatChannel,presenceChannel,roomMessages=[],roundTimer,roundPoll,ownCards=[],lastSettledRound="";
+let session,profile,role="member",isVip=false,maxJackmateBet=50000,currentRoom=document.body.dataset.room||new URLSearchParams(location.search).get("room")||"jack-n-mate",chatChannel,presenceChannel,roomMessages=[],roundTimer,roundPoll,ownCards=[],lastSettledRound="";
 const fmt=n=>Number(n||0).toLocaleString();
 setInterval(()=>{const now=Date.now();roomMessages=roomMessages.filter(m=>new Date(m.expires_at).getTime()>now);document.querySelectorAll(".room-message[data-expires-at]").forEach(el=>{if(new Date(el.dataset.expiresAt).getTime()<=now)el.remove();});},5000);
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -17,6 +17,10 @@ async function init(){
  const {data:me}=await supabase.from("profiles").select("username,display_name").eq("id",session.user.id).single();
  profile=me||{username:"member",display_name:"Member"};
  const {data:myRole}=await supabase.rpc("yarnhub_get_my_chat_role");role=myRole||"member";
+ const {data:vipStatus,error:vipError}=await supabase.rpc("yarnhub_get_my_vip_status");
+ if(!vipError){isVip=!!vipStatus?.[0]?.is_vip;maxJackmateBet=isVip?100000:50000;}
+ $("#jackmate-bet").min="200";$("#jackmate-bet").max=String(maxJackmateBet);
+ $("#jackmate-bet-limit").textContent="Minimum 200 Credits · Maximum "+fmt(maxJackmateBet)+" Credits"+(isVip?" (VIP)":" (Non-VIP)");
  if(!rooms[currentRoom])currentRoom="jack-n-mate";
  await enterRoom(currentRoom);
 }
@@ -83,7 +87,7 @@ async function joinJackmate(){
  const current=await jackmateAction("yarnhub_jackmate_state").catch(()=>null);
  if(current?.status==="open"&&(current.players||[]).some(p=>p.username===profile.username)){alert("You are already in this round. Pick your card below.");return;}
  if(current?.status==="open"&&current.bet)$("#jackmate-bet").value=String(current.bet);
- const bet=Number($("#jackmate-bet").value);if(!Number.isInteger(bet)||bet<1||bet>100000){alert("Enter a bet from 1 to 100,000 Credits.");return;}
+ const bet=Number($("#jackmate-bet").value);if(!Number.isInteger(bet)||bet<200||bet>maxJackmateBet){alert("Your bet must be between 200 and "+fmt(maxJackmateBet)+" Credits"+(isVip?" for VIP members.":" for non-VIP members."));return;}
  const btn=$("#jackmate-join");btn.disabled=true;
  try{await jackmateAction("yarnhub_jackmate_join",{p_bet:bet});await loadCreditBalance();await loadJackmateState();}
  catch(e){alert(e.message||"Could not join this round.");}
