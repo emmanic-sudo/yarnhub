@@ -978,3 +978,119 @@ body.member-page{background:#f0f3fa;color:#172746}
  .member-page .hub-section h2{margin-left:-10px!important;margin-right:-10px!important}
  .member-page .member-menu-list a{padding:10px 8px!important}
 }
+
+
+/* YarnHub member area — unified deep navy and cyan theme */
+.member-page:not(.profile-page){
+  background:#081326!important;
+  color:#eaf3ff!important;
+  color-scheme:dark;
+}
+.member-page:not(.profile-page) .dashboard{
+  background:#081326!important;
+  color:#eaf3ff!important;
+}
+.member-page:not(.profile-page) .member-top,
+.member-page:not(.profile-page) .member-footer{
+  background:linear-gradient(115deg,#071226,#14294a)!important;
+  color:#f4f8ff!important;
+  border-color:#24466b!important;
+}
+.member-page:not(.profile-page) .member-nav a{
+  background:#1a3154!important;
+  border:1px solid #31577f!important;
+  color:#f4f8ff!important;
+}
+.member-page:not(.profile-page) .member-nav a:hover,
+.member-page:not(.profile-page) .member-nav a:first-child{
+  color:#65e9f2!important;border-color:#19c7d9!important;
+}
+.member-page:not(.profile-page) .hub-welcome,
+.member-page:not(.profile-page) .hub-section,
+.member-page:not(.profile-page) .sms-section,
+.member-page:not(.profile-page) .subscribe-section,
+.member-page:not(.profile-page) .wallet-card{
+  background:#122440!important;
+  border:1px solid #29486d!important;
+  color:#eaf3ff!important;
+  box-shadow:0 8px 24px #0003!important;
+}
+.member-page:not(.profile-page) .hub-welcome h1,
+.member-page:not(.profile-page) .hub-section h2,
+.member-page:not(.profile-page) .sms-section h2,
+.member-page:not(.profile-page) .subscribe-section h2{
+  color:#f4f8ff!important;
+}
+.member-page:not(.profile-page) .hub-welcome p,
+.member-page:not(.profile-page) .hub-section p,
+.member-page:not(.profile-page) .sms-section blockquote,
+.member-page:not(.profile-page) .subscribe-section p{
+  color:#c4d4e9!important;
+}
+.member-page:not(.profile-page) .hub-section h2{
+  background:#1a3154!important;
+  border-bottom:2px solid #19c7d9!important;
+}
+.member-page:not(.profile-page) .daily-highlights,
+.member-page:not(.profile-page) .daily-topic,
+.member-page:not(.profile-page) .daily-club,
+.member-page:not(.profile-page) .member-day-more,
+.member-page:not(.profile-page) .member-day-expand,
+.member-page:not(.profile-page) .member-day-open,
+.member-page:not(.profile-page) .friend-request-alert{
+  background:#173454!important;
+  border:1px solid #28718a!important;
+  color:#eaf8ff!important;
+}
+.member-page:not(.profile-page) .daily-highlights strong,
+.member-page:not(.profile-page) .daily-highlights a,
+.member-page:not(.profile-page) .daily-topic strong,
+.member-page:not(.profile-page) .daily-club strong,
+.member-page:not(.profile-page) .member-day-more>summary,
+.member-page:not(.profile-page) .member-day-expand>summary,
+.member-page:not(.profile-page) .member-day-open,
+.member-page:not(.profile-page) .section-links a,
+.member-page:not(.profile-page) .member-menu-list a,
+.member-page:not(.profile-page) .stats-counter-link,
+.member-page:not(.profile-page) .latest-post-link a{
+  color:#65e9f2!important;
+}
+.member-page:not(.profile-page) .member-day-info,
+.member-page:not(.profile-page) .member-day-how,
+.member-page:not(.profile-page) .empty-feed,
+.member-page:not(.profile-page) .member-menu-list a:hover,
+.member-page:not(.profile-page) .sms-section blockquote{
+  background:#0d1d35!important;
+  border:1px solid #29486d!important;
+  color:#c4d4e9!important;
+}
+.member-page:not(.profile-page) .member-menu-list a{
+  border-bottom:1px solid #29486d!important;
+}
+.member-page:not(.profile-page) .wallet-card>div small,
+.member-page:not(.profile-page) .bonus-balance,
+.member-page:not(.profile-page) .subscribe-section,
+.member-page:not(.profile-page) .subscribe-section p,
+.member-page:not(.profile-page) .member-menu-list small{
+  color:#a9bdd8!important;
+}
+.member-page:not(.profile-page) .wallet-card>div strong,
+.member-page:not(.profile-page) .stats-section strong{
+  color:#65e9f2!important;
+}
+.member-page:not(.profile-page) .bonus-claim,
+.member-page:not(.profile-page) .member-day-pagination button,
+.member-page:not(.profile-page) .member-day-jump button{
+  background:#19c7d9!important;
+  border:1px solid #19c7d9!important;
+  color:#071226!important;
+}
+.member-page:not(.profile-page) input,
+.member-page:not(.profile-page) select,
+.member-page:not(.profile-page) textarea{
+  background:#0b1a30!important;
+  border:1px solid #31577f!important;
+  color:#f4f8ff!important;
+}
+.member-page:not(.profile-page) a{overflow-wrap:anywhere}
+.member-page:not(.profile-page) .member-footer a{color:#65e9f2!important}
