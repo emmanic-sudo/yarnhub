@@ -51,7 +51,8 @@ function appendMessage(m){
  const box=$("#room-messages");if(box.querySelector(".games-empty"))box.replaceChildren();
  const el=document.createElement("article");el.className="room-message"+(m.is_system?" system-message":"");el.dataset.expiresAt=m.expires_at;
  const head=document.createElement("div");head.className="room-message-head";
- if(m.is_system&&/YarnHub System|System bot|bot has joined/i.test(m.body||""))return;\n const name=document.createElement("strong");name.textContent=m.is_system?"YarnHub":m.author_name;
+ if(m.is_system&&/YarnHub System|System bot|bot has joined/i.test(m.body||""))return;
+ const name=document.createElement("strong");name.textContent=m.is_system?"YarnHub":m.author_name;
  const time=document.createElement("time");time.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
  head.append(name,time);const body=document.createElement("p");body.textContent=m.body;el.append(head,body);box.append(el);box.scrollTop=box.scrollHeight;
 }
