@@ -170,7 +170,7 @@ async function boot(){
  document.title=(member.display_name||member.username)+"'s Profile | YarnHub";
  $("#profile-title").textContent=(member.display_name||member.username)+"'s Profile";
  $("#profile-display-name").textContent=member.display_name||member.username;$("#profile-handle").textContent="@"+member.username;$("#profile-where").textContent="YarnHub · "+(member.country||"Africa");
- $("#profile-bio").textContent=member.bio||details.about_me||"Welcome to my YarnHub profile.";
+ $("#profile-bio").textContent=member.bio||details.about_me||"";
  $("#profile-mood").textContent=details.mood?"Mood: "+details.mood:"";
  if(details.motto){$("#motto-section").hidden=false;$("#profile-motto-title").textContent=member.display_name||member.username;$("#profile-motto").textContent=details.motto;}
  setAvatarPreview(member.avatar_url);initAvatarManager();
