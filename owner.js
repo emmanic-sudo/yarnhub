@@ -53,5 +53,5 @@ $("#staff-form").addEventListener("submit",async event=>{
   $("#staff-userid").value="";
   await loadStaff();
 });
-$("#owner-logout").addEventListener("click",async()=>{await supabase.auth.signOut();window.location.replace("index.html");});
+$("#owner-logout").addEventListener("click",async()=>{const button=$("#owner-logout");button.disabled=true;try{const {error}=await supabase.functions.invoke("bonus-credit",{body:{action:"logout"}});if(error)throw error;const {error:signOutError}=await supabase.auth.signOut();if(signOutError)throw signOutError;window.location.replace("index.html");}catch(error){console.error("YarnHub logout:",error);button.disabled=false;window.alert("We could not reset your claim timers. Please check your connection and try again.");}});
 await loadStaff();
