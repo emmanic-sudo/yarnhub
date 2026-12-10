@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101c35">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Logging out | YarnHub</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#101c35;color:#f0f3fa;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    main{width:min(100%,440px);padding:36px 28px;border:1px solid #314565;border-radius:22px;background:#172744;text-align:center;box-shadow:0 24px 70px #07122580}
+    .brand{font-size:25px;font-weight:850;letter-spacing:-1px}.brand span{color:#19c7d9}
+    .spinner{width:38px;height:38px;margin:28px auto 18px;border:4px solid #38506d;border-top-color:#19c7d9;border-radius:50%;animation:spin .8s linear infinite}
+    h1{font-size:22px;margin:0 0 10px}p{color:#b9c7dc;line-height:1.6;margin:0}
+    a{display:inline-block;margin-top:22px;color:#19c7d9;text-decoration:none;font-weight:700}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand">Yarn<span>Hub</span></div>
+    <div class="spinner" id="spinner" aria-hidden="true"></div>
+    <h1 id="heading">Signing you out…</h1>
+    <p id="message" role="status" aria-live="polite">Please wait while we securely end your YarnHub sessions.</p>
+    <a id="home-link" href="index.html" hidden>Return to YarnHub</a>
+  </main>
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+    const supabase = createClient(
+      "https://ylikssojlqsbgrglcrdr.supabase.co",
+      "sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA"
+    );
+    const heading = document.querySelector("#heading");
+    const message = document.querySelector("#message");
+    const spinner = document.querySelector("#spinner");
+    const homeLink = document.querySelector("#home-link");
+
+    async function logout() {
+      const { data, error } = await supabase.auth.getSession();
+      if (!error && data?.session) {
+        try {
+          await supabase.functions.invoke("bonus-credit", { body: { action: "logout" } });
+        } catch (e) {
+          console.warn("YarnHub reward cooldown logout update failed:", e);
+        }
+        const { error: signOutError } = await supabase.auth.signOut({ scope: "global" });
+        if (signOutError) {
+          throw signOutError;
+        }
+      } else {
+        await supabase.auth.signOut({ scope: "local" });
+      }
+      heading.textContent = "You’re logged out";
+      message.textContent = "Your YarnHub sessions have been signed out. Taking you to the homepage…";
+      window.setTimeout(() => window.location.replace("index.html"), 900);
+    }
+
+    logout().catch(error => {
+      console.error("YarnHub logout failed:", error);
+      spinner.hidden = true;
+      heading.textContent = "Logout could not be completed";
+      message.textContent = "Please check your internet connection and try again.";
+      homeLink.hidden = false;
+    });
+  </script>
+</body>
+</html>
