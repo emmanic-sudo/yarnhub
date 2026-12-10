@@ -13,7 +13,7 @@
 <div class="game-room-heading"><div><p class="games-eyebrow">YOU ARE IN</p><h2 id="room-title">Jack n Mate</h2><p id="room-subtitle">Pick one or two cards. The highest individual card wins.</p></div><div class="room-online-pill"><i></i><span id="room-online-count">0 online</span></div></div>
 <div class="jackmate-game" id="jackmate-game">
 <div class="jackmate-wallet"><span>Credits balance</span><strong id="game-credit-balance">Checking balance…</strong></div>
-<div class="jackmate-controls"><label for="jackmate-bet">Bet (Credits)</label><input id="jackmate-bet" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="Enter bet"><button id="jackmate-join" class="games-primary">Start / Join Round</button></div>
+<div class="jackmate-controls"><label for="jackmate-bet">Bet (Credits)</label><input id="jackmate-bet" type="number" inputmode="numeric" min="200" max="50000" step="1" placeholder="Enter bet"><small id="jackmate-bet-limit">Minimum 200 Credits · Maximum 50,000 Credits (Non-VIP)</small><button id="jackmate-join" class="games-primary">Start / Join Round</button></div>
 <div class="jackmate-round"><div><span class="round-label">ROUND STATUS</span><strong id="jackmate-status">No active round</strong></div><div class="round-clock"><span id="jackmate-timer">—</span><small>seconds left</small></div></div>
 <div class="jackmate-potline"><span>Bet per player: <strong id="jackmate-current-bet">—</strong></span><span>Pot: <strong id="jackmate-pot">0</strong></span></div>
 <div class="jackmate-player-area"><h3>Players in this round</h3><div id="jackmate-players" class="jackmate-players"><p class="games-empty">No players yet. Start a round to play.</p></div></div>
@@ -31,6 +31,6 @@
 </section>
 <footer class="games-footer"><a href="dashboard.html">Home</a> · <a href="chat-lobby.html">All Chat Rooms</a> · YarnHub</footer>
 </main>
-<script type="module" src="chat.js?v=20261210-roomfix1"></script>
+<script type="module" src="chat.js?v=20261210-vipbets1"></script>
 <script type="module" src="rank-heartbeat.js?v=20261209-rank-heartbeat"></script>
 </body></html>
