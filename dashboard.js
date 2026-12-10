@@ -49,6 +49,17 @@ async function loadMemberDayLeader(){
 }
 await loadMemberDayLeader();
 
+const {data:isPlatformOwner}=await supabase.rpc("yarnhub_is_platform_owner");
+if(isPlatformOwner===true){
+  const menu=$(".member-menu-list");
+  const ownerLink=document.createElement("a");
+  ownerLink.href="owner.html";
+  ownerLink.textContent="👑 Owner Control Panel";
+  ownerLink.className="owner-menu-link";
+  menu?.append(ownerLink);
+}
+
+
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 $("#logout-button").addEventListener("click",async()=>{
   await supabase.auth.signOut();window.location.replace("index.html");
