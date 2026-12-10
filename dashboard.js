@@ -100,4 +100,4 @@ async function loadOwnerLink(){
 const jobs=[["profile",loadProfile],["inbox",loadInbox],["friends",loadFriends],["stats",loadStats],["member-day",loadMemberDayLeader],["owner",loadOwnerLink]];
 await Promise.allSettled(jobs.map(async([name,fn])=>{try{await fn();}catch(error){console.warn("YarnHub "+name+" did not load:",error.message||error);}}));
 const logout=$("#logout-button");
-logout?.addEventListener("click",async()=>{logout.disabled=true;await supabase.auth.signOut();window.location.replace("index.html");});
+logout?.addEventListener("click",async()=>{logout.disabled=true;logout.textContent="Signing out…";try{const {error}=await supabase.functions.invoke("bonus-credit",{body:{action:"logout"}});if(error)throw error;const {error:signOutError}=await supabase.auth.signOut();if(signOutError)throw signOutError;window.location.replace("index.html");}catch(error){console.error("YarnHub logout:",error);logout.disabled=false;logout.textContent="Log out";alert("We could not reset your claim timers. Please check your connection and try again.");}});
