@@ -17,7 +17,8 @@ async function init(){
  const {data:me}=await supabase.from("profiles").select("username,display_name").eq("id",session.user.id).single();
  profile=me||{username:"member",display_name:"Member"};
  const {data:myRole}=await supabase.rpc("yarnhub_get_my_chat_role");role=myRole||"member";
- if(!rooms[currentRoom])currentRoom="jack-n-mate";\n await enterRoom(currentRoom);
+ if(!rooms[currentRoom])currentRoom="jack-n-mate";
+ await enterRoom(currentRoom);
 }
 async function enterRoom(slug){
  currentRoom=slug;
