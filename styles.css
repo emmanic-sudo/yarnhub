@@ -791,3 +791,18 @@ body.member-page{background:#f0f3fa;color:#172746}
 @media(max-width:420px){.games-page{padding-left:8px;padding-right:8px}.game-room-choice{width:calc(33.333% - 4px)}.game-room-choice strong{font-size:.68rem}.game-room-choice small{font-size:.58rem}.jackmate-game,.game-info-panel,.room-chat{margin:9px}.jackmate-players{grid-template-columns:1fr}.room-messages{height:230px}}
 
 .jackmate-player.bot-player{border-color:#19c7d9;background:#e5f8fb}.jackmate-player.bot-player strong{color:#087f91}
+
+/* Dashboard layout, loading feedback and incoming friend requests */
+.member-page .dashboard{width:min(1120px,calc(100% - 24px));max-width:1120px;margin:18px auto 34px}
+.member-page .member-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 16px;width:100%;padding:18px 22px}
+.member-page .member-date{float:none;padding:0;text-align:right}
+.member-page .member-nav{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:5px 0 0;width:100%}
+.member-page .member-nav a{padding:7px 10px;white-space:nowrap}
+.friend-request-alert{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 14px;padding:13px 15px;border:1px solid #19c7d9;border-radius:12px;background:#e5f8fb;color:#172746}
+.friend-request-alert a{color:#087f91;font-weight:850;text-decoration:none}
+.incoming-priority{margin:0 0 16px;padding:15px;border:1px solid #19c7d9;border-radius:14px;background:#102b3d}
+.incoming-priority h2{margin:0 0 12px;color:#9cebf0;font-size:1.05rem}
+.incoming-priority .friend-card{margin-top:8px}
+.yh-spinner{display:inline-block;width:16px;height:16px;border:2px solid #9db0c8;border-top-color:#19c7d9;border-radius:50%;vertical-align:-3px;animation:yhspin .75s linear infinite}
+@keyframes yhspin{to{transform:rotate(360deg)}}
+@media(max-width:700px){.member-page .dashboard{width:100%;margin:0 auto 20px;border-radius:0}.member-page .member-top{grid-template-columns:1fr;gap:8px;padding:15px 14px}.member-page .member-date{text-align:left}.member-page .member-nav{overflow:visible;gap:7px}.member-page .member-nav a{padding:7px 9px;font-size:.88rem}}
