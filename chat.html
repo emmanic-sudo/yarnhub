@@ -3,58 +3,34 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c35"><meta name="robots" content="noindex,nofollow">
-<title>YarnHub Games & Chat</title><link rel="stylesheet" href="styles.css?v=20261210-games4">
+<title>Jack n Mate | YarnHub</title><link rel="stylesheet" href="styles.css?v=20261210-roompages1">
 </head>
-<body class="games-page">
-<main class="games-shell">
-<header class="games-header">
-  <a class="games-brand" href="dashboard.html">Yarn<span>Hub</span></a>
-  <div><a href="chat-lobby.html" class="games-back">← All Chat Rooms</a></div>
-</header>
-<section class="games-hero">
-  <p class="games-eyebrow">YARNHUB COMMUNITY</p><h1>Games & Chat</h1>
-  <p>Play together. Chat together. Connect across Africa.</p>
-</section>
-<div class="games-layout">
-  <aside class="games-sidebar">
-    <h2>Game Rooms</h2>
-    <button class="game-room-choice active" data-room="jack-n-mate"><span>🃏</span><span><strong>Jack n Mate</strong><small>Highest card wins</small></span><b id="count-jack-n-mate">0</b></button>
-    <button class="game-room-choice" data-room="online-cricket"><span>🏏</span><span><strong>Online Cricket</strong><small>Six-ball challenge</small></span><b id="count-online-cricket">0</b></button>
-    <button class="game-room-choice" data-room="yarnhub-poker"><span>♠️</span><span><strong>YarnHub Poker</strong><small>Play against System</small></span><b id="count-yarnhub-poker">0</b></button>
-    <div class="games-sidebar-note"><strong>YarnHub System Bot 🤖</strong><p>The System bot is active by default. It automatically joins every Jack n Mate round with one card. Starting bankroll: 500,000,000 Credits. Cricket will default to solo vs System; member challenges remain optional. Poker is played against System.</p><p>Room messages disappear after 5 minutes. Private Inbox is not affected.</p></div>
-  </aside>
-  <section class="game-room-panel">
-    <div class="game-room-heading">
-      <div><p class="games-eyebrow">YOU ARE IN</p><h2 id="room-title">Jack n Mate</h2><p id="room-subtitle">Pick one or two cards. Highest individual card wins.</p></div>
-      <div class="room-online-pill"><i></i><span id="room-online-count">0 online</span></div>
-    </div>
-    <div class="jackmate-game" id="jackmate-game">
-      <div class="jackmate-wallet"><span>Credits balance</span><strong id="game-credit-balance">Checking balance…</strong></div>
-      <div class="jackmate-controls">
-        <label for="jackmate-bet">Bet (Credits)</label>
-        <input id="jackmate-bet" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="Enter bet">
-        <button id="jackmate-join" class="games-primary">Start / Join Round</button>
-      </div>
-      <div class="jackmate-round">
-        <div><span class="round-label">ROUND STATUS</span><strong id="jackmate-status">No active round</strong></div>
-        <div class="round-clock"><span id="jackmate-timer">—</span><small>seconds left</small></div>
-      </div>
-      <div class="jackmate-potline"><span>Bet per player: <strong id="jackmate-current-bet">—</strong></span><span>Pot: <strong id="jackmate-pot">0</strong></span></div>
-      <div class="jackmate-player-area"><h3>Players in this round</h3><div id="jackmate-players" class="jackmate-players"><p class="games-empty">No players yet. Start a round to play.</p></div></div>
-      <div class="jackmate-pick-area"><p id="jackmate-pick-hint">Join a round to pick your card.</p><div class="jackmate-card-actions"><button id="jackmate-pick" class="games-primary" disabled>🎴 Pick a Card</button><span id="jackmate-card-count">0 / 2 cards</span></div><div id="jackmate-my-cards" class="jackmate-my-cards"></div></div>
-      <p class="games-small-note">Each card is randomly valued from 1–100. If you draw twice, only your highest card counts. Betting and card picks close at zero seconds.</p>
-    </div>
-    <div class="game-info-panel" id="cricket-info" hidden><div class="game-info-icon">🏏</div><h3>Online Cricket</h3><p>Default mode: play solo against YarnHub System. You can also choose to challenge another member. Score runs across six balls; the highest score wins.</p><ul><li>0, 1, 2, 3, 4 or 6 runs</li><li>Wide, No Ball and Out</li><li>Two-player challenges use a 180-second inactivity limit</li></ul><span class="game-coming">Cricket match engine — next build</span></div>
-    <div class="game-info-panel" id="poker-info" hidden><div class="game-info-icon">♠️</div><h3>YarnHub Poker</h3><p>Draw a card against YarnHub System. Ace wins triple the bet, Joker loses double, and matching cards draw.</p><ul><li>Card order: Joker, 2–10, Jack, Queen, King, Ace</li><li>Same card: draw</li><li>Luck decides the result</li></ul><span class="game-coming">Poker match engine — next build</span></div>
-    <div class="room-chat">
-      <div class="room-chat-title"><div><h3>Room Chat</h3><small>Messages clear automatically after 5 minutes</small></div><span id="chat-connection" class="chat-connection">Connecting…</span></div>
-      <div id="room-messages" class="room-messages" aria-live="polite"><p class="games-empty">Loading room messages…</p></div>
-      <form id="room-chat-form" class="room-chat-form"><input id="room-chat-input" maxlength="500" autocomplete="off" placeholder="Write a message…" required><button type="submit" class="games-primary">Send</button></form>
-      <div class="room-online"><strong>Who's Inside</strong><div id="room-members" class="room-members"><span class="games-muted">Connecting…</span></div></div>
-    </div>
-  </section>
+<body class="games-page" data-room="jack-n-mate">
+<main class="games-shell room-page-shell">
+<header class="games-header"><a class="games-brand" href="dashboard.html">Yarn<span>Hub</span></a><a href="chat-lobby.html" class="games-back">← All Chat Rooms</a></header>
+<section class="games-hero room-page-hero"><p class="games-eyebrow">YARNHUB COMMUNITY ROOM</p><h1>Jack n Mate</h1><p>Pick one or two cards. The highest individual card wins.</p></section>
+<section class="game-room-panel room-page-panel">
+<div class="game-room-heading"><div><p class="games-eyebrow">YOU ARE IN</p><h2 id="room-title">Jack n Mate</h2><p id="room-subtitle">Pick one or two cards. The highest individual card wins.</p></div><div class="room-online-pill"><i></i><span id="room-online-count">0 online</span></div></div>
+<div class="jackmate-game" id="jackmate-game">
+<div class="jackmate-wallet"><span>Credits balance</span><strong id="game-credit-balance">Checking balance…</strong></div>
+<div class="jackmate-controls"><label for="jackmate-bet">Bet (Credits)</label><input id="jackmate-bet" type="number" inputmode="numeric" min="1" max="100000" step="1" placeholder="Enter bet"><button id="jackmate-join" class="games-primary">Start / Join Round</button></div>
+<div class="jackmate-round"><div><span class="round-label">ROUND STATUS</span><strong id="jackmate-status">No active round</strong></div><div class="round-clock"><span id="jackmate-timer">—</span><small>seconds left</small></div></div>
+<div class="jackmate-potline"><span>Bet per player: <strong id="jackmate-current-bet">—</strong></span><span>Pot: <strong id="jackmate-pot">0</strong></span></div>
+<div class="jackmate-player-area"><h3>Players in this round</h3><div id="jackmate-players" class="jackmate-players"><p class="games-empty">No players yet. Start a round to play.</p></div></div>
+<div class="jackmate-pick-area"><p id="jackmate-pick-hint">Join a round to pick your card.</p><div class="jackmate-card-actions"><button id="jackmate-pick" class="games-primary" disabled>🎴 Pick a Card</button><span id="jackmate-card-count">0 / 2 cards</span></div><div id="jackmate-my-cards" class="jackmate-my-cards"></div></div>
+<p class="games-small-note">Each card is randomly valued from 1–100. If you draw twice, only your highest individual card counts. Betting and card picks close at zero seconds.</p>
+<div class="games-sidebar-note"><strong>YarnHub System Bot 🤖</strong><p>The System bot joins each round with one card.</p></div>
 </div>
-<footer class="games-footer"><a href="dashboard.html">Home</a> · YarnHub Games · Africa connects here</footer>
+<div class="game-info-panel" id="cricket-info" hidden></div><div class="game-info-panel" id="poker-info" hidden></div>
+<div class="room-chat">
+<div class="room-chat-title"><div><h3>Room Chat</h3><small>Messages clear automatically after 5 minutes</small></div><span id="chat-connection" class="chat-connection">Connecting…</span></div>
+<div id="room-messages" class="room-messages" aria-live="polite"><p class="games-empty">Loading room messages…</p></div>
+<form id="room-chat-form" class="room-chat-form"><input id="room-chat-input" maxlength="500" autocomplete="off" placeholder="Write a message…" required><button type="submit" class="games-primary">Send</button></form>
+<div class="room-online"><strong>Who's Inside</strong><div id="room-members" class="room-members"><span class="games-muted">Connecting…</span></div></div>
+</div>
+</section>
+<footer class="games-footer"><a href="dashboard.html">Home</a> · <a href="chat-lobby.html">All Chat Rooms</a> · YarnHub</footer>
 </main>
-<script type="module" src="chat.js?v=20261210-games4"></script>
-<script type="module" src="rank-heartbeat.js?v=20261209-rank-heartbeat"></script>\n</body></html>
+<script type="module" src="chat.js?v=20261210-roompages1"></script>
+<script type="module" src="rank-heartbeat.js?v=20261209-rank-heartbeat"></script>
+</body></html>
