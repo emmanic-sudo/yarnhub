@@ -6,7 +6,7 @@ const rooms={
  "online-cricket":{title:"Online Cricket",subtitle:"Six-ball cricket challenges with friends."},
  "yarnhub-poker":{title:"YarnHub Poker",subtitle:"Draw a card against YarnHub System."}
 };
-let session,profile,role="member",currentRoom="jack-n-mate",chatChannel,presenceChannel,roomMessages=[],roundTimer,roundPoll,ownCards=[];
+let session,profile,role="member",currentRoom="jack-n-mate",chatChannel,presenceChannel,roomMessages=[],roundTimer,roundPoll,ownCards=[],lastSettledRound="";
 const fmt=n=>Number(n||0).toLocaleString();
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setStatus(text,error=false){const el=$("#chat-connection");el.textContent=text;el.classList.toggle("is-error",error);}
@@ -30,7 +30,7 @@ async function enterRoom(slug){
  const {error}=await supabase.rpc("yarnhub_game_enter_room",{p_room_slug:slug});
  if(error){setStatus("Room unavailable",true);addLocalNotice(error.message);return;}
  await loadMessages();
- chatChannel=supabase.channel("game-room-messages-"+slug).on("postgres_changes",{event:"INSERT",schema:"public",table:"game_room_messages",filter:"room_slug=eq."+slug},payload=>{if(payload.new.expires_at>Date.now())appendMessage(payload.new);}).subscribe(status=>setStatus(status==="SUBSCRIBED"?"Live chat":status,status==="CHANNEL_ERROR"));
+ chatChannel=supabase.channel("game-room-messages-"+slug).on("postgres_changes",{event:"INSERT",schema:"public",table:"game_room_messages",filter:"room_slug=eq."+slug},payload=>{if(new Date(payload.new.expires_at).getTime()>Date.now())appendMessage(payload.new);}).subscribe(status=>setStatus(status==="SUBSCRIBED"?"Live chat":status,status==="CHANNEL_ERROR"));
  presenceChannel=supabase.channel("presence-"+slug,{config:{presence:{key:session.user.id}}});
  presenceChannel.on("presence",{event:"sync"},renderPresence).subscribe(async status=>{if(status==="SUBSCRIBED"){await presenceChannel.track({user_id:session.user.id,username:profile.username,display_name:profile.display_name,role});renderPresence();}});
  if(slug==="jack-n-mate"){await loadJackmateState();await loadCreditBalance();startJackmatePolling();}
@@ -40,7 +40,7 @@ function addLocalNotice(text){const p=document.createElement("p");p.className="g
 async function loadMessages(){
  const {data,error}=await supabase.from("game_room_messages").select("id,room_slug,user_id,author_name,body,is_system,system_kind,created_at,expires_at").eq("room_slug",currentRoom).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:true}).limit(60);
  if(error){addLocalNotice("Could not load room messages.");console.warn(error);return;}
- $("#room-messages").replaceChildren();roomMessages=data||[];roomMessages.forEach(appendMessage);
+ $("#room-messages").replaceChildren();roomMessages=[];(data||[]).forEach(appendMessage);
 }
 function appendMessage(m){
  if(m.room_slug!==currentRoom||new Date(m.expires_at).getTime()<=Date.now())return;
