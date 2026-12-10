@@ -634,3 +634,69 @@
 
 .owner-menu-link{color:#e8bd62!important;font-weight:850;border:1px solid #80652f!important;border-radius:8px;padding:7px 9px;background:#16271e}
 \n\n/* Public YarnHub platform owner identity on member profile */\n.profile-page .profile-owner-title{display:grid;gap:2px;width:min(100% - 28px,420px);margin:8px auto 12px;padding:10px 14px;border:1px solid #d5ad58;border-radius:8px;background:linear-gradient(120deg,#3b3018,#183c2c,#3b3018);color:#f7df9b;text-align:center;box-shadow:0 5px 18px #0004}\n.profile-page .profile-owner-title strong{font-size:.98rem;letter-spacing:.04em}\n.profile-page .profile-owner-title span{font-size:.88rem;font-weight:850;color:#fff0bf}\n
+
+/* YarnHub independent identity — Midnight Blue + Electric Cyan */
+:root{
+  color-scheme:dark;
+  --bg:#0b1426;
+  --panel:#14223b;
+  --panel2:#1c3152;
+  --text:#f4f7ff;
+  --muted:#aab8d1;
+  --accent:#19c7d9;
+  --green:#63d9e5;
+  --line:#304565;
+  --hub-navy:#101c35;
+  --hub-blue:#263b60;
+  --hub-cyan:#19c7d9;
+  --hub-cloud:#f0f3fa;
+  --hub-ink:#172746;
+}
+body:not(.member-page){background:radial-gradient(ellipse at 50% -20%,#263b60 0,transparent 48%),var(--bg);color:var(--text)}
+.brand-mark{background:linear-gradient(135deg,#63e5ee,#19aabd);color:#101c35}
+.brand-accent,.welcome h1 span,.eyebrow{color:var(--hub-cyan)}
+.panel{background:linear-gradient(145deg,#1a2b49,#14223b);border-color:var(--line)}
+.login-panel input,.login-panel select{background:#0e1a30;border-color:#3a5278}
+.login-panel input:focus,.login-panel select:focus{outline-color:var(--hub-cyan)}
+.primary{background:var(--hub-cyan);color:#101c35}
+.secondary{background:#263b60;color:#f4f7ff}
+.login-links a,footer a,.text-button{color:#63d9e5}
+.service{background:#14223b;border-color:#304565}
+.auth-tabs{background:#0e1a30;border-color:#304565}
+.auth-tab.active{background:#263b60;color:#fff}
+.success-emblem{background:#183d55;border-color:#19c7d9;color:#9af4fa}
+.auth-message.success{color:#79e5eb}
+
+/* Member dashboard: light cloud canvas, midnight navigation, cyan highlights */
+body.member-page{background:#f0f3fa;color:#172746}
+.member-page .dashboard{max-width:900px;margin:18px auto 34px;background:#f0f3fa;border:1px solid #d9e1ef;border-radius:20px;color:#172746;box-shadow:0 18px 55px #101c3520;overflow:hidden}
+.member-page .member-top{background:linear-gradient(115deg,#101c35,#263b60);padding:17px 18px 14px;color:#fff}
+.member-page .member-brand{color:#fff}
+.member-page .member-brand span:last-child{color:#19c7d9}
+.member-page .member-date{color:#c5d2e9}
+.member-page .member-nav a{background:#263b60;color:#f4f7ff;border:1px solid #40577e;border-radius:9px}
+.member-page .member-nav a:first-child{color:#63e5ee}
+.member-page .hub-welcome{background:linear-gradient(130deg,#fff,#e5f8fb);border:1px solid #b8eaf0;border-radius:16px;margin:14px;padding:22px 16px}
+.member-page .hub-welcome-kicker{color:#168c9c}
+.member-page .hub-welcome h1{color:#172746}
+.member-page .hub-welcome-copy,.member-page .hub-welcome p{color:#526582}
+.member-page .hub-section{background:#fff;border:1px solid #d9e1ef;border-radius:14px;box-shadow:0 5px 18px #1727460a}
+.member-page .hub-section h2{background:#e8eef8;border:0;border-bottom:2px solid #19c7d9;color:#172746;border-radius:9px 9px 0 0;padding:11px 12px;margin:0 -10px 12px}
+.member-page .daily-highlights{background:#e5f8fb;border:1px solid #8edce5;border-radius:12px;color:#172746}
+.member-page .daily-highlights strong,.member-page .daily-highlights a{color:#087f91}
+.member-page .empty-feed{background:#f5f7fc;border:1px solid #d9e1ef;color:#65748e;border-radius:9px}
+.member-page .section-links a,.member-page .member-menu-list a{color:#087f91}
+.member-page .bonus-claim{background:#19c7d9;border:0;color:#101c35;border-radius:10px}
+.member-page .bonus-claim span{color:#164653}
+.member-page .bonus-balance,.member-page .member-menu-list small{color:#65748e}
+.member-page .bonus-balance strong,.member-page .stats-section strong{color:#087f91}
+.member-page .member-menu-list a{border-bottom:1px solid #e5eaf3}
+.member-page .sms-section h2,.member-page .posts-section p{color:#087f91}
+.member-page .sms-section blockquote{background:#fff;border:1px solid #d9e1ef;color:#354866;border-radius:10px}
+.member-page .subscribe-section{color:#526582}
+.member-page .member-footer{background:#101c35;color:#fff}
+.member-page .member-footer a,.member-page .member-footer button{color:#63e5ee}
+.member-page .stats-counter-link{color:#087f91}
+.member-page .wallet-card{background:#fff;border-color:#d9e1ef}
+.member-page .daily-topic,.member-page .daily-club{color:#354866}
+@media(max-width:700px){.member-page .dashboard{margin:8px 0 20px;border-radius:14px}}
