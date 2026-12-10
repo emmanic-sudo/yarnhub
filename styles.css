@@ -896,3 +896,41 @@ body.member-page{background:#f0f3fa;color:#172746}
  .profile-page .privacy-fields{grid-template-columns:1fr}
 }
 @media(max-width:380px){.profile-page .profile-tab{font-size:.8rem;padding:9px 5px}.profile-page .profile-avatar-wrap{width:190px;height:190px}}
+
+/* Final dashboard palette lock — prevent older legacy colours from leaking into the dashboard */
+.member-page{background:#f0f3fa!important;color:#172746!important}
+.member-page .dashboard{background:#f0f3fa!important;color:#172746!important}
+.member-page .member-top,.member-page .member-footer{background:linear-gradient(115deg,#101c35,#263b60)!important;color:#f4f7ff!important}
+.member-page .member-brand,.member-page .member-footer a,.member-page .member-footer button{color:#f4f7ff!important}
+.member-page .member-brand span:last-child{color:#19c7d9!important}
+.member-page .member-nav a{background:#263b60!important;border:1px solid #40577e!important;color:#f4f7ff!important}
+.member-page .member-nav a:first-child{color:#63e5ee!important}
+.member-page .hub-welcome{background:linear-gradient(130deg,#fff,#e5f8fb)!important;border:1px solid #b8eaf0!important;color:#172746!important}
+.member-page .hub-welcome h1{color:#172746!important}
+.member-page .hub-welcome p{color:#526582!important}
+.member-page .hub-section{background:#fff!important;border:1px solid #d9e1ef!important;color:#172746!important}
+.member-page .hub-section h2{background:#e8eef8!important;border:0!important;border-bottom:2px solid #19c7d9!important;color:#172746!important}
+.member-page .daily-highlights{background:#e5f8fb!important;border:1px solid #8edce5!important;color:#172746!important}
+.member-page .daily-highlights strong,.member-page .daily-highlights a{color:#087f91!important}
+.member-page .member-day-more,.member-page .member-day-expand{background:#edf7fb!important;border:1px solid #b8dce8!important;color:#172746!important}
+.member-page .member-day-more>summary,.member-page .member-day-expand>summary{color:#087f91!important}
+.member-page .member-day-info,.member-page .member-day-how{background:#f5f7fc!important;border:1px solid #d9e1ef!important;color:#354866!important}
+.member-page .member-day-info h3,.member-page .member-day-info .daily-prizes,.member-page .member-day-how summary{color:#087f91!important}
+.member-page .member-day-open{background:#e5f8fb!important;border:1px solid #8edce5!important;color:#087f91!important}
+.member-page .daily-topic,.member-page .daily-club{background:#e5f8fb!important;border:1px solid #8edce5!important;color:#354866!important}
+.member-page .daily-topic strong,.member-page .daily-club strong{color:#087f91!important}
+.member-page .empty-feed{background:#f5f7fc!important;border:1px solid #d9e1ef!important;color:#65748e!important}
+.member-page .section-links a,.member-page .member-menu-list a,.member-page .stats-counter-link{color:#087f91!important}
+.member-page .member-menu-list small,.member-page .bonus-balance,.member-page .subscribe-section,.member-page .subscribe-section p{color:#65748e!important}
+.member-page .bonus-claim{background:#19c7d9!important;border:0!important;color:#101c35!important}
+.member-page .bonus-claim span{color:#164653!important}
+.member-page .wallet-card{background:#fff!important;border:1px solid #d9e1ef!important;color:#172746!important}
+.member-page .stats-section p,.member-page .stats-section strong{color:#354866!important}
+.member-page .stats-section strong{color:#087f91!important}
+.member-page .sms-section h2,.member-page .posts-section p,.member-page .subscribe-section h2{color:#087f91!important}
+.member-page .sms-section blockquote{background:#fff!important;border:1px solid #d9e1ef!important;color:#354866!important}
+.member-page .member-day-pagination,.member-page .member-day-jump{color:#354866!important}
+.member-page .member-day-pagination button,.member-page .member-day-jump button{background:#263b60!important;border:1px solid #40577e!important;color:#f4f7ff!important}
+.member-page .member-day-jump input{background:#fff!important;border:1px solid #cbd6e6!important;color:#172746!important}
+.member-page .friend-request-alert{background:#e5f8fb!important;border-color:#19c7d9!important;color:#172746!important}
+.member-page .friend-request-alert a{color:#087f91!important}
