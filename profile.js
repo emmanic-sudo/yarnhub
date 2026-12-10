@@ -164,7 +164,8 @@ async function boot(){
  const {data:{session}}=await supabase.auth.getSession();viewer=session?.user||null;
  const {data:payload,error}=await supabase.rpc("yarnhub_get_member_profile",{p_username:username});
  if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not found";$("#profile-status").textContent=error?.message||"This member profile could not be found.";return;}
- member=payload.profile;isOwner=payload.is_owner===true;details=payload.details||{};\n const ownerTitle=$("#profile-owner-title");ownerTitle.hidden=member.platform_role!=="owner";
+ member=payload.profile;isOwner=payload.is_owner===true;details=payload.details||{};
+ const ownerTitle=$("#profile-owner-title");ownerTitle.hidden=member.platform_role!=="owner";
  privacySettings=payload.privacy_settings||{};profileAccess=payload;
  document.title=(member.display_name||member.username)+"'s Profile | YarnHub";
  $("#profile-title").textContent=(member.display_name||member.username)+"'s Profile";
