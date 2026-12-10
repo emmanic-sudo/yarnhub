@@ -631,3 +631,5 @@
 .owner-denied{margin:14vh auto;max-width:520px}
 .owner-button-link{margin-top:12px}
 @media(max-width:520px){.owner-shell{width:min(100% - 22px,860px)}.owner-card{padding:17px}.owner-role-notes{grid-template-columns:1fr}.owner-staff-row{align-items:flex-start}.owner-staff-actions{flex-direction:column;align-items:flex-end}.owner-lock{font-size:.68rem}}
+
+.owner-menu-link{color:#e8bd62!important;font-weight:850;border:1px solid #80652f!important;border-radius:8px;padding:7px 9px;background:#16271e}
