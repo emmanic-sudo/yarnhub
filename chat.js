@@ -123,9 +123,9 @@ async function loadJackmateState(){
  ownCards=mine?.cards||[];
  $("#jackmate-card-count").textContent=(mine?.card_count||0)+" / 2 cards";
  $("#jackmate-my-cards").textContent=ownCards.length?"Your picks: "+ownCards.join(" · "):"";
- const joined=!!mine;
+ const joined=state.status==="open"&&!!mine;
  if(state.status==="open"&&!joined)$("#jackmate-bet").value=String(state.bet);
- $("#jackmate-join").textContent=joined?"Already Joined":(state.status==="open"?"Join Round":"Start Round");
+ $("#jackmate-join").textContent=joined?"Already Joined":(state.status==="open"?"Join Round":"Start New Round");
  $("#jackmate-join").disabled=joined;
  $("#jackmate-pick").disabled=state.status!=="open"||remaining<=0||!joined||(mine?.card_count||0)>=2;
  $("#jackmate-pick-hint").textContent=!joined?"Join this round to pick a card.":state.status==="settled"?"Round complete. Highest individual card wins.":mine.card_count>=2?"You have used both picks.":"Pick one or two cards before the timer ends.";
