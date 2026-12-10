@@ -567,3 +567,18 @@
 .profile-page .profile-edit-form small{color:#a9bdb0;font-size:.78rem}
 
 .stats-counter-link{color:inherit;text-decoration:underline;text-decoration-color:#b78a39;text-underline-offset:3px;cursor:pointer}.stats-counter-link:hover{color:#8d5d12}
+
+
+/* Member of the Day dashboard spotlight */
+.member-page .member-day-heading{display:grid;gap:5px}
+.member-page .member-day-heading .daily-highlight-main{font-weight:900}
+.member-page .member-day-leader{display:inline-block;color:#f5d889!important;font-weight:950;text-decoration:underline;text-decoration-color:#c49a48;text-underline-offset:3px;overflow-wrap:anywhere}
+.member-page .member-day-leader:hover{color:#fff!important}
+.member-page .member-day-subtitle{font-size:.78rem;color:#c9d9ce}
+.member-page .member-day-actions{display:flex;align-items:stretch;gap:8px;margin:7px 0 2px}
+.member-page .member-day-actions>.member-day-open,.member-page .member-day-actions>.member-day-more{flex:1;min-width:0;margin:0;border:1px solid #b68b43;border-radius:7px;background:#173c2b;color:#f5d889;text-align:center}
+.member-page .member-day-actions>.member-day-open{display:flex;align-items:center;justify-content:center;padding:8px;text-decoration:none;font-weight:850}
+.member-page .member-day-actions>.member-day-more>summary{padding:8px;color:#f5d889;cursor:pointer;list-style:none;font-weight:850}
+.member-page .member-day-actions>.member-day-more>summary::-webkit-details-marker{display:none}
+.member-page .member-day-actions>.member-day-more[open]{flex-basis:100%}
+.member-page .member-day-actions .member-day-info{margin-top:7px;border-radius:5px}
