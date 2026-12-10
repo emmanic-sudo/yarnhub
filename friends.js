@@ -59,10 +59,16 @@ async function loadDirectory(reset=true){
 }
 function renderAll(){
  const friends=requests.filter(r=>r.status==="accepted"),incoming=requests.filter(r=>r.status==="pending"&&r.recipient_id===user.id),sent=requests.filter(r=>r.status==="pending"&&r.requester_id===user.id);
+ const priority=$("#incoming-priority");
+ if(priority){
+  priority.hidden=!incoming.length;
+  priority.innerHTML=incoming.length?'<h2>Friend requests waiting for you ('+incoming.length+')</h2>'+incoming.map(r=>card(memberMap.get(r.requester_id),'<button class="friend-primary" data-action="accept" data-id="'+r.id+'">Accept</button><button class="friend-danger" data-action="decline" data-id="'+r.id+'">Decline</button>')).join(""):"";
+  wireActionButtons(priority);
+ }
  $("#panel-friends").innerHTML=friends.length?friends.map(r=>card(memberMap.get(r.requester_id===user.id?r.recipient_id:r.requester_id),'<button class="friend-danger" data-action="remove" data-id="'+r.id+'">Remove</button>')).join(""):'<p class="friend-empty">You have no friends yet. Find members and send your first request.</p>';
  $("#panel-incoming").innerHTML=incoming.length?incoming.map(r=>card(memberMap.get(r.requester_id),'<button class="friend-primary" data-action="accept" data-id="'+r.id+'">Accept</button><button class="friend-danger" data-action="decline" data-id="'+r.id+'">Decline</button>')).join(""):'<p class="friend-empty">No new friend requests.</p>';
  $("#panel-sent").innerHTML=sent.length?sent.map(r=>card(memberMap.get(r.recipient_id),'<button data-action="cancel" data-id="'+r.id+'">Cancel request</button>')).join(""):'<p class="friend-empty">You have no pending sent requests.</p>';
- document.querySelectorAll("[data-action]").forEach(b=>b.addEventListener("click",()=>act(b.dataset.action,b.dataset.id,b)));
+ wireActionButtons(document);
 }
 async function act(action,id,button){
  button.disabled=true;say("Updating…");
@@ -70,13 +76,13 @@ async function act(action,id,button){
   if(action==="remove"){if(!confirm("Remove this person from your friends?")){button.disabled=false;return;}const {error}=await supabase.from("friend_requests").delete().eq("id",id).eq("status","accepted");if(error)throw error;}
   else {const status={accept:"accepted",decline:"declined",cancel:"cancelled"}[action];const {error}=await supabase.from("friend_requests").update({status}).eq("id",id).eq("status","pending");if(error)throw error;}
   say(action==="accept"?"Friend request accepted.":action==="decline"?"Friend request declined.":action==="cancel"?"Friend request cancelled.":"Friend removed.");await load();
-$("#directory-more").addEventListener("click",()=>loadDirectory(false));
-$("#browse-all-members").addEventListener("click",()=>loadDirectory(true));
-$("#directory-more").addEventListener("click",()=>loadDirectory(false));
  }catch(e){say(e.message||"That action could not be completed.");button.disabled=false;}
 }
+function wireActionButtons(root){root.querySelectorAll("[data-action]").forEach(b=>{if(b.dataset.wired)return;b.dataset.wired="1";b.addEventListener("click",()=>act(b.dataset.action,b.dataset.id,b));});}
 function setTab(tab){activeTab=tab;document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));["friends","incoming","sent","find"].forEach(x=>$("#panel-"+x).hidden=x!==tab);if(tab==="find"&&!directoryLoaded)loadDirectory(true);}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+$("#directory-more").addEventListener("click",()=>loadDirectory(false));
+$("#browse-all-members").addEventListener("click",()=>loadDirectory(true));
 $("#member-search").addEventListener("submit",async e=>{
  e.preventDefault();const q=$("#member-query").value.trim();if(q.length<2){$("#search-results").innerHTML='<p class="friend-empty">Enter at least 2 characters.</p>';return;}
  $("#search-results").innerHTML='<p class="friend-empty">Searching members…</p>';
