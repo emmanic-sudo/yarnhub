@@ -8,10 +8,17 @@ let currentPage=1,totalPages=1;
 async function loadPage(page=1){
  const list=$("#member-day-leaderboard"),pager=$("#member-day-pagination");
  list.textContent="Loading…";
- const {data,error}=await supabase.rpc("yarnhub_get_member_day_page",{p_page:page});
- if(error){list.textContent="Leaderboard is temporarily unavailable.";pager.hidden=true;return;}
+ let data,error;
+ try { ({data,error}=await supabase.rpc("yarnhub_get_member_day_page",{p_page:page})); }
+ catch(e) { error=e; }
+ if(error){
+  list.replaceChildren();
+  const p=document.createElement("p");p.className="empty-feed";p.textContent="We couldn’t load the Top 10 right now. Please try again.";
+  const retry=document.createElement("button");retry.type="button";retry.textContent="Try again";retry.addEventListener("click",()=>loadPage(page));
+  list.append(p,retry);pager.hidden=true;return;
+ }
  list.replaceChildren();
- if(!data?.length){const p=document.createElement("p");p.className="empty-feed";p.textContent="No points recorded yet today.";list.append(p);pager.hidden=true;return;}
+ if(!data?.length){const p=document.createElement("p");p.className="empty-feed";p.textContent="No eligible points have been recorded today yet.";list.append(p);pager.hidden=true;return;}
  currentPage=Number(data[0].current_page)||1;totalPages=Number(data[0].total_pages)||1;
  data.forEach(row=>{
   const item=document.createElement("div");item.className="member-day-row";
