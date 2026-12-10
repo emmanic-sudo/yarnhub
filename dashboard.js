@@ -33,6 +33,22 @@ usersCount.textContent=userCountError?"—":String(userTotal??0);
 $("#staff-count").textContent=staffError?"—":String(staffRows?.length??0);
 $("#vip-count").textContent=vipError?"—":String(vipRows?.length??0);
 
+async function loadMemberDayLeader(){
+  const leaderLink=$("#member-day-leader");
+  if(!leaderLink)return;
+  const {data,error}=await supabase.rpc("yarnhub_get_member_day_page",{p_page:1});
+  const leader=data?.[0];
+  if(error||!leader?.username){
+    leaderLink.textContent="No. 1: Not available yet";
+    leaderLink.href="member-day.html";
+    return;
+  }
+  leaderLink.textContent="@"+leader.username;
+  leaderLink.href="profile.html?username="+encodeURIComponent(leader.username);
+  leaderLink.setAttribute("aria-label","View profile of today's number one member, "+leader.username);
+}
+await loadMemberDayLeader();
+
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 $("#logout-button").addEventListener("click",async()=>{
   await supabase.auth.signOut();window.location.replace("index.html");
