@@ -934,3 +934,12 @@ body.member-page{background:#f0f3fa;color:#172746}
 .member-page .member-day-jump input{background:#fff!important;border:1px solid #cbd6e6!important;color:#172746!important}
 .member-page .friend-request-alert{background:#e5f8fb!important;border-color:#19c7d9!important;color:#172746!important}
 .member-page .friend-request-alert a{color:#087f91!important}
+
+/* Individual game room pages: one room per page, no in-room room switcher */
+.room-page-shell{max-width:1000px}
+.room-page-hero{padding-bottom:16px}
+.room-page-panel{max-width:900px;margin:0 auto}
+.room-page-panel>.game-room-heading{border-radius:0}
+.room-page-panel>.room-chat{margin:14px}
+.room-page-panel>.game-info-panel{margin:14px}
+@media(max-width:760px){.room-page-panel{border-radius:12px}.room-page-panel>.room-chat,.room-page-panel>.game-info-panel{margin:9px}}
