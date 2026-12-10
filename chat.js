@@ -8,6 +8,7 @@ const rooms={
 };
 let session,profile,role="member",currentRoom="jack-n-mate",chatChannel,presenceChannel,roomMessages=[],roundTimer,roundPoll,ownCards=[],lastSettledRound="";
 const fmt=n=>Number(n||0).toLocaleString();
+setInterval(()=>{const now=Date.now();roomMessages=roomMessages.filter(m=>new Date(m.expires_at).getTime()>now);document.querySelectorAll(".room-message[data-expires-at]").forEach(el=>{if(new Date(el.dataset.expiresAt).getTime()<=now)el.remove();});},5000);
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function setStatus(text,error=false){const el=$("#chat-connection");el.textContent=text;el.classList.toggle("is-error",error);}
 async function init(){
@@ -47,7 +48,7 @@ function appendMessage(m){
  if(roomMessages.some(x=>String(x.id)===String(m.id)))return;
  roomMessages.push(m);roomMessages=roomMessages.filter(x=>new Date(x.expires_at).getTime()>Date.now()).slice(-80);
  const box=$("#room-messages");if(box.querySelector(".games-empty"))box.replaceChildren();
- const el=document.createElement("article");el.className="room-message"+(m.is_system?" system-message":"");
+ const el=document.createElement("article");el.className="room-message"+(m.is_system?" system-message":"");el.dataset.expiresAt=m.expires_at;
  const head=document.createElement("div");head.className="room-message-head";
  const name=document.createElement("strong");name.textContent=m.is_system?"YarnHub Bot":m.author_name;
  const time=document.createElement("time");time.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
