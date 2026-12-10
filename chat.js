@@ -96,7 +96,7 @@ async function joinJackmate(){
 $("#jackmate-join").addEventListener("click",joinJackmate);
 $("#jackmate-pick").addEventListener("click",async()=>{
  const btn=$("#jackmate-pick");btn.disabled=true;
- try{const result=await jackmateAction("yarnhub_jackmate_pick");await loadJackmateState();showCardToast("Your private card is "+result.card+"!");}
+ try{const result=await jackmateAction("yarnhub_jackmate_pick");await loadCreditBalance();await loadJackmateState();showCardToast("Your private second card is "+result.card+"! "+fmt(result.card_cost)+" Credits deducted.");}
  catch(e){alert(e.message||"Could not pick a card.");}
  finally{await loadJackmateState();btn.disabled=false;}
 });
@@ -128,8 +128,8 @@ async function loadJackmateState(){
  $("#jackmate-join").textContent=joined?"Already Joined":(state.status==="open"?"Join Round":"Start New Round");
  $("#jackmate-join").disabled=joined;
  $("#jackmate-pick").disabled=state.status!=="open"||remaining<=0||!joined||(mine?.card_count||0)>=2;
- $("#jackmate-pick-hint").textContent=!joined?"Join this round to receive your private opening card.":state.status==="settled"?"Round complete. Highest individual card wins.":mine.card_count>=2?"You have used both picks.":"Your opening card is private. You may pick one more card before the timer ends.";
- $("#jackmate-pick").textContent=(joined&&state.status==="open"&&(mine?.card_count||0)===1)?"🎴 Pick a Second Card":"🎴 Pick a Card";
+ $("#jackmate-pick-hint").textContent=!joined?"Join this round to receive your private opening card.":state.status==="settled"?"Round complete. Highest individual card wins.":mine.card_count>=2?"You have used both picks.":"Your opening card is private. You can buy one more card for "+fmt(state.bet)+" Credits before the timer ends.";
+ $("#jackmate-pick").textContent=(joined&&state.status==="open"&&(mine?.card_count||0)===1)?"🎴 Buy Second Card · "+fmt(state.bet)+" Credits":"🎴 Pick a Card";
  if(state.status==="settled"&&state.winner_ids?.length){$("#jackmate-pick-hint").textContent="🏆 Round winner: "+(state.players.filter(p=>p.is_winner).map(p=>p.username==="system_1"?"Opponent":(p.display_name||p.username)).join(", ")||"Winner")+" — highest single card "+state.best_card+".";}
  if(state.status==="settled"&&lastSettledRound!==state.round_id){lastSettledRound=state.round_id;await loadCreditBalance();}
 }
