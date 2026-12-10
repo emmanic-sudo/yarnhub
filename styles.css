@@ -582,3 +582,52 @@
 .member-page .member-day-actions>.member-day-more>summary::-webkit-details-marker{display:none}
 .member-page .member-day-actions>.member-day-more[open]{flex-basis:100%}
 .member-page .member-day-actions .member-day-info{margin-top:7px;border-radius:5px}
+
+/* YarnHub permanent Owner control panel */
+.owner-page{min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#244b3a 0,transparent 48%),#091510;color:#f4f7f4}
+.owner-shell{width:min(860px,100% - 28px);margin:0 auto;padding:20px 0 42px}
+.owner-header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 18px;border-bottom:1px solid #294138}
+.owner-brand{font-size:1.35rem;font-weight:900;letter-spacing:-.04em;color:#f4f7f4;text-decoration:none}
+.owner-brand span{color:#e8bd62}
+.owner-back,.owner-footer a{color:#b7d6bd;text-decoration:none;font-size:.9rem}
+.owner-hero{padding:30px 4px 18px}
+.owner-eyebrow{color:#e8bd62;font-size:.7rem;font-weight:850;letter-spacing:.15em;margin:0 0 7px}
+.owner-hero h1{font-size:clamp(2rem,7vw,3rem);line-height:1.08;letter-spacing:-.05em;margin:0}
+.owner-hero>p:not(.owner-eyebrow){max-width:620px;color:#afc0b5;margin:12px 0 20px}
+.owner-identity{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid #385746;background:#12251c;border-radius:14px}
+.owner-crown{font-size:1.7rem;color:#e8bd62}
+.owner-identity div{display:grid;flex:1;min-width:0}
+.owner-identity small{color:#a8b8af}
+.owner-pill,.owner-role{font-size:.68rem;letter-spacing:.08em;font-weight:900;border-radius:999px;padding:5px 9px;background:#493b1d;color:#f1d48b}
+.owner-card{padding:22px;margin:15px 0;border:1px solid #2d493a;border-radius:17px;background:linear-gradient(145deg,#162a20,#102018);box-shadow:0 16px 40px #0002}
+.owner-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.owner-section-heading h2,.owner-card h2{font-size:1.35rem;margin:0 0 8px;letter-spacing:-.03em}
+.owner-lock,.owner-count{font-size:.76rem;color:#c6d3c9}
+.owner-muted{color:#a8b8af;font-size:.9rem}
+.owner-form{display:grid;gap:9px;margin-top:18px}
+.owner-form label{font-size:.86rem;color:#dce7df;font-weight:700}
+.owner-form input,.owner-form select{width:100%;min-height:48px;padding:12px 13px;border:1px solid #3c5949;border-radius:10px;background:#0b1913;color:#f4f7f4;font:inherit}
+.owner-primary{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border:0;border-radius:10px;padding:11px 16px;background:#e8bd62;color:#182119;font:inherit;font-weight:850;cursor:pointer;text-decoration:none}
+.owner-primary:disabled{opacity:.65;cursor:wait}
+.owner-status{min-height:1.4em;margin:3px 0 0;color:#a9dfb2;font-size:.87rem}
+.owner-status.error{color:#ffaaa0}
+.owner-role-notes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.owner-role-notes article{padding:13px;border-radius:11px;background:#0d1c15;border:1px solid #2b4436}
+.owner-role-notes strong{color:#e8bd62}
+.owner-role-notes p{margin:5px 0 0;color:#a8b8af;font-size:.82rem}
+.owner-staff-list{display:grid;gap:9px;margin-top:15px}
+.owner-staff-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;border-radius:11px;background:#0d1c15;border:1px solid #2b4436}
+.owner-staff-details{display:grid;min-width:0}
+.owner-staff-details small{color:#a8b8af}
+.owner-staff-actions{display:flex;align-items:center;gap:10px}
+.owner-role.admin{background:#243c55;color:#c6e1ff}
+.owner-role.moderator{background:#254632;color:#b8e8c2}
+.owner-remove{border:1px solid #70433d;border-radius:8px;padding:7px 10px;background:#321e1b;color:#ffc1b8;font:inherit;font-size:.8rem;cursor:pointer}
+.owner-remove:disabled{opacity:.6}
+.owner-protection ul{padding-left:20px;color:#b8c8bd;font-size:.9rem}
+.owner-protection li{margin:7px 0}
+.owner-footer{display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:18px 3px;color:#a8b8af;font-size:.85rem}
+.owner-footer button{border:0;background:transparent;color:#e8bd62;font:inherit;cursor:pointer}
+.owner-denied{margin:14vh auto;max-width:520px}
+.owner-button-link{margin-top:12px}
+@media(max-width:520px){.owner-shell{width:min(100% - 22px,860px)}.owner-card{padding:17px}.owner-role-notes{grid-template-columns:1fr}.owner-staff-row{align-items:flex-start}.owner-staff-actions{flex-direction:column;align-items:flex-end}.owner-lock{font-size:.68rem}}
