@@ -1,66 +1,91 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
 const $=s=>document.querySelector(s);
-const usersCount=$("#users-count"),greeting=$("#member-greeting"),countryLabel=$("#member-country");
-const {data:{session}}=await supabase.auth.getSession();
-if(!session){window.location.replace("index.html");throw new Error("Sign in required");}
-async function rankPulse(){if(document.visibilityState==="visible")await supabase.rpc("yarnhub_rank_heartbeat");}
-await rankPulse();setInterval(rankPulse,60000);document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")rankPulse();});
-const {data:profile,error:profileError}=await supabase.from("profiles").select("username,display_name,country").eq("id",session.user.id).single();
-if(profileError){document.body.innerHTML="<p>We could not load your YarnHub profile. Please return to login.</p>";throw profileError;}
-const hour=new Date().getHours();const greetingLine=hour>=22||hour<5?"You night owl!":hour<12?"Good morning!":hour<17?"Good afternoon!":"Good evening!";greeting.replaceChildren(document.createTextNode(greetingLine+" "));const greetingUser=document.createElement("a");greetingUser.className="greeting-profile-link";greetingUser.href="profile.html?username="+encodeURIComponent(profile.username);greetingUser.textContent=profile.display_name||profile.username;greeting.append(greetingUser,document.createTextNode("!"));
-countryLabel.textContent="@"+profile.username+(profile.country?" · "+profile.country:"");
-const {count:unreadInboxCount}=await supabase.from("messages").select("id",{count:"exact",head:true}).neq("sender_id",session.user.id).is("read_at",null);
-const unreadLabel=unreadInboxCount?"("+unreadInboxCount+" New)":"(0)";
-if($("#inbox-count"))$("#inbox-count").textContent=unreadLabel;
-if($("#inbox-menu-count"))$("#inbox-menu-count").textContent="["+(unreadInboxCount||0)+" New Messages]";
-const {data:friendRows}=await supabase.from("friend_requests").select("requester_id,recipient_id,status").or("requester_id.eq."+session.user.id+",recipient_id.eq."+session.user.id);
-const friendData=friendRows||[];
-const acceptedFriends=friendData.filter(x=>x.status==="accepted").length;
-const incomingRequests=friendData.filter(x=>x.status==="pending"&&x.recipient_id===session.user.id).length;
-if($("#friends-nav-count"))$("#friends-nav-count").textContent="("+acceptedFriends+" friends · "+incomingRequests+" requests)";
-if($("#friends-menu-count"))$("#friends-menu-count").textContent="["+acceptedFriends+" friends]: "+incomingRequests+" requests";
-const paintDate=()=>$("#member-date").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date());
-paintDate();setInterval(paintDate,60000);
+const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=value;};
+const paintDate=()=>setText("#member-date",new Intl.DateTimeFormat(undefined,{weekday:"short",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date()));
+paintDate();
+setInterval(paintDate,60000);
 const messages=["A good conversation can turn a stranger into a friend.","Your story matters. Share it with kindness.","Across every border, a friendly hello brings us closer.","Respect is the language every community understands."];
-$("#creative-sms").textContent="“"+messages[Math.floor(Math.random()*messages.length)]+"”";
-const [{count:userTotal,error:userCountError},{data:staffRows,error:staffError},{data:vipRows,error:vipError}]=await Promise.all([
+setText("#creative-sms","“"+messages[Math.floor(Math.random()*messages.length)]+"”");
+setText("#member-day-leader","No. 1: Not available yet");
+setText("#friends-nav-count","(Friends unavailable)");
+setText("#friends-menu-count","Friends unavailable");
+setText("#inbox-count","(—)");
+setText("#inbox-menu-count","[Inbox unavailable]");
+setText("#users-count","—");setText("#staff-count","—");setText("#vip-count","—");
+const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+const session=sessionData?.session;
+if(sessionError||!session){window.location.replace("index.html");throw new Error("A valid YarnHub sign-in is required.");}
+async function rankPulse(){if(document.visibilityState==="visible"){const {error}=await supabase.rpc("yarnhub_rank_heartbeat");if(error)console.warn("YarnHub rank heartbeat:",error.message);}}
+rankPulse().catch(error=>console.warn("YarnHub rank heartbeat failed:",error));
+setInterval(()=>rankPulse().catch(error=>console.warn("YarnHub rank heartbeat failed:",error)),60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")rankPulse().catch(error=>console.warn("YarnHub rank heartbeat failed:",error));});
+const {data:profile,error:profileError}=await supabase.from("profiles").select("username,display_name,country").eq("id",session.user.id).single();
+if(profileError||!profile){
+ setText("#member-greeting","Welcome to YarnHub");
+ setText("#member-country","We couldn't load your member details. Please refresh or sign in again.");
+ console.error("YarnHub profile load failed:",profileError);
+}else{
+ const hour=new Date().getHours();
+ const greetingLine=hour>=22||hour<5?"You night owl!":hour<12?"Good morning!":hour<17?"Good afternoon!":"Good evening!";
+ const greeting=$("#member-greeting");
+ if(greeting){
+  greeting.replaceChildren(document.createTextNode(greetingLine+" "));
+  const link=document.createElement("a");link.className="greeting-profile-link";link.href="profile.html?username="+encodeURIComponent(profile.username);link.textContent=profile.display_name||profile.username;
+  greeting.append(link,document.createTextNode("!"));
+ }
+ setText("#member-country","@"+profile.username+(profile.country?" · "+profile.country:""));
+}
+async function loadInbox(){
+ const {count,error}=await supabase.from("messages").select("id",{count:"exact",head:true}).neq("sender_id",session.user.id).is("read_at",null);
+ if(error)throw error;
+ const label=count?"("+count+" New)":"(0)";
+ setText("#inbox-count",label);setText("#inbox-menu-count","["+(count||0)+" New Messages]");
+}
+async function loadFriends(){
+ const {data,error}=await supabase.from("friend_requests").select("requester_id,recipient_id,status").or("requester_id.eq."+session.user.id+",recipient_id.eq."+session.user.id);
+ if(error)throw error;
+ const rows=data||[];
+ const friends=rows.filter(x=>x.status==="accepted").length;
+ const requests=rows.filter(x=>x.status==="pending"&&x.recipient_id===session.user.id).length;
+ setText("#friends-nav-count","("+friends+" friends · "+requests+" requests)");
+ setText("#friends-menu-count","["+friends+" friends]: "+requests+" requests");
+}
+async function loadStats(){
+ const results=await Promise.all([
   supabase.from("profiles").select("id",{count:"exact",head:true}),
   supabase.rpc("yarnhub_list_staff_members"),
   supabase.rpc("yarnhub_list_vip_members")
-]);
-usersCount.textContent=userCountError?"—":String(userTotal??0);
-$("#staff-count").textContent=staffError?"—":String(staffRows?.length??0);
-$("#vip-count").textContent=vipError?"—":String(vipRows?.length??0);
-
+ ]);
+ const [users,staff,vip]=results;
+ setText("#users-count",users.error?"—":String(users.count??0));
+ setText("#staff-count",staff.error?"—":String(staff.data?.length??0));
+ setText("#vip-count",vip.error?"—":String(vip.data?.length??0));
+ if(users.error)console.warn("YarnHub user count:",users.error.message);
+ if(staff.error)console.warn("YarnHub staff list:",staff.error.message);
+ if(vip.error)console.warn("YarnHub VIP list:",vip.error.message);
+}
 async function loadMemberDayLeader(){
-  const leaderLink=$("#member-day-leader");
-  if(!leaderLink)return;
-  const {data,error}=await supabase.rpc("yarnhub_get_member_day_page",{p_page:1});
-  const leader=data?.[0];
-  if(error||!leader?.username){
-    leaderLink.textContent="No. 1: Not available yet";
-    leaderLink.href="member-day.html";
-    return;
-  }
-  leaderLink.textContent="@"+leader.username;
-  leaderLink.href="profile.html?username="+encodeURIComponent(leader.username);
-  leaderLink.setAttribute("aria-label","View profile of today's number one member, "+leader.username);
+ const {data,error}=await supabase.rpc("yarnhub_get_member_day_page",{p_page:1});
+ const leader=data?.[0];
+ const link=$("#member-day-leader");
+ if(!link)return;
+ if(error||!leader?.username){link.textContent="No. 1: Not available yet";link.href="member-day.html";if(error)console.warn("YarnHub Member of the Day:",error.message);return;}
+ link.textContent="@"+leader.username;
+ link.href="profile.html?username="+encodeURIComponent(leader.username);
+ link.setAttribute("aria-label","View profile of today's number one member, "+leader.username);
 }
-await loadMemberDayLeader();
-
-const {data:isPlatformOwner}=await supabase.rpc("yarnhub_is_platform_owner");
-if(isPlatformOwner===true){
+async function loadOwnerLink(){
+ const {data,error}=await supabase.rpc("yarnhub_is_platform_owner");
+ if(error){console.warn("YarnHub owner check:",error.message);return;}
+ if(data===true){
   const menu=$(".member-menu-list");
-  const ownerLink=document.createElement("a");
-  ownerLink.href="owner.html";
-  ownerLink.textContent="👑 Owner Control Panel";
-  ownerLink.className="owner-menu-link";
-  menu?.append(ownerLink);
+  if(menu&&!menu.querySelector('a[href="owner.html"]')){
+   const link=document.createElement("a");link.href="owner.html";link.textContent="👑 Owner Control Panel";link.className="owner-menu-link";menu.append(link);
+  }
+ }
 }
-
-
-function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
-$("#logout-button").addEventListener("click",async()=>{
-  await supabase.auth.signOut();window.location.replace("index.html");
-});
+const jobs=[["inbox",loadInbox],["friends",loadFriends],["stats",loadStats],["member-day",loadMemberDayLeader],["owner",loadOwnerLink]];
+await Promise.allSettled(jobs.map(async([name,fn])=>{try{await fn();}catch(error){console.warn("YarnHub "+name+" did not load:",error.message||error);}}));
+const logout=$("#logout-button");
+logout?.addEventListener("click",async()=>{logout.disabled=true;await supabase.auth.signOut();window.location.replace("index.html");});
