@@ -633,3 +633,4 @@
 @media(max-width:520px){.owner-shell{width:min(100% - 22px,860px)}.owner-card{padding:17px}.owner-role-notes{grid-template-columns:1fr}.owner-staff-row{align-items:flex-start}.owner-staff-actions{flex-direction:column;align-items:flex-end}.owner-lock{font-size:.68rem}}
 
 .owner-menu-link{color:#e8bd62!important;font-weight:850;border:1px solid #80652f!important;border-radius:8px;padding:7px 9px;background:#16271e}
+\n\n/* Public YarnHub platform owner identity on member profile */\n.profile-page .profile-owner-title{display:grid;gap:2px;width:min(100% - 28px,420px);margin:8px auto 12px;padding:10px 14px;border:1px solid #d5ad58;border-radius:8px;background:linear-gradient(120deg,#3b3018,#183c2c,#3b3018);color:#f7df9b;text-align:center;box-shadow:0 5px 18px #0004}\n.profile-page .profile-owner-title strong{font-size:.98rem;letter-spacing:.04em}\n.profile-page .profile-owner-title span{font-size:.88rem;font-weight:850;color:#fff0bf}\n
