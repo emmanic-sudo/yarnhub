@@ -7,12 +7,12 @@ paintDate();
 setInterval(paintDate,60000);
 const messages=["A good conversation can turn a stranger into a friend.","Your story matters. Share it with kindness.","Across every border, a friendly hello brings us closer.","Respect is the language every community understands."];
 setText("#creative-sms","“"+messages[Math.floor(Math.random()*messages.length)]+"”");
-setText("#member-day-leader","No. 1: Not available yet");
+setText("#member-day-leader","Loading today’s No. 1…");
 setText("#friends-nav-count","(Friends unavailable)");
 setText("#friends-menu-count","Friends unavailable");
 setText("#inbox-count","(—)");
 setText("#inbox-menu-count","[Inbox unavailable]");
-setText("#users-count","—");setText("#staff-count","—");setText("#vip-count","—");
+setText("#users-count","Loading…");setText("#staff-count","Loading…");setText("#vip-count","Loading…");
 const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
 const session=sessionData?.session;
 if(sessionError||!session){window.location.replace("index.html");throw new Error("A valid YarnHub sign-in is required.");}
@@ -52,6 +52,8 @@ async function loadFriends(){
  const friends=rows.filter(x=>x.status==="accepted").length;
  const requests=rows.filter(x=>x.status==="pending"&&x.recipient_id===session.user.id).length;
  setText("#friends-nav-count","("+friends+" friends · "+requests+" requests)");
+ const alert=$("#friend-request-alert");
+ if(alert){alert.hidden=requests===0;setText("#friend-request-alert-count",String(requests));}
  setText("#friends-menu-count","["+friends+" friends]: "+requests+" requests");
 }
 async function loadStats(){
@@ -61,9 +63,9 @@ async function loadStats(){
   supabase.rpc("yarnhub_list_vip_members")
  ]);
  const [users,staff,vip]=results;
- setText("#users-count",users.error?"—":String(users.count??0));
- setText("#staff-count",staff.error?"—":String(staff.data?.length??0));
- setText("#vip-count",vip.error?"—":String(vip.data?.length??0));
+ setText("#users-count",users.error?"Retry":String(users.count??0));
+ setText("#staff-count",staff.error?"Retry":String(staff.data?.length??0));
+ setText("#vip-count",vip.error?"Retry":String(vip.data?.length??0));
  if(users.error)console.warn("YarnHub user count:",users.error.message);
  if(staff.error)console.warn("YarnHub staff list:",staff.error.message);
  if(vip.error)console.warn("YarnHub VIP list:",vip.error.message);
@@ -73,8 +75,15 @@ async function loadMemberDayLeader(){
  const leader=data?.[0];
  const link=$("#member-day-leader");
  if(!link)return;
- if(error||!leader?.username){link.textContent="No. 1: Not available yet";link.href="member-day.html";if(error)console.warn("YarnHub Member of the Day:",error.message);return;}
- link.textContent="@"+leader.username;
+ if(error||!leader?.username){
+  link.textContent="No. 1 is temporarily unavailable — tap to retry";
+  link.href="#member-day";
+  link.onclick=event=>{event.preventDefault();link.textContent="Loading today’s No. 1…";loadMemberDayLeader();};
+  if(error)console.warn("YarnHub Member of the Day:",error.message);
+  return;
+ }
+ link.onclick=null;
+ link.textContent="No. 1: @"+leader.username+" · "+Number(leader.total_points||0)+" points";
  link.href="profile.html?username="+encodeURIComponent(leader.username);
  link.setAttribute("aria-label","View profile of today's number one member, "+leader.username);
 }
