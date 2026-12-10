@@ -19,7 +19,7 @@ async function load(){
 }
 function card(p,actions=""){
  const name=memberName(p),country=p?.country?" · "+p.country:"";
- const avatar=p?.avatar_url&&/^https?:\/\//i.test(p.avatar_url)?'<img class="friend-avatar friend-photo" src="'+esc(p.avatar_url)+'" alt="" loading="lazy">':'<span class="friend-avatar">'+esc(initials(name))+'</span>';
+ const avatar=p?.avatar_url&&/^(https?:\/\/|data:image\/)/i.test(p.avatar_url)?'<img class="friend-avatar friend-photo" src="'+esc(p.avatar_url)+'" alt="" loading="lazy">':'<span class="friend-avatar">'+esc(initials(name))+'</span>';
  const profileUrl="profile.html?username="+encodeURIComponent(p?.username||"");
  return '<article class="friend-card">'+avatar+'<span class="friend-info"><a class="friend-member-link" href="'+profileUrl+'"><strong>'+esc(name)+'</strong></a><small>@'+esc(p?.username||"member")+esc(country)+'</small></span><span class="friend-actions">'+actions+'</span></article>';
 }
@@ -81,6 +81,7 @@ async function act(action,id,button){
 function wireActionButtons(root){root.querySelectorAll("[data-action]").forEach(b=>{if(b.dataset.wired)return;b.dataset.wired="1";b.addEventListener("click",()=>act(b.dataset.action,b.dataset.id,b));});}
 function setTab(tab){activeTab=tab;document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));["friends","incoming","sent","find"].forEach(x=>$("#panel-"+x).hidden=x!==tab);if(tab==="find"&&!directoryLoaded)loadDirectory(true);}
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+if(new URLSearchParams(location.search).get("tab")==="incoming")setTab("incoming");
 $("#directory-more").addEventListener("click",()=>loadDirectory(false));
 $("#browse-all-members").addEventListener("click",()=>loadDirectory(true));
 $("#member-search").addEventListener("submit",async e=>{
@@ -104,4 +105,3 @@ async function sendRequest(targetId,button){
  say("Friend request sent!");await load();if($("#member-query").value.trim())$("#member-search").requestSubmit();else loadDirectory(true);
 }
 await load();
-$("#directory-more").addEventListener("click",()=>loadDirectory(false));
