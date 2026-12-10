@@ -117,6 +117,6 @@ async function loadJackmateState(){
  $("#jackmate-pick").disabled=state.status!=="open"||remaining<=0||!joined||(mine?.card_count||0)>=2;
  $("#jackmate-pick-hint").textContent=!joined?"Join this round to pick a card.":state.status==="settled"?"Round complete. Highest individual card wins.":mine.card_count>=2?"You have used both picks.":"Pick one or two cards before the timer ends.";
  if(state.status==="settled"&&state.winner_ids?.length){$("#jackmate-pick-hint").textContent="🏆 Round winner: "+(state.players.filter(p=>p.is_winner).map(p=>p.display_name||p.username).join(", ")||"Winner")+" — highest single card "+state.best_card+".";}
- await loadCreditBalance();
+ if(state.status==="settled"&&lastSettledRound!==state.round_id){lastSettledRound=state.round_id;await loadCreditBalance();}
 }
 init().catch(error=>{console.error(error);setStatus("Unable to load",true);});
