@@ -20,7 +20,8 @@ async function rankPulse(){if(document.visibilityState==="visible"){const {error
 rankPulse().catch(error=>console.warn("YarnHub rank heartbeat failed:",error));
 setInterval(()=>rankPulse().catch(error=>console.warn("YarnHub rank heartbeat failed:",error)),60000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")rankPulse().catch(error=>console.warn("YarnHub rank heartbeat failed:",error));});
-const {data:profile,error:profileError}=await supabase.from("profiles").select("username,display_name,country").eq("id",session.user.id).single();
+async function loadProfile(){
+ const {data:profile,error:profileError}=await supabase.from("profiles").select("username,display_name,country").eq("id",session.user.id).single();
 if(profileError||!profile){
  setText("#member-greeting","Welcome to YarnHub");
  setText("#member-country","We couldn't load your member details. Please refresh or sign in again.");
@@ -35,6 +36,8 @@ if(profileError||!profile){
   greeting.append(link,document.createTextNode("!"));
  }
  setText("#member-country","@"+profile.username+(profile.country?" · "+profile.country:""));
+}
+
 }
 async function loadInbox(){
  const {count,error}=await supabase.from("messages").select("id",{count:"exact",head:true}).neq("sender_id",session.user.id).is("read_at",null);
@@ -85,7 +88,7 @@ async function loadOwnerLink(){
   }
  }
 }
-const jobs=[["inbox",loadInbox],["friends",loadFriends],["stats",loadStats],["member-day",loadMemberDayLeader],["owner",loadOwnerLink]];
+const jobs=[["profile",loadProfile],["inbox",loadInbox],["friends",loadFriends],["stats",loadStats],["member-day",loadMemberDayLeader],["owner",loadOwnerLink]];
 await Promise.allSettled(jobs.map(async([name,fn])=>{try{await fn();}catch(error){console.warn("YarnHub "+name+" did not load:",error.message||error);}}));
 const logout=$("#logout-button");
 logout?.addEventListener("click",async()=>{logout.disabled=true;await supabase.auth.signOut();window.location.replace("index.html");});
