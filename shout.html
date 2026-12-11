@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081326"><meta name="description" content="Share a quick message with the YarnHub community."><title>YarnHub ShoutBox</title><link rel="stylesheet" href="styles.css?v=20261211-shout1"></head>
+<body class="member-page shout-page">
+<header class="site-header shout-site-header"><a class="brand" href="dashboard.html"><span class="brand-mark">Y</span><span>Yarn<span class="brand-accent">Hub</span></span></a><nav><a href="dashboard.html">Home</a> · <a href="forum.html">Forum</a> · <a href="index.html" id="shout-login-link">Login</a></nav></header>
+<main class="shout-shell">
+<section class="shout-hero"><p class="eyebrow">YARNHUB COMMUNITY</p><h1>ShoutBox</h1><p>Quick thoughts, friendly updates and conversations from across Africa.</p></section>
+<section class="shout-panel">
+<div class="shout-tabs" role="tablist" aria-label="ShoutBox sections"><button class="shout-tab active" id="shout-tab" type="button" role="tab" aria-selected="true" aria-controls="shout-view">📣 Shout</button><button class="shout-tab" id="history-tab" type="button" role="tab" aria-selected="false" aria-controls="history-view">🕘 History</button></div>
+<section id="shout-view" class="shout-view" role="tabpanel" aria-labelledby="shout-tab">
+<div id="shout-login-prompt" class="shout-login-prompt" hidden><strong>Want to publish a Shout?</strong><p>Everyone can read Shouts. Sign in or create a YarnHub account to post.</p><a class="shout-action-link" href="index.html">Login / Join YarnHub</a></div>
+<div id="shout-member-area" hidden>
+<div class="shout-pricing"><div><strong>Daily Shout pricing</strong><p>Your first five Shouts today cost 200 Credits each. After that, each Shout costs 10,000 Credits.</p></div><div class="shout-credits"><small>Your Credits</small><strong id="shout-credits-balance">Loading…</strong></div></div>
+<p class="shout-usage" id="shout-usage">Loading today's allowance…</p>
+<form id="shout-compose-form" class="shout-compose-form"><label for="shout-content">Write your Shout</label><textarea id="shout-content" maxlength="280" rows="4" placeholder="What's happening? Share it with YarnHub…" required></textarea><div class="shout-compose-footer"><span id="shout-character-count">0 / 280</span><button class="shout-primary-button" id="shout-preview-button" type="submit">Preview Shout</button></div></form>
+<section id="shout-preview-card" class="shout-preview-card" hidden><p class="eyebrow">PREVIEW BEFORE PUBLISHING</p><div class="shout-preview-content" id="shout-preview-content"></div><p class="shout-preview-cost" id="shout-preview-cost"></p><div class="shout-preview-actions"><button class="shout-secondary-button" id="shout-edit-button" type="button">Edit Shout</button><button class="shout-primary-button" id="shout-publish-button" type="button">Confirm &amp; Publish</button></div></section>
+</div>
+<p class="shout-message" id="shout-message" role="status" aria-live="polite"></p>
+<div class="shout-feed-heading"><h2>Latest Shouts</h2><span>4 most recent</span></div><div id="shout-latest-list" class="shout-feed" aria-live="polite"><p class="empty-feed">Loading Shouts…</p></div>
+</section>
+<section id="history-view" class="shout-view" role="tabpanel" aria-labelledby="history-tab" hidden><div class="shout-feed-heading"><div><h2>Shout History</h2><p>Browse published Shouts from the last seven days.</p></div><span>Newest first</span></div><div id="shout-history-list" class="shout-feed" aria-live="polite"><p class="empty-feed">Open History to load Shouts…</p></div><button id="shout-history-more" class="shout-secondary-button shout-load-more" type="button" hidden>Load more Shouts</button></section>
+</section>
+<p class="shout-retention-note">Shouts automatically expire after seven days. Daily discounted pricing resets at midnight Nigeria time.</p><footer class="shout-footer"><a href="dashboard.html">Back to YarnHub Home</a></footer>
+</main><script type="module" src="shout.js?v=20261211-shout1"></script></body></html>
