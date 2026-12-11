@@ -6,7 +6,7 @@ export async function mountShoutNotifications(supabase,session){
  async function refresh(){
   const [shoutResult,friendResult]=await Promise.all([
    supabase.rpc("yarnhub_shout_notifications_list",{p_limit:15}),
-   supabase.from("friend_requests").select("id,requester_id,recipient_id,status,created_at").or("requester_id.eq."+session.user.id+",recipient_id.eq."+session.user.id).in("status",["pending","accepted"]).order("created_at",{ascending:false}).limit(30)
+   supabase.from("friend_requests").select("id,requester_id,recipient_id,status,created_at,updated_at").or("requester_id.eq."+session.user.id+",recipient_id.eq."+session.user.id).in("status",["pending","accepted"]).order("created_at",{ascending:false}).limit(30)
   ]);
   const items=[];
   if(!shoutResult.error){
@@ -24,11 +24,12 @@ export async function mountShoutNotifications(supabase,session){
    for(const r of relevant){
     const person=byId.get(r.status==="pending"?r.requester_id:r.recipient_id);
     const name=person?.display_name||person?.username||"A YarnHub member";
-    items.push({kind:"friend",id:r.id,message:r.status==="pending"?name+" sent you a friend request.":name+" accepted your friend request.",created_at:r.created_at,href:r.status==="pending"?"friends.html?tab=incoming":"friends.html"});
+    items.push({kind:"friend",id:r.id,message:r.status==="pending"?name+" sent you a friend request.":name+" accepted your friend request.",created_at:r.status==="accepted"?(r.updated_at||r.created_at):r.created_at,is_read:r.status==="accepted",href:r.status==="pending"?"friends.html?tab=incoming":"friends.html"});
    }
   }else console.warn("YarnHub friend notifications:",friendResult.error.message);
   items.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
   list.replaceChildren();
+  const unread=items.filter(n=>!n.is_read).length;const count=document.querySelector("#notifications-count");if(count)count.textContent=unread+"/"+items.length;
   if(!items.length){list.textContent="You're all caught up.";return;}
   for(const n of items.slice(0,20)){
    const item=document.createElement("article");item.className="shout-notification"+(n.kind==="shout"&&!n.is_read?" is-unread":"");
