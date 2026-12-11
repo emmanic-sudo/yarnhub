@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+import { mountShoutNotifications } from "./shout-notifications.js?v=20261211-2";
 const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
 const $=s=>document.querySelector(s);
 const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=value;};
@@ -16,6 +17,7 @@ setText("#users-count","Loading…");setText("#staff-count","Loading…");setTex
 const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
 const session=sessionData?.session;
 if(sessionError||!session){window.location.replace("index.html");throw new Error("A valid YarnHub sign-in is required.");}
+mountShoutNotifications(supabase,session).catch(error=>console.warn("YarnHub notifications did not load:",error));
 async function rankPulse(){if(document.visibilityState==="visible"){const {error}=await supabase.rpc("yarnhub_rank_heartbeat");if(error)console.warn("YarnHub rank heartbeat:",error.message);}}
 rankPulse().catch(error=>console.warn("YarnHub rank heartbeat failed:",error));
 setInterval(()=>rankPulse().catch(error=>console.warn("YarnHub rank heartbeat failed:",error)),60000);
