@@ -1,5 +1,5 @@
 export async function mountShoutNotifications(supabase,session){
- const root=document.querySelector("#shout-notifications");if(!root)return;
+ const root=document.querySelector("#shout-notifications, #notifications-list");if(!root)return;
  root.replaceChildren();if(!session){root.hidden=true;return;}root.hidden=false;
  const list=document.createElement("div");list.className="shout-notification-list";list.textContent="Loading notifications…";root.append(list);
  const formatDate=value=>new Intl.DateTimeFormat("en-NG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Lagos"}).format(new Date(value));
