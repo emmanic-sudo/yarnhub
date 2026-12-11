@@ -1156,3 +1156,9 @@ body.member-page{background:#f0f3fa;color:#172746}
 .shout-notification.is-unread{border-left:3px solid #35c7d8}
 
 .shout-mention{color:#79d9e7;font-weight:700;text-decoration:none}.shout-mention:hover{text-decoration:underline}
+
+/* Compact ShoutBox and dashboard notifications */
+.shout-hero-compact{padding:15px 18px;margin-bottom:10px}.shout-hero-compact h1{margin:0;font-size:1.45rem;letter-spacing:-.02em}
+.shout-panel{padding:13px}.shout-tabs{padding-bottom:9px;margin-bottom:12px}.shout-tab{padding:8px 12px}.shout-pricing-compact{padding:10px 12px;margin-bottom:10px;font-size:.88rem}.shout-pricing-compact .shout-credits{gap:2px}.shout-pricing-compact .shout-credits strong{font-size:1rem}.shout-usage{font-size:.8rem;margin-bottom:9px}.shout-tag-hint{margin:0 0 8px;color:#a9bdd8;font-size:.76rem}.shout-compose-form{gap:7px}.shout-compose-form textarea{min-height:82px}.shout-feed-heading{margin:14px 0 8px}.shout-card{padding:11px}.shout-retention-note{display:none}
+.dashboard-notifications-section{margin-top:12px}.dashboard-notifications-section>h2{margin-bottom:8px}.dashboard-notifications-section .shout-notifications{margin:0;padding:10px;border:0;background:transparent}.dashboard-notifications-section .shout-feed-heading{margin:0 0 8px}.dashboard-notifications-section .shout-feed-heading h2{font-size:.9rem}.dashboard-notifications-section .shout-notification-list{gap:6px}.dashboard-notifications-section .shout-notification{padding:9px 10px;background:#0d1e17;font-size:.86rem}.dashboard-notifications-section .shout-notification time{font-size:.72rem;color:#a9bdd8}.dashboard-notifications-section .shout-notification button{padding:5px 8px;font-size:.75rem}
+@media(max-width:560px){.shout-hero-compact{padding:13px 14px}.shout-panel{padding:10px}.shout-pricing-compact{flex-direction:row;align-items:center}.shout-pricing-compact .shout-credits{text-align:right}}
