@@ -1,4 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+import { attachShoutLike } from "./shout-likes.js?v=20261211-3";
+import { attachShoutComments } from "./shout-comments.js?v=20261211-3";
+import { attachShoutRepost } from "./shout-reposts.js?v=20261211-3";
+import { renderShoutTags } from "./shout-tags.js?v=20261211-3";
 const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
 const $=s=>document.querySelector(s);
 const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=value;};
@@ -99,11 +103,22 @@ async function loadDashboardShouts(){
  if(error){const p=document.createElement("p");p.className="empty-feed";p.textContent="Shouts are temporarily unavailable. Please refresh.";feed.append(p);console.warn("YarnHub Shouts:",error.message);return;}
  if(!data?.length){const p=document.createElement("p");p.className="empty-feed";p.textContent="No Shouts yet. Be the first to share something with YarnHub.";feed.append(p);return;}
  for(const shout of data){
-  const card=document.createElement("article");card.className="shout-card";
+  const card=document.createElement("article");card.className="shout-card shout-history-card";card.id="shout-card-"+shout.id;
   const meta=document.createElement("div");meta.className="shout-card-meta";
-  const name=document.createElement("a");name.href="profile.html?username="+encodeURIComponent(shout.username);name.className="shout-author";name.textContent=(shout.display_name||shout.username)+" · @"+shout.username;
-  const time=document.createElement("time");time.dateTime=shout.created_at;time.textContent=new Intl.DateTimeFormat("en-NG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Lagos"}).format(new Date(shout.created_at));
-  meta.append(name,time);const body=document.createElement("p");body.className="shout-card-content";body.textContent=shout.content;card.append(meta,body);feed.append(card);
+  const identity=document.createElement("div");identity.className="shout-card-identity";
+  if(shout.avatar_url&&/^https?:\\/\\//i.test(shout.avatar_url)){const avatar=document.createElement("img");avatar.className="shout-avatar";avatar.src=shout.avatar_url;avatar.alt="";avatar.loading="lazy";avatar.onerror=()=>avatar.remove();identity.append(avatar);}
+  else{const avatar=document.createElement("span");avatar.className="shout-avatar shout-avatar-fallback";avatar.textContent=(shout.display_name||shout.username||"?").trim().charAt(0).toUpperCase();identity.append(avatar);}
+  const who=document.createElement("div");who.className="shout-author-block";
+  const name=document.createElement("a");name.href="profile.html?username="+encodeURIComponent(shout.username);name.className="shout-author";name.textContent=shout.display_name||shout.username;
+  const handle=document.createElement("span");handle.className="shout-handle";handle.textContent="@"+shout.username;who.append(name,handle);identity.append(who);
+  const time=document.createElement("time");time.dateTime=shout.created_at;time.textContent=new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true,timeZone:"Africa/Lagos"}).format(new Date(shout.created_at)).replace(",","").toUpperCase();meta.append(identity,time);
+  const body=document.createElement("p");body.className="shout-card-content";renderShoutTags(body,shout.content);card.append(meta,body);
+  if(shout.image_path){const image=document.createElement("img");image.className="shout-image";image.loading="lazy";image.alt="Image attached to Shout";image.src=supabase.storage.from("yarnhub-shouts").getPublicUrl(shout.image_path).data.publicUrl;card.append(image);}
+  const tag=document.createElement("button");tag.type="button";tag.className="shout-action-button";tag.textContent="*Tag";tag.disabled=!session;tag.addEventListener("click",()=>{const details=card.querySelector(".shout-comments");if(details){details.open=true;const input=details.querySelector("textarea");const username=window.prompt("Enter the member's username to tag:");if(username&&input){input.value=(input.value?input.value+" ":"")+"@"+username.replace(/^@/,"")+" ";input.focus();}}});
+  const report=document.createElement("button");report.type="button";report.className="shout-action-button";report.textContent="*Report";report.disabled=!session;report.addEventListener("click",async()=>{if(!window.confirm("Report this Shout to YarnHub moderators?"))return;report.disabled=true;const {error:reportError}=await supabase.rpc("yarnhub_shout_report",{p_shout_id:shout.id,p_reason:"Other"});report.disabled=false;report.textContent=reportError?"*Report failed":"*Reported";if(reportError)window.alert(reportError.message);});
+  card.append(document.createElement("div"));
+  Promise.all([attachShoutLike(card,shout,supabase,session),attachShoutComments(card,shout,supabase,session),attachShoutRepost(card,shout,supabase,session)]).then(()=>{const actions=card.querySelector(".shout-actions");if(actions){actions.append(tag);const repost=card.querySelector(".shout-repost-row");if(repost)actions.append(repost);actions.append(report);}}).catch(interactionError=>console.warn("Shout interactions unavailable:",interactionError));
+  feed.append(card);
  }
 }
 
