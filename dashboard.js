@@ -97,7 +97,23 @@ async function loadOwnerLink(){
   }
  }
 }
-const jobs=[["profile",loadProfile],["inbox",loadInbox],["friends",loadFriends],["stats",loadStats],["member-day",loadMemberDayLeader],["owner",loadOwnerLink]];
+
+async function loadDashboardShouts(){
+ const feed=$("#shout-feed");if(!feed)return;
+ const {data,error}=await supabase.rpc("yarnhub_shout_list",{p_limit:4,p_offset:0});
+ feed.replaceChildren();
+ if(error){const p=document.createElement("p");p.className="empty-feed";p.textContent="Shouts are temporarily unavailable. Please refresh.";feed.append(p);console.warn("YarnHub Shouts:",error.message);return;}
+ if(!data?.length){const p=document.createElement("p");p.className="empty-feed";p.textContent="No Shouts yet. Be the first to share something with YarnHub.";feed.append(p);return;}
+ for(const shout of data){
+  const card=document.createElement("article");card.className="shout-card";
+  const meta=document.createElement("div");meta.className="shout-card-meta";
+  const name=document.createElement("a");name.href="profile.html?username="+encodeURIComponent(shout.username);name.className="shout-author";name.textContent=(shout.display_name||shout.username)+" · @"+shout.username;
+  const time=document.createElement("time");time.dateTime=shout.created_at;time.textContent=new Intl.DateTimeFormat("en-NG",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Lagos"}).format(new Date(shout.created_at));
+  meta.append(name,time);const body=document.createElement("p");body.className="shout-card-content";body.textContent=shout.content;card.append(meta,body);feed.append(card);
+ }
+}
+
+const jobs=[["profile",loadProfile],["inbox",loadInbox],["friends",loadFriends],["stats",loadStats],["member-day",loadMemberDayLeader],["owner",loadOwnerLink],["shouts",loadDashboardShouts]];
 await Promise.allSettled(jobs.map(async([name,fn])=>{try{await fn();}catch(error){console.warn("YarnHub "+name+" did not load:",error.message||error);}}));
 const logout=$("#logout-button");
 logout?.addEventListener("click",()=>{logout.disabled=true;logout.textContent="Signing out…";window.location.assign("logout.html");});
