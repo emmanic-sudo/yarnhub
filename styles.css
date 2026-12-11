@@ -1182,3 +1182,27 @@ body.member-page{background:#f0f3fa;color:#172746}
 .shout-preview-home{text-align:left;margin:8px 0 0}
 .shout-preview-home a{color:#65e9f2;text-decoration:none;font-weight:800}
 .shout-compose-form[hidden]{display:none!important}
+
+/* Classic paginated Shout History layout */
+.shout-top-section{margin:8px 0 22px}.shout-top-section h2,.shout-feed-heading h2{font-size:1.1rem;color:#f4f8ff;margin:0 0 10px}
+.shout-history-card{border-radius:8px;padding:13px 12px;background:#0d1d35}
+.shout-history-card .shout-card-meta{display:block;margin-bottom:9px}
+.shout-history-card .shout-card-identity{display:inline-flex}
+.shout-history-card .shout-card-meta time{display:block;text-align:left;margin-top:5px;font-size:.83rem}
+.shout-history-card .shout-author{font-weight:850}
+.shout-history-card .shout-card-content{margin:8px 0 12px}
+.shout-history-card .shout-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.shout-history-card .shout-action-button{padding:5px 7px;font-size:.82rem;background:transparent;border:0;color:#65e9f2}
+.shout-history-card .shout-comments{flex-basis:100%;order:4}
+.shout-history-card .shout-repost-row{display:inline-flex;margin:0}
+.shout-top-meta{color:#a9bdd8;font-weight:750;margin:0 0 8px}
+.shout-top-counts{color:#65e9f2;font-weight:800;font-size:.85rem}
+.shout-pagination{display:flex;align-items:center;justify-content:center;gap:14px;margin:18px 0 10px}
+.shout-pagination button,.shout-history-jump button{padding:7px 12px}
+.shout-history-page-label{color:#c4d4e9}
+.shout-history-jump{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0}
+.shout-history-jump label{color:#c4d4e9;font-size:.9rem}
+.shout-history-jump input{width:75px;padding:8px;border:1px solid #31577f;border-radius:8px;background:#0b1a30;color:#fff}
+.shout-history-home{text-align:center;margin:18px 0 4px}
+.shout-history-home a{color:#65e9f2;text-decoration:none;font-weight:800}
+@media(max-width:500px){.shout-pagination{gap:7px}.shout-pagination button{padding:6px 8px;font-size:.8rem}.shout-history-jump{flex-wrap:wrap}}
