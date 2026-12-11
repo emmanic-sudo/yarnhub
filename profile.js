@@ -169,7 +169,7 @@ async function boot(){
  privacySettings=payload.privacy_settings||{};profileAccess=payload;
  document.title=(member.display_name||member.username)+"'s Profile | YarnHub";
  $("#profile-title").textContent=(member.display_name||member.username)+"'s Profile";
- $("#profile-display-name").textContent=member.display_name||member.username;$("#profile-handle").textContent="@"+member.username;$("#profile-where").textContent="YarnHub · "+(member.country||"Africa");
+ $("#profile-display-name").textContent=member.display_name||member.username;$("#profile-handle").textContent="@"+member.username;$("#profile-member-number").textContent="Member ID: "+(member.member_number??"—");$("#profile-where").textContent="YarnHub · "+(member.country||"Africa");
  $("#profile-bio").textContent=member.bio||details.about_me||"";
  $("#profile-mood").textContent=details.mood?"Mood: "+details.mood:"";
  if(details.motto){$("#motto-section").hidden=false;$("#profile-motto-title").textContent=member.display_name||member.username;$("#profile-motto").textContent=details.motto;}
@@ -192,7 +192,7 @@ async function boot(){
  if(!$("#profile-info-list").children.length)$("#profile-info-list").append(el("p","profile-empty","This member has not added personal information yet."));
 }
 function fillEditForm(){
- const f=$("#profile-edit-form");const vals={display_name:member.display_name,country:member.country,...details};
+ const f=$("#profile-edit-form");const vals={country:member.country,...details};
  Object.entries(vals).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v||"";});
 }
 function renderPrivacySettings(){
@@ -242,7 +242,7 @@ $("#profile-privacy-form").addEventListener("submit",async e=>{
 });
 $("#profile-edit-form").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.currentTarget,btn=f.querySelector("button");btn.disabled=true;$("#profile-edit-status").textContent="Saving…";
- const fd=new FormData(f),profileUpdate={display_name:String(fd.get("display_name")).trim()||member.username,country:String(fd.get("country")).trim()};
+ const fd=new FormData(f),profileUpdate={country:String(fd.get("country")).trim()};
  const detailFields=["real_name","city","mood","motto","signature","likes_text","dislikes_text","good_habits","bad_habits","music","sport","profession","about_me"];
  const detailUpdate={user_id:member.id};detailFields.forEach(k=>detailUpdate[k]=String(fd.get(k)||"").trim()||null);
  const [p,d]=await Promise.all([supabase.from("profiles").update(profileUpdate).eq("id",member.id),supabase.from("member_profile_details").upsert(detailUpdate,{onConflict:"user_id"})]);
