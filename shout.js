@@ -8,7 +8,7 @@ const $=s=>document.querySelector(s),PAGE_SIZE=10;
 let session=null,shoutStatus=null,historyOffset=0,historyPage=1,historyTotal=0,historyLoading=false,draft="",isVip=false;
 const setMessage=(message,kind="")=>{const el=$("#shout-message");el.textContent=message;el.className="shout-message"+(kind?" "+kind:"");};
 const money=value=>Number(value||0).toLocaleString("en-NG")+" Credits";
-const localTime=value=>new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true,timeZone:"Africa/Lagos"}).format(new Date(value)).replace(",","");
+const localTime=value=>new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true,timeZone:"Africa/Lagos"}).format(new Date(value)).replace(",","").toUpperCase();
 function makeShoutCard(shout){
  const card=document.createElement("article");card.className="shout-card shout-history-card";card.id="shout-card-"+shout.id;
  const meta=document.createElement("div");meta.className="shout-card-meta";
@@ -43,7 +43,7 @@ async function loadHistory(page=1){
  if(historyPage===1){
   const top=$("#shout-top-card");top.replaceChildren();
   if(topResult.error){top.textContent="Top Shout is temporarily unavailable.";}
-  else if(topResult.data?.length){const item=topResult.data[0];const card=makeShoutCard(item);const heading=document.createElement("p");heading.className="shout-top-meta";heading.textContent="biggest: "+localTime(item.created_at);card.prepend(heading);const actions=card.querySelector(".shout-actions");if(actions){const counts=document.createElement("span");counts.className="shout-top-counts";counts.textContent="*Like ["+item.like_count+"]   *Comments ["+item.comment_count+"]";actions.prepend(counts);}top.append(card);}
+  else if(topResult.data?.length){const item=topResult.data[0];const card=makeShoutCard(item);const heading=document.createElement("p");heading.className="shout-top-meta";heading.textContent="biggest: "+localTime(item.created_at);card.prepend(heading);const counts=document.createElement("p");counts.className="shout-top-counts";counts.textContent="*Like ["+item.like_count+"]   *Comments ["+item.comment_count+"]";card.append(counts);top.append(card);}
   else top.textContent="No Shouts yet.";
  }
  const pages=Math.max(1,Math.ceil(historyTotal/PAGE_SIZE));
