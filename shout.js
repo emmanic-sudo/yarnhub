@@ -19,7 +19,9 @@ function makeShoutCard(shout){
  const who=document.createElement("div");who.className="shout-author-block";const name=document.createElement("a");name.className="shout-author";name.href="profile.html?username="+encodeURIComponent(shout.username);name.textContent=shout.display_name||shout.username;
  const handle=document.createElement("span");handle.className="shout-handle";handle.textContent="@"+shout.username;who.append(name,handle);identity.append(who);
  const time=document.createElement("time");time.dateTime=shout.created_at;time.textContent=localTime(shout.created_at);meta.append(identity,time);
- const body=document.createElement("p");body.className="shout-card-content";body.textContent=shout.content;card.append(meta,body);\n Promise.all([attachShoutLike(card,shout,supabase,session),attachShoutComments(card,shout,supabase,session),attachShoutRepost(card,shout,supabase,session)]).catch(error=>console.warn("Shout interactions unavailable:",error));\n return card;
+ const body=document.createElement("p");body.className="shout-card-content";body.textContent=shout.content;card.append(meta,body);
+ Promise.all([attachShoutLike(card,shout,supabase,session),attachShoutComments(card,shout,supabase,session),attachShoutRepost(card,shout,supabase,session)]).catch(error=>console.warn("Shout interactions unavailable:",error));
+ return card;
 }
 function renderList(target,rows,empty){const el=$(target);el.replaceChildren();if(!rows?.length){const p=document.createElement("p");p.className="empty-feed";p.textContent=empty;el.append(p);return;}rows.forEach(row=>el.append(makeShoutCard(row)));}
 async function loadLatest(){const {data,error}=await supabase.rpc("yarnhub_shout_list",{p_limit:4,p_offset:0});if(error){renderList("#shout-latest-list",[],"Shouts are temporarily unavailable. Please refresh.");console.warn(error.message);return;}renderList("#shout-latest-list",data||[],"No Shouts yet. Be the first to publish one!");}
