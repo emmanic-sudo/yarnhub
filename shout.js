@@ -1,9 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-import { attachShoutLike } from "./shout-likes.js";
-import { attachShoutComments } from "./shout-comments.js";
-import { attachShoutRepost } from "./shout-reposts.js";
-import { checkShoutTagPermission, updateShoutTagHint, renderShoutTags } from "./shout-tags.js";
-import { mountShoutNotifications } from "./shout-notifications.js";
+import { attachShoutLike } from "./shout-likes.js?v=20261211-2";
+import { attachShoutComments } from "./shout-comments.js?v=20261211-2";
+import { attachShoutRepost } from "./shout-reposts.js?v=20261211-2";
+import { checkShoutTagPermission, updateShoutTagHint, renderShoutTags } from "./shout-tags.js?v=20261211-2";
+import { mountShoutNotifications } from "./shout-notifications.js?v=20261211-2";
 const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
 const $=s=>document.querySelector(s),PAGE_SIZE=20;
 let session=null,shoutStatus=null,historyOffset=0,historyLoading=false,draft="",isVip=false;
