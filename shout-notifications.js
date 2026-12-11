@@ -1,7 +1,7 @@
 export async function mountShoutNotifications(supabase,session){
  const root=document.querySelector("#shout-notifications");if(!root)return;
  root.replaceChildren();if(!session){root.hidden=true;return;}root.hidden=false;
- const heading=document.createElement("div");heading.className="shout-feed-heading";const title=document.createElement("h2");title.textContent="Your Shout notifications";heading.append(title);root.append(heading);
+ const heading=document.createElement("div");heading.className="shout-feed-heading";const title=document.createElement("h2");title.textContent="Recent";heading.append(title);root.append(heading);
  const list=document.createElement("div");list.className="shout-notification-list";list.textContent="Loading notifications…";root.append(list);
  async function refresh(){
   const {data,error}=await supabase.rpc("yarnhub_shout_notifications_list",{p_limit:10});
