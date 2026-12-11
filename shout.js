@@ -2,7 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
 import { attachShoutLike } from "./shout-likes.js";
 import { attachShoutComments } from "./shout-comments.js";
 import { attachShoutRepost } from "./shout-reposts.js";
-import { checkShoutTagPermission, updateShoutTagHint } from "./shout-tags.js";
+import { checkShoutTagPermission, updateShoutTagHint, renderShoutTags } from "./shout-tags.js";
 import { mountShoutNotifications } from "./shout-notifications.js";
 const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
 const $=s=>document.querySelector(s),PAGE_SIZE=20;
@@ -19,7 +19,7 @@ function makeShoutCard(shout){
  const who=document.createElement("div");who.className="shout-author-block";const name=document.createElement("a");name.className="shout-author";name.href="profile.html?username="+encodeURIComponent(shout.username);name.textContent=shout.display_name||shout.username;
  const handle=document.createElement("span");handle.className="shout-handle";handle.textContent="@"+shout.username;who.append(name,handle);identity.append(who);
  const time=document.createElement("time");time.dateTime=shout.created_at;time.textContent=localTime(shout.created_at);meta.append(identity,time);
- const body=document.createElement("p");body.className="shout-card-content";body.textContent=shout.content;card.append(meta,body);
+ const body=document.createElement("p");body.className="shout-card-content";renderShoutTags(body,shout.content);card.append(meta,body);
  Promise.all([attachShoutLike(card,shout,supabase,session),attachShoutComments(card,shout,supabase,session),attachShoutRepost(card,shout,supabase,session)]).catch(error=>console.warn("Shout interactions unavailable:",error));
  return card;
 }
