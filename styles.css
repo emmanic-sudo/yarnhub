@@ -1154,3 +1154,5 @@ body.member-page{background:#f0f3fa;color:#172746}
 .shout-notification{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px;border-radius:9px;background:rgba(4,16,32,.35)}
 .shout-notification a{color:#dcecf7;text-decoration:none;flex:1}
 .shout-notification.is-unread{border-left:3px solid #35c7d8}
+
+.shout-mention{color:#79d9e7;font-weight:700;text-decoration:none}.shout-mention:hover{text-decoration:underline}
