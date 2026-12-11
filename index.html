@@ -53,9 +53,7 @@ body.member-page .dashboard{display:block;width:min(760px,calc(100% - 24px));mar
 
       <form id="register-form" hidden>
         <p class="form-hint">Use lowercase letters, numbers, - and _ only for your UserID and password.</p>
-        <label for="reg-display-name">Please type your Nick</label>
-        <input id="reg-display-name" name="display_name" autocomplete="nickname" placeholder="Your public nickname" required maxlength="40">
-        <label for="reg-username">UserID</label>
+        <label for="reg-username">Nickname / UserID</label>
         <input id="reg-username" name="username" autocomplete="username" placeholder="e.g. banj_01" minlength="4" maxlength="20" pattern="[a-z][a-z0-9_-]{3,19}" title="Start with a letter; use lowercase a-z, 0-9, - or _." required>
         <label for="reg-password">Password</label>
         <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="At least 4 characters" minlength="4" pattern="[a-z0-9_-]{4,}" required>
