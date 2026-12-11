@@ -1,7 +1,7 @@
 import { renderShoutTags } from "./shout-tags.js";
 export async function attachShoutComments(card,shout,supabase,session){
  const details=document.createElement("details");details.className="shout-comments";
- const summary=document.createElement("summary");summary.textContent="Comments and replies";details.append(summary);
+ const summary=document.createElement("summary");summary.textContent="*Comments ["+((await supabase.rpc("yarnhub_shout_interactions",{p_shout_id:shout.id})).data?.[0]?.comment_count??0)+"]";details.append(summary);
  const list=document.createElement("div");list.className="shout-comment-list";list.textContent="Open to load comments.";details.append(list);
  const form=document.createElement("form");form.className="shout-comment-form";
  const input=document.createElement("textarea");input.rows=2;input.maxLength=500;input.placeholder=session?"Write a comment… (VIP members can use @tags)":"Sign in to comment";input.disabled=!session;input.required=true;
