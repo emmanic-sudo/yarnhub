@@ -1168,3 +1168,10 @@ body.member-page{background:#f0f3fa;color:#172746}
 .dashboard-notifications-link{color:inherit;text-decoration:none;display:block}
 .dashboard-notifications-link:hover,.dashboard-notification-link:hover{text-decoration:underline}
 .attach-image{display:inline-flex;align-items:center;gap:6px;margin:8px 0;padding:9px 12px;border:1px solid var(--line);border-radius:9px;color:var(--accent);cursor:pointer;font-weight:750}
+
+
+/* Dashboard ShoutBox placement and compact footer navigation */
+.member-page:not(.profile-page) .shout-section{margin-top:14px!important}
+.dashboard-shout-footer{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px 8px 4px;margin-top:10px;border-top:1px solid #29486d;color:#91a8c5;font-weight:800}
+.dashboard-shout-footer a{color:#65e9f2!important;text-decoration:none}
+.dashboard-shout-footer a:hover{text-decoration:underline}
