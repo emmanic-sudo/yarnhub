@@ -1175,3 +1175,10 @@ body.member-page{background:#f0f3fa;color:#172746}
 .dashboard-shout-footer{display:flex;justify-content:center;align-items:center;gap:12px;padding:14px 8px 4px;margin-top:10px;border-top:1px solid #29486d;color:#91a8c5;font-weight:800}
 .dashboard-shout-footer a{color:#65e9f2!important;text-decoration:none}
 .dashboard-shout-footer a:hover{text-decoration:underline}
+
+/* ShoutBox classic preview screen */
+.shout-preview-title{margin:0 0 12px;color:#f4f8ff;font-size:1.2rem}
+.shout-coming-soon{margin:16px 0 8px;color:#a9bdd8;line-height:1.9}
+.shout-preview-home{text-align:left;margin:8px 0 0}
+.shout-preview-home a{color:#65e9f2;text-decoration:none;font-weight:800}
+.shout-compose-form[hidden]{display:none!important}
