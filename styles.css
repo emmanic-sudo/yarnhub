@@ -1131,3 +1131,26 @@ body.member-page{background:#f0f3fa;color:#172746}
 .dashboard-shout-tabs{display:flex;gap:8px;margin:0 0 12px}.dashboard-shout-tabs a{display:inline-block;padding:7px 13px;border:1px solid #31577f;border-radius:9px;background:#0d1d35;color:#65e9f2!important;text-decoration:none;font-weight:800}
 .member-page:not(.profile-page) .shout-section .shout-card{background:#0d1d35;border-color:#29486d}.member-page:not(.profile-page) .shout-section .shout-card-content{color:#f4f8ff}.member-page:not(.profile-page) .shout-section .shout-card time{color:#91a8c5}
 @media(max-width:560px){.shout-shell{width:calc(100% - 16px);margin:12px auto 28px}.shout-panel{padding:11px}.shout-hero{padding:19px 15px}.shout-pricing{align-items:flex-start;flex-direction:column}.shout-credits{text-align:left}.shout-compose-footer,.shout-preview-actions{align-items:stretch;flex-direction:column}.shout-compose-footer button,.shout-preview-actions button{width:100%}.shout-card-meta{align-items:flex-start}.shout-card time{font-size:.68rem}}
+
+
+/* YarnHub Shout interactions */
+.shout-actions,.shout-repost-row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.shout-action-button,.shout-reply-button{border:1px solid rgba(115,190,220,.25);background:rgba(24,52,77,.55);color:#dcecf7;border-radius:9px;padding:8px 12px;font:inherit;font-size:.88rem;cursor:pointer}
+.shout-action-button:disabled{opacity:.5;cursor:not-allowed}
+.shout-comments{margin-top:12px;border-top:1px solid rgba(130,170,200,.15);padding-top:10px}
+.shout-comments summary{cursor:pointer;color:#9fc7df;font-size:.9rem}
+.shout-comment-list{display:grid;gap:10px;margin:12px 0}
+.shout-comment{padding:10px 12px;border-radius:10px;background:rgba(4,16,32,.42)}
+.shout-comment-head{display:flex;justify-content:space-between;gap:12px;font-size:.85rem}
+.shout-comment-head a{color:#b8e0f5;font-weight:700;text-decoration:none}
+.shout-comment-head time,.shout-notification time{color:#8da4b8;font-size:.76rem}
+.shout-comment p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.shout-comment-form{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.shout-comment-form textarea{flex:1;min-width:180px;background:#0b1b30;color:#eef6ff;border:1px solid rgba(115,190,220,.25);border-radius:9px;padding:10px;font:inherit}
+.shout-inline-status,.shout-tag-hint{display:block;color:#92b4cb;font-size:.82rem;margin:7px 0}
+.shout-tag-hint.is-warning{color:#ffc078}
+.shout-notifications{margin:20px 0;padding:16px;border:1px solid rgba(115,190,220,.2);border-radius:14px;background:rgba(9,25,44,.72)}
+.shout-notification-list{display:grid;gap:9px}
+.shout-notification{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px;border-radius:9px;background:rgba(4,16,32,.35)}
+.shout-notification a{color:#dcecf7;text-decoration:none;flex:1}
+.shout-notification.is-unread{border-left:3px solid #35c7d8}
