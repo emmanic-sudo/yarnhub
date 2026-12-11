@@ -1,5 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-import { mountShoutNotifications } from "./shout-notifications.js?v=20261211-2";
+import { mountShoutNotifications } from "./shout-notifications.js?v=20261211-unified";
 const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
 const $=s=>document.querySelector(s);
 const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=value;};
@@ -54,8 +54,6 @@ async function loadFriends(){
  const friends=rows.filter(x=>x.status==="accepted").length;
  const requests=rows.filter(x=>x.status==="pending"&&x.recipient_id===session.user.id).length;
  setText("#friends-nav-count","("+friends+" friends · "+requests+" requests)");
- const alert=$("#friend-request-alert");
- if(alert){alert.hidden=requests===0;setText("#friend-request-alert-count",String(requests));}
  setText("#friends-menu-count","["+friends+" friends]: "+requests+" requests");
 }
 async function loadStats(){
