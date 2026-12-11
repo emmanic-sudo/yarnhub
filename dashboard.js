@@ -16,10 +16,6 @@ setText("#users-count","Loading…");setText("#staff-count","Loading…");setTex
 const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
 const session=sessionData?.session;
 if(sessionError||!session){window.location.replace("index.html");throw new Error("A valid YarnHub sign-in is required.");}
-async function rankPulse(){if(document.visibilityState==="visible"){const {error}=await supabase.rpc("yarnhub_rank_heartbeat");if(error)console.warn("YarnHub rank heartbeat:",error.message);}}
-rankPulse().catch(error=>console.warn("YarnHub rank heartbeat failed:",error));
-setInterval(()=>rankPulse().catch(error=>console.warn("YarnHub rank heartbeat failed:",error)),60000);
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")rankPulse().catch(error=>console.warn("YarnHub rank heartbeat failed:",error));});
 async function loadProfile(){
  const {data:profile,error:profileError}=await supabase.from("profiles").select("username,display_name,country").eq("id",session.user.id).single();
 if(profileError||!profile){
