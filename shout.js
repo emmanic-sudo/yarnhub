@@ -11,6 +11,8 @@ const money=value=>Number(value||0).toLocaleString("en-NG")+" Credits";
 const localTime=value=>new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true,timeZone:"Africa/Lagos"}).format(new Date(value)).replace(",","").toUpperCase();
 function makeShoutCard(shout){
  const card=document.createElement("article");card.className="shout-card shout-history-card";card.id="shout-card-"+shout.id;
+ const isChampionPost=shout.username==="system_1"&&String(shout.content||"").includes("YARNHUB DAILY CHAMPION");
+ if(isChampionPost){card.classList.add("shout-system-achievement");card.style.cssText="background:linear-gradient(145deg,#153b2c,#10271e);border:1px solid #d5ad5c;box-shadow:0 0 0 1px #d5ad5c33,inset 0 0 24px #d5ad5c12";const crown=document.createElement("div");crown.textContent="🏆 YARNHUB DAILY CHAMPION";crown.style.cssText="color:#e8c36e;font-weight:900;letter-spacing:.08em;font-size:.72rem;margin-bottom:8px;text-align:center";card.append(crown);}
  const meta=document.createElement("div");meta.className="shout-card-meta";
  const identity=document.createElement("div");identity.className="shout-card-identity";
  if(shout.avatar_url&&/^https?:\/\//i.test(shout.avatar_url)){const img=document.createElement("img");img.className="shout-avatar";img.src=shout.avatar_url;img.alt="";img.loading="lazy";img.onerror=()=>img.remove();identity.append(img);}
