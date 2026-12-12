@@ -82,3 +82,23 @@ a{color:var(--farm-gold)}button,input{font:inherit}.farm-shell{width:min(760px,c
 .farm-leaderboard-rules{margin:0;padding-left:19px;color:var(--farm-muted);font-size:.83rem}
 .farm-leaderboard-rules li{margin:5px 0}
 @media(min-width:620px){.farm-leader-card{grid-template-columns:48px minmax(150px,.8fr) minmax(0,1.6fr);align-items:center}.farm-leader-stats{grid-column:auto;grid-template-columns:repeat(2,minmax(0,1fr))}.farm-leader-rank{min-height:48px}}
+
+/* Farm achievements */
+.farm-achievement-summary h2{margin:0 0 5px;color:var(--farm-gold)}
+.farm-achievement-summary p{margin:0}
+.farm-achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.farm-achievement-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border:1px solid var(--farm-line);border-radius:12px;background:#0d1d16;min-width:0}
+.farm-achievement-card.is-earned{border-color:var(--farm-gold);background:linear-gradient(145deg,#1b3b2c,#10231b)}
+.farm-achievement-card.is-locked{opacity:.72}
+.farm-achievement-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:12px;background:#203c2e;font-size:1.55rem}
+.farm-achievement-card h3{margin:0;color:var(--farm-text);font-size:.92rem}
+.farm-achievement-card p{margin:0;color:var(--farm-muted);font-size:.72rem;min-height:34px}
+.farm-achievement-status{font-size:.65rem;letter-spacing:.08em;color:var(--farm-gold)}
+.farm-achievement-progress{width:100%;display:grid;gap:5px;margin-top:auto}
+.farm-achievement-track{height:6px;border-radius:99px;background:#263c30;overflow:hidden}
+.farm-achievement-track span{display:block;height:100%;border-radius:99px;background:var(--farm-gold)}
+.farm-achievement-progress small{font-size:.65rem;color:var(--farm-muted)}
+.farm-leader-badges{grid-column:1/-1;display:flex;gap:5px;flex-wrap:wrap}
+.farm-leader-badge,.profile-farm-badge{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid #8d713e;border-radius:999px;background:#233b2c;color:#f0d18b;font-size:.66rem}
+.profile-farm-achievements{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+@media(max-width:380px){.farm-achievement-grid{grid-template-columns:1fr}}
