@@ -3,7 +3,7 @@ const $ = (selector) => document.querySelector(selector);
 const fmt = (value) => new Intl.NumberFormat("en-NG").format(Number(value || 0));
 const crops = [
   {name:"Chili",level:1,profit:10000,icon:"🌶️",note:"One-time welcome crop"},
-  {name:"Beet",level:5,profit:1000,icon:"🫜"},
+  {name:"Beet",level:3,profit:1000,icon:"🫜"},
   {name:"Pumpkin",level:15,profit:1500,icon:"🎃"},
   {name:"Pineapple",level:30,profit:2000,icon:"🍍"},
   {name:"Apple",level:60,profit:4000,icon:"🍎"},
