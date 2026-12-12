@@ -22,7 +22,7 @@ async function loadPage(page=1){
  currentPage=Number(data[0].current_page)||1;totalPages=Number(data[0].total_pages)||1;
  data.forEach(row=>{
   const item=document.createElement("div");item.className="member-day-row";
-  const name=document.createElement("span");name.className="member-day-name";name.textContent=row.display_name||row.username;
+  const name=document.createElement("a");name.className="member-day-name";name.href="profile.html?username="+encodeURIComponent(row.username);name.textContent=row.username;
   const points=document.createElement("b");points.className="member-day-points";points.textContent="Point: "+Number(row.total_points);
   item.append(name,points);list.append(item);
  });
