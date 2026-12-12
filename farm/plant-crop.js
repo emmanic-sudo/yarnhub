@@ -1,7 +1,7 @@
 import { supabase } from "../yarnhub-client.js?v=20261212-farm";
 const $=s=>document.querySelector(s);
 const crops={
- chili:{name:"Chili",level:1,icon:"🌶️"},beet:{name:"Beet",level:5,icon:"🫜"},
+ chili:{name:"Chili",level:1,icon:"🌶️"},beet:{name:"Beet",level:3,icon:"🫜"},
  pumpkin:{name:"Pumpkin",level:15,icon:"🎃"},pineapple:{name:"Pineapple",level:30,icon:"🍍"},
  apple:{name:"Apple",level:60,icon:"🍎"},orange:{name:"Orange",level:100,icon:"🍊"},
  grapes:{name:"Grapes",level:200,icon:"🍇"},strawberry:{name:"Strawberry",level:500,icon:"🍓"},
