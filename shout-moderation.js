@@ -12,7 +12,7 @@ async function load(){
   card.append(node("h3","","Report: "+report.reason));
   card.append(node("p","","Shout by @"+report.author_username+": "+report.shout_content));
   card.append(node("small","","Published: "+when(report.shout_created_at)));
-  const actions=node("div","mod-actions");const remove=node("button","","Remove Shout");const dismiss=node("button","secondary","Dismiss Report");
+  const actions=node("div","mod-actions");const remove=node("button","","Remove Shout");const dismiss=node("button","secondary","Dismiss All Reports");
   remove.addEventListener("click",()=>moderate(report.shout_id,"remove",remove,card));dismiss.addEventListener("click",()=>moderate(report.shout_id,"dismiss",dismiss,card));
   actions.append(remove,dismiss);card.append(actions);list.append(card);
  }
