@@ -107,7 +107,7 @@ begin
  if v_plot.crop_key is null or v_plot.planted_at is null then raise exception 'There is no crop to harvest in this plot.'; end if;
  if v_plot.growth_progress<100 or v_plot.growth_completed_at is null then raise exception 'Your crop must reach 100%% growth before harvesting.'; end if;
  if v_plot.harvest_ready_at is null or v_plot.harvest_ready_at>v_now then raise exception 'Your crop is still in its harvest waiting period.'; end if;
- v_reward:=case v_plot.crop_key when 'beet' then 1000 when 'pumpkin' then 1500 when 'pineapple' then 2000
+ v_reward:=case v_plot.crop_key when 'chili' then 10000 when 'beet' then 1000 when 'pumpkin' then 1500 when 'pineapple' then 2000
   when 'apple' then 4000 when 'orange' then 8000 when 'grapes' then 15000 when 'strawberry' then 30000
   when 'watermelon' then 40000 else null end;
  if v_reward is null then raise exception 'Farm Point reward for this crop has not been configured yet.'; end if;
