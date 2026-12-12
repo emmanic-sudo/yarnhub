@@ -18,7 +18,7 @@ function paintTimers(){
 async function refreshPlotStates(plots){
  if(refreshing)return;refreshing=true;
  try{
-  const results=await Promise.all(plots.map(async p=>{
+  const results=await Promise.allSettled(plots.map(async p=>{
    const {data,error}=await supabase.rpc("yarnhub_get_plot_growth",{p_plot_id:p.id});
    if(error)throw error;
    const anchor=performance.now();for(const a of data.actions||[]){a._anchor=anchor;a._secondsLeft=Number(a.seconds_left||0);}
@@ -27,6 +27,8 @@ async function refreshPlotStates(plots){
    if(card){const progress=card.querySelector("[data-growth]");if(progress)progress.textContent=Number(data.growth_progress||0)+"% growth";}
   }));
   paintTimers();
+  const failed=results.find(result=>result.status==="rejected");
+  if(failed)throw failed.reason;
  }finally{refreshing=false;}
 }
 async function boot(){
