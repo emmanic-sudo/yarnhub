@@ -7,7 +7,9 @@ const buttons={water:"water-button",fertilizer:"fertilizer-button",boost:"boost-
 let plotId=null,plot=null,state=null,poll=null,clock=null;
 function say(message,error=false){const el=$("#farm-action-message");el.textContent=message;el.classList.toggle("farm-error",error);}
 function secondsLeft(action){return Math.max(0,Math.ceil((Number(action._secondsLeft||0)-(performance.now()-Number(action._anchor||performance.now()))/1000)));}
-function syncState(data){state=data;const anchor=performance.now();for(const action of state.actions||[]){action._anchor=anchor;action._secondsLeft=Number(action.seconds_left??Math.max(0,Math.ceil((new Date(action.completes_at).getTime()-Date.now())/1000)));}}
+function syncState(data){state=data;const anchor=performance.now();for(const action of state.actions||[]){action._anchor=anchor;action._secondsLeft=Number(action.seconds_left??Math.max(0,Math.ceil((new Date(action.completes_at).getTime()-Date.now())/1000)));}state._harvestAnchor=anchor;state._harvestSeconds=Number(data.harvest_seconds_left??(data.harvest_ready_at?Math.max(0,Math.ceil((new Date(data.harvest_ready_at).getTime()-Date.now())/1000)):0));}
+function harvestSecondsLeft(){return state?Math.max(0,Math.ceil(state._harvestSeconds-(performance.now()-state._harvestAnchor)/1000)):0;}
+function fmt(value){return new Intl.NumberFormat("en-NG").format(Number(value||0));}
 function durationText(seconds){const m=Math.floor(seconds/60),s=seconds%60;return m+"m "+String(s).padStart(2,"0")+"s";}
 function paint(){
  if(!state)return;
@@ -17,6 +19,10 @@ function paint(){
  if(!activeRows.length){const empty=document.createElement("p");empty.className="farm-muted";empty.textContent="No active countdowns. Start watering, fertilizer or boost to begin.";countdownBox.append(empty);}
  for(const a of activeRows){const row=document.createElement("div");row.className="farm-countdown-row";const name=document.createElement("strong");name.textContent=labels[a.action_type]||a.action_type;const time=document.createElement("span");const left=secondsLeft(a);time.textContent=left>0?durationText(left)+" remaining":"Finishing…";row.append(name,time);countdownBox.append(row);}
  const pct=Number(state.growth_progress||0);
+ const harvestButton=$("#harvest-button"),harvestStage=$("#harvest-stage"),harvestCountdown=$("#harvest-countdown");
+ if(state.sold){harvestStage.textContent="This crop has been sold successfully.";harvestCountdown.textContent="Your plot is empty and ready for a new crop.";harvestButton.hidden=true;}
+ else if(pct<100){harvestStage.textContent="Your crop must reach 100% growth before its harvest waiting period begins.";harvestCountdown.textContent="Growth remaining: "+(100-pct)+"%.";harvestButton.hidden=true;}
+ else {const left=harvestSecondsLeft();harvestStage.textContent="Growth complete! Your crop is now in its separate harvest waiting period.";harvestCountdown.textContent=left>0?"Harvest opens in "+durationText(left)+".":"Your crop is ready to harvest and sell.";harvestButton.hidden=left>0;harvestButton.disabled=false;}
  $("#growth-clock").textContent=pct.toFixed(pct%1?1:0)+"%";
  $("#growth-progress").style.width=pct+"%";
  $("#growth-percent").textContent=pct.toFixed(pct%1?1:0)+"% complete";
@@ -33,6 +39,18 @@ function paint(){
 async function refresh(){
  const {data,error}=await supabase.rpc("yarnhub_get_plot_growth",{p_plot_id:plotId});
  if(error)throw error;syncState(data);paint();
+}
+async function harvest(){
+ const button=$("#harvest-button");button.disabled=true;say("");
+ try{
+  const {data,error}=await supabase.rpc("yarnhub_harvest_and_sell",{p_plot_id:plotId});
+  if(error)throw error;
+  state.sold=true;state.growth_progress=0;plot.crop_key=null;paint();
+  $("#harvest-message").textContent="Sold successfully! +"+fmt(data.farm_points_awarded)+" Farm Points and +"+fmt(data.member_day_points_awarded)+" Member of the Day points. Your available FP is now "+fmt(data.available_fp)+".";
+  say("Sale completed successfully.");
+  if(poll)clearInterval(poll);if(clock)clearInterval(clock);
+  for(const action of ["water","fertilizer","boost"]){const b=$("#"+buttons[action]);b.disabled=true;b.textContent="Crop sold";}
+ }catch(e){say(e.message||"Could not harvest this crop.",true);button.disabled=false;await refresh().catch(()=>{});}
 }
 async function start(action){
  const button=$("#"+buttons[action]);button.disabled=true;say("");
@@ -52,6 +70,7 @@ async function boot(){
  $("#crop-subtitle").textContent=farm.farm_name+" · Plot "+p.plot_number;$("#crop-plot").textContent="Plot "+p.plot_number+" · "+farm.farm_name;
  $("#planted-time").textContent="Planted: "+new Date(p.planted_at).toLocaleString();
  for(const action of ["water","fertilizer","boost"])$("#"+buttons[action]).addEventListener("click",()=>start(action));
+ $("#harvest-button").addEventListener("click",harvest);
  await refresh();
  poll=setInterval(()=>refresh().catch(e=>say(e.message||"Could not refresh growth status.",true)),5000);
  clock=setInterval(paint,1000);
