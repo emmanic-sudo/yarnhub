@@ -49,3 +49,9 @@ a{color:var(--farm-gold)}button,input{font:inherit}.farm-shell{width:min(760px,c
 .farm-tend-action .farm-button{width:100%;margin-top:3px}
 .farm-tend-action .farm-button:disabled{opacity:.55;cursor:not-allowed}
 @media(min-width:560px){.farm-tend-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Always-visible live action countdowns */
+.farm-countdown-list{display:grid;gap:8px;margin-top:12px}
+.farm-countdown-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--farm-line);border-radius:9px;background:#0b1a14}
+.farm-countdown-row strong{color:var(--farm-gold)}
+.farm-countdown-row span{color:var(--farm-green);font-weight:850;font-variant-numeric:tabular-nums}
