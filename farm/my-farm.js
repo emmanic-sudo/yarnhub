@@ -5,7 +5,7 @@ const icons={chili:"🌶️",beet:"🫜",pumpkin:"🎃",pineapple:"🍍",apple:"
 async function boot(){
  const {data:{session},error:se}=await supabase.auth.getSession();if(se)throw se;if(!session){location.replace("../index.html");return;}
  const {data:farm,error}=await supabase.from("yarnhub_farms").select("id,farm_name,level,available_fp,lifetime_fp").maybeSingle();if(error)throw error;
- if(!farm){$("#farm-status").textContent="You haven't created your farm yet."=$("#farm-status").textContent;$("#farm-plots").innerHTML='<p class="farm-muted">Create your farm first.</p><a class="farm-button" href="index.html">Create my farm</a>';return;}
+ if(!farm){$("#farm-status").textContent="You haven't created your farm yet.";$("#farm-plots").innerHTML='<p class="farm-muted">Create your farm first.</p><a class="farm-button" href="index.html">Create my farm</a>';return;}
  $("#my-farm-name").textContent=farm.farm_name;$("#my-farm-subtitle").textContent="Level "+fmt(farm.level)+" · "+fmt(farm.available_fp)+" Farm Points";
  const {data:plots,error:pe}=await supabase.from("yarnhub_farm_plots").select("id,plot_number,plot_status,crop_key,planted_at,growth_progress,growth_completed_at").eq("farm_id",farm.id).order("plot_number");if(pe)throw pe;
  const grid=$("#farm-plots");grid.replaceChildren();
