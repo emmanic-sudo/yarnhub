@@ -1206,3 +1206,39 @@ body.member-page{background:#f0f3fa;color:#172746}
 .shout-history-home{text-align:center;margin:18px 0 4px}
 .shout-history-home a{color:#65e9f2;text-decoration:none;font-weight:800}
 @media(max-width:500px){.shout-pagination{gap:7px}.shout-pagination button{padding:6px 8px;font-size:.8rem}.shout-history-jump{flex-wrap:wrap}}
+
+
+/* YarnHub compact text-first ShoutBox — ChatLanka-inspired layout */
+.shout-page .shout-site-header{background:linear-gradient(110deg,#104331,#1b6248)!important;border-bottom:1px solid #42604e;color:#f4f7f4!important}
+.shout-page .shout-site-header nav a{color:#f0cf83}
+.shout-page .shout-hero,.shout-page .shout-panel{background:#10271e;border-color:#42604e;border-radius:9px;box-shadow:none;color:#edf4ee}
+.shout-page .shout-hero h1,.shout-page .shout-feed-heading h2{color:#f0cf83}
+.shout-page .shout-tabs{border-color:#42604e}
+.shout-page .shout-tab{background:#17392d;border-color:#42604e;color:#d5e6d8;border-radius:6px}
+.shout-page .shout-tab.active{background:#e8c36e;border-color:#e8c36e;color:#18251d}
+.shout-page .shout-card{padding:10px 8px;background:#10271e;border:0;border-bottom:1px solid #365344;border-radius:0}
+.shout-page .shout-inline-content{display:block;margin:0;color:#edf4ee;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.shout-page .shout-author{display:inline;color:#f0cf83;font-weight:850;text-decoration:none}
+.shout-page .shout-message-text{color:#edf4ee}
+.shout-page .shout-tagged-to{margin:4px 0 0 18px;color:#b9cdbf;font-size:.8rem}
+.shout-page .shout-tagged-to strong{color:#e8c36e}
+.shout-page .shout-tagged-to a{color:#c9e9d2;text-decoration:none}
+.shout-page .shout-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:5px 0 0 18px}
+.shout-page .shout-action-button,.shout-page .shout-reply-button{border:0;background:transparent;color:#e8c36e;padding:2px 0;border-radius:0;font-size:.82rem;text-decoration:underline;text-underline-offset:2px}
+.shout-page .shout-comments{display:contents;margin:0;padding:0;border:0}
+.shout-page .shout-comments>summary{display:inline;order:3;cursor:pointer;color:#e8c36e;font-size:.82rem;text-decoration:underline;text-underline-offset:2px;list-style:none}
+.shout-page .shout-comments>summary::-webkit-details-marker{display:none}
+.shout-page .shout-comments[open] .shout-comment-list,.shout-page .shout-comments[open] .shout-comment-form,.shout-page .shout-comments[open] .shout-inline-status{display:grid;flex-basis:100%;width:100%;margin:8px 0 0}
+.shout-page .shout-comments[open] .shout-comment{background:#17392d;border:1px solid #365344}
+.shout-page .shout-comments[open] .shout-comment-head a{color:#f0cf83}
+.shout-page .shout-comments[open] .shout-comment-form textarea{background:#0b1e16;border-color:#42604e;color:#edf4ee}
+.shout-page .shout-comments[open] .shout-comments>summary{display:block}
+.shout-page .shout-system-achievement{padding:12px;background:linear-gradient(145deg,#153b2c,#10271e);border:1px solid #d5ad5c;border-radius:8px}
+.shout-page .shout-champion-label{margin-bottom:5px;text-align:center;color:#e8c36e;font-size:.72rem;font-weight:900;letter-spacing:.08em}
+.shout-page .shout-latest-section{margin-top:16px}
+.shout-page .shout-latest-section .shout-feed-heading{margin:10px 0 4px}
+.shout-page .shout-image{max-width:min(100%,360px);max-height:280px;margin:8px 0 0 18px}
+.shout-page .shout-repost-row{margin:0}
+.shout-page .shout-footer{color:#c9e9d2}
+.shout-page .shout-footer a{color:#e8c36e}
+@media(max-width:560px){.shout-page .shout-panel{padding:9px}.shout-page .shout-card{padding:9px 3px}.shout-page .shout-actions{gap:10px;margin-left:14px}.shout-page .shout-tagged-to{margin-left:14px}}
