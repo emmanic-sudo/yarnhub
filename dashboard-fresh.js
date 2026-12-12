@@ -29,6 +29,7 @@ async function boot(){
    ["stats","#fresh-stats-section",loadStats],
    ["member-day","#fresh-member-day",loadMemberDay],
    ["shouts","#fresh-shout-feed",loadShouts],
+   ["shout-moderation-link","#fresh-shout-section",loadShoutModerationLink],
    ["owner","#fresh-owner",loadOwner]
   ];
   for(const [name,selector,fn] of tasks)runSection(name,selector,fn);
@@ -102,6 +103,15 @@ async function loadShouts(){
   // Interactions attach after the actual Shout is already visible.
   addShoutTools(card,shout).catch(e=>console.warn("Shout interaction tools:",e));
  }
+}
+async function loadShoutModerationLink(){
+ const [owner,staff]=await Promise.all([
+  client.rpc("yarnhub_is_platform_owner"),
+  client.rpc("yarnhub_list_staff_members")
+ ]);
+ const isOwner=!owner.error&&owner.data===true;
+ const isStaff=!staff.error&&(staff.data||[]).some(member=>member.user_id===user.id);
+ const link=$("#fresh-moderation-link");if(link)link.hidden=!(isOwner||isStaff);
 }
 async function loadOwner(){
  const r=await timeout(client.rpc("yarnhub_is_platform_owner"),"Owner permission");
