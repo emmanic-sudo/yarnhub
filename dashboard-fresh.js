@@ -64,7 +64,8 @@ async function loadMemberDay(){
  const r=await timeout(client.rpc("yarnhub_get_member_day_page",{p_page:1}),"Member of the Day");
  if(r.error)throw r.error;const leader=Array.isArray(r.data)?r.data[0]:null;
  if(!leader?.username){text("#fresh-leader","No. 1 unavailable");return;}
- const a=$("#fresh-leader");a.textContent="MEMBER OF THE DAY: "+(leader.display_name||leader.username);a.href="profile.html?username="+encodeURIComponent(leader.username);
+ const a=$("#fresh-leader");a.textContent=(leader.display_name||leader.username);a.href="profile.html?username="+encodeURIComponent(leader.username);
+ const number=$("#fresh-leader-number");if(number){number.textContent="#1";number.href="member-day.html";}
 }
 function shoutTagText(el,value){el.textContent=String(value||"");}
 async function addShoutTools(card,shout){
