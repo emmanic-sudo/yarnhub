@@ -36,8 +36,7 @@ end;
 $function$;
 revoke all on function app_private.yarnhub_award_after_farm_sale() from public,anon,authenticated;
 drop trigger if exists yarnhub_farm_achievement_after_sale on app_private.yarnhub_farm_harvest_sales;
-create trigger yarnhub_farm_achievement_after_sale
-after insert on app_private.yarnhub_farm_harvest_sales
+create trigger yarnhub_farm_achievement_after_sale after insert on app_private.yarnhub_farm_harvest_sales
 for each row execute function app_private.yarnhub_award_after_farm_sale();
 
 create or replace function app_private.yarnhub_award_after_farm_progress()
@@ -57,10 +56,28 @@ create trigger yarnhub_farm_achievement_after_progress
 after insert or update of level,lifetime_fp on public.yarnhub_farms
 for each row execute function app_private.yarnhub_award_after_farm_progress();
 
+do $backfill$
+declare r record; v_sales bigint;
+begin
+  for r in select user_id,level,lifetime_fp from public.yarnhub_farms loop
+    if r.level>=100 then perform app_private.yarnhub_award_farm_achievement(r.user_id,'level_100'); end if;
+    if r.level>=500 then perform app_private.yarnhub_award_farm_achievement(r.user_id,'level_500'); end if;
+    if r.level>=1000 then perform app_private.yarnhub_award_farm_achievement(r.user_id,'level_1000'); end if;
+    if r.lifetime_fp>=1000000 then perform app_private.yarnhub_award_farm_achievement(r.user_id,'millionaire_farmer'); end if;
+    select count(*) into v_sales from app_private.yarnhub_farm_harvest_sales where user_id=r.user_id;
+    if v_sales>=1 then perform app_private.yarnhub_award_farm_achievement(r.user_id,'first_harvest'); end if;
+    if v_sales>=10 then perform app_private.yarnhub_award_farm_achievement(r.user_id,'ten_harvests'); end if;
+    if exists(select 1 from app_private.yarnhub_farm_harvest_sales where user_id=r.user_id and crop_key='watermelon') then
+      perform app_private.yarnhub_award_farm_achievement(r.user_id,'watermelon_harvest');
+    end if;
+  end loop;
+end;
+$backfill$;
+
 create or replace function public.yarnhub_get_farm_achievements(p_username text default null)
 returns table(
-  achievement_key text, title text, description text, badge_icon text,
-  earned boolean, earned_at timestamptz, progress_value bigint, target_value bigint
+  achievement_key text,title text,description text,badge_icon text,
+  earned boolean,earned_at timestamptz,progress_value bigint,target_value bigint
 )
 language plpgsql stable security definer set search_path=''
 as $function$
@@ -92,7 +109,7 @@ begin
     from public.yarnhub_farms f where f.user_id=v_target
   )
   select d.achievement_key,d.title,d.description,d.badge_icon,
-    (a.achievement_key is not null) as earned,a.earned_at,
+    (a.achievement_key is not null),a.earned_at,
     case d.achievement_key
       when 'first_harvest' then coalesce(st.sales,0)
       when 'ten_harvests' then coalesce(st.sales,0)
