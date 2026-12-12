@@ -18,10 +18,13 @@ create table if not exists app_private.yarnhub_farm_harvest_sales (
 revoke all on app_private.yarnhub_farm_harvest_sales from public,anon,authenticated;
 revoke all on sequence app_private.yarnhub_farm_harvest_sales_id_seq from public,anon,authenticated;
 
+alter table public.yarnhub_farms
+ add column if not exists chili_welcome_claimed boolean not null default false;
+
 create or replace function private.yarnhub_validate_farm_planting()
 returns trigger language plpgsql security definer set search_path=''
 as $function$
-declare farm_level integer; required_level integer; duration_seconds integer; planted_time timestamptz;
+declare farm_level integer; required_level integer; duration_seconds integer; planted_time timestamptz; chili_claimed_farm_id uuid;
 begin
  if old.plot_status<>'empty' then
   if new.crop_key is null and new.plot_status='empty' and exists(
@@ -46,6 +49,14 @@ begin
  select f.level into farm_level from public.yarnhub_farms f where f.id=new.farm_id and f.user_id=(select auth.uid());
  if farm_level is null then raise exception 'Farm not found or access denied.'; end if;
  if farm_level<required_level then raise exception 'This crop is locked until farm level %.',required_level; end if;
+ if new.crop_key='chili' then
+  update public.yarnhub_farms set chili_welcome_claimed=true,updated_at=pg_catalog.clock_timestamp()
+  where id=new.farm_id and user_id=(select auth.uid()) and chili_welcome_claimed=false
+  returning id into chili_claimed_farm_id;
+  if chili_claimed_farm_id is null then
+   raise exception 'Chili is a one-time welcome crop and has already been used on this farm.';
+  end if;
+ end if;
  planted_time:=pg_catalog.clock_timestamp();
  new.planted_at:=planted_time; new.growth_seconds:=duration_seconds; new.ready_at:=planted_time+duration_seconds*interval '1 second';
  new.growth_progress:=0; new.growth_completed_at:=null; new.harvest_ready_at:=null; new.harvested_at:=null; new.telegram_reduction_percent:=0;
