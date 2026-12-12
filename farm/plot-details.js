@@ -46,7 +46,7 @@ async function harvest(){
   const {data,error}=await supabase.rpc("yarnhub_harvest_and_sell",{p_plot_id:plotId});
   if(error)throw error;
   state.sold=true;state.growth_progress=0;plot.crop_key=null;paint();
-  $("#harvest-message").textContent="Sold successfully! +"+fmt(data.farm_points_awarded)+" Farm Points and +"+fmt(data.member_day_points_awarded)+" Member of the Day points. Your available FP is now "+fmt(data.available_fp)+".";
+  $("#harvest-message").textContent="Sold successfully! Farm Level increased to Level "+fmt(data.level)+". +"+fmt(data.farm_points_awarded)+" Farm Points and +"+fmt(data.member_day_points_awarded)+" Member of the Day points. Your available FP is now "+fmt(data.available_fp)+".";
   say("Sale completed successfully.");
   if(poll)clearInterval(poll);if(clock)clearInterval(clock);
   for(const action of ["water","fertilizer","boost"]){const b=$("#"+buttons[action]);b.disabled=true;b.textContent="Crop sold";}
