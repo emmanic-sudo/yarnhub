@@ -126,6 +126,19 @@ async function loadRank(){
  }
 }
 async function loadVipBadge(){const badge=$("#profile-vip-badge");if(!viewer){badge.hidden=true;return;}const {data,error}=await supabase.rpc("yarnhub_get_member_vip_badge",{p_username:member.username});badge.hidden=!!error||data!==true;}
+async function loadFarmAchievements(){
+ const box=$("#profile-farm-achievements");if(!box)return;
+ if(!viewer){box.textContent="Sign in to view farm achievements.";return;}
+ const {data,error}=await supabase.rpc("yarnhub_get_farm_achievements",{p_username:member.username});
+ box.replaceChildren();
+ if(error){box.textContent="Farm achievements are unavailable right now.";return;}
+ if(!data?.length){box.textContent="No farm badges earned yet.";return;}
+ data.forEach(item=>{
+  const badge=document.createElement("span");badge.className="profile-farm-badge";
+  badge.textContent=item.badge_icon+" "+item.title;badge.title=item.description;
+  box.append(badge);
+ });
+}
 async function rankHeartbeat(){if(!viewer||!isOwner)return;const {error}=await supabase.rpc("yarnhub_rank_heartbeat");if(!error)await loadRank();}
 async function loadCounts(){
  const [topics,replies,friends,loves,views]=await Promise.all([
@@ -185,7 +198,7 @@ async function boot(){
  $("#profile-edit-area").hidden=!isOwner;
  if(isOwner){fillEditForm();renderPrivacySettings();}
  $("#guestbook-form").hidden=!viewer||isOwner;
- await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge()]);
+ await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements()]);
  if(isOwner){await rankHeartbeat();setInterval(()=>{if(document.visibilityState==="visible")rankHeartbeat();},60000);}
  $("#profile-info-list").replaceChildren();
  infoRow("Real Name",details.real_name);infoRow("City",details.city);infoRow("Country",member.country);infoRow("Likes",details.likes_text);infoRow("Dislikes",details.dislikes_text);infoRow("Good Habits",details.good_habits);infoRow("Bad Habits",details.bad_habits);infoRow("Music",details.music);infoRow("Sport",details.sport);infoRow("Profession",details.profession);infoRow("About Me",details.about_me||member.bio);
