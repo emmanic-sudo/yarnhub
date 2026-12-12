@@ -2,7 +2,7 @@ import { supabase } from "../yarnhub-client.js?v=20261212-farm";
 const $ = (selector) => document.querySelector(selector);
 const fmt = (value) => new Intl.NumberFormat("en-NG").format(Number(value || 0));
 const crops = [
-  {name:"Chili",level:1,profit:null,icon:"🌶️",note:"Starter crop"},
+  {name:"Chili",level:1,profit:10000,icon:"🌶️",note:"One-time welcome crop"},
   {name:"Beet",level:5,profit:1000,icon:"🫜"},
   {name:"Pumpkin",level:15,profit:1500,icon:"🎃"},
   {name:"Pineapple",level:30,profit:2000,icon:"🍍"},
@@ -12,11 +12,12 @@ const crops = [
   {name:"Strawberry",level:500,profit:30000,icon:"🍓"},
   {name:"Watermelon",level:1000,profit:40000,icon:"🍉",note:"Elite crop"}
 ];
-function renderCrops(level){
+function renderCrops(level,chiliClaimed){
   const list=$("#crop-list");list.replaceChildren();
   let unlocked=0;
   for(const crop of crops){
-    const available=level>=crop.level;
+    const usedWelcomeCrop=crop.name==="Chili"&&chiliClaimed;
+    const available=level>=crop.level&&!usedWelcomeCrop;
     if(available)unlocked++;
     const card=available?document.createElement("a"):document.createElement("article");card.className="farm-crop-card"+(available?" is-unlocked":" is-locked");if(available){card.href="plant-crop.html?crop="+encodeURIComponent(crop.name.toLowerCase());card.setAttribute("aria-label","Plant "+crop.name+" for free");}
     const art=document.createElement("div");art.className="farm-crop-art";art.textContent=crop.icon;
@@ -25,7 +26,7 @@ function renderCrops(level){
     const meta=document.createElement("span");meta.textContent=crop.level===1?"Available from the start":"Unlock at Level "+fmt(crop.level);
     const profit=document.createElement("span");profit.className="farm-crop-profit";profit.textContent=crop.profit===null?"Starter crop · reward details coming with planting": "Harvest profit: "+fmt(crop.profit)+" FP";
     details.append(name,meta,profit);
-    const state=document.createElement("span");state.className="farm-crop-state";state.textContent=available?"UNLOCKED":"LOCKED";
+    const state=document.createElement("span");state.className="farm-crop-state";state.textContent=usedWelcomeCrop?"WELCOME USED":available?"UNLOCKED":"LOCKED";
     card.append(art,details,state);list.append(card);
   }
   $("#crop-unlocked").textContent=unlocked+" / "+crops.length;
@@ -34,7 +35,7 @@ async function boot(){
   const {data:{session},error:sessionError}=await supabase.auth.getSession();
   if(sessionError)throw sessionError;
   if(!session){location.replace("../index.html");return;}
-  const {data:farm,error}=await supabase.from("yarnhub_farms").select("level,farm_name").maybeSingle();
+  const {data:farm,error}=await supabase.from("yarnhub_farms").select("level,farm_name,chili_welcome_claimed").maybeSingle();
   if(error)throw error;
   if(!farm){
     $("#crop-subtitle").textContent="Create your farm before choosing crops.";
@@ -48,6 +49,6 @@ async function boot(){
   const level=Number(farm.level)||1;
   $("#crop-subtitle").textContent=farm.farm_name+" · Crop access is based on your current level.";
   $("#crop-level").textContent=fmt(level);
-  renderCrops(level);
+  renderCrops(level,Boolean(farm.chili_welcome_claimed));
 }
 boot().catch(error=>{console.error("YarnHub crop catalogue:",error);$("#crop-subtitle").textContent="We couldn't load your crop catalogue.";$("#crop-message").textContent=error.message||"Please refresh and try again.";$("#crop-message").classList.add("farm-error");});
