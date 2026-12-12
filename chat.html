@@ -34,6 +34,16 @@ body.games-page{margin:0;min-height:100vh;background:radial-gradient(ellipse at 
 .jm-bet-wrap small{display:block;margin-top:4px;color:var(--jm-muted);font-size:.64rem}
 .jm-primary{min-height:39px;border:1px solid #e7c46f;border-radius:8px;background:var(--jm-gold);color:#18271c;padding:8px 12px;font-size:.75rem;font-weight:900;cursor:pointer}
 .jm-primary:disabled{opacity:.45;cursor:not-allowed}
+.jm-system-option{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;margin:0 0 9px;border:1px solid #49634b;border-radius:9px;background:#102219}
+.jm-system-option strong{display:block;color:#f0d38a;font-size:.75rem}
+.jm-system-option small{display:block;color:var(--jm-muted);font-size:.64rem}
+.jm-switch{position:relative;display:inline-flex;align-items:center;flex:none}
+.jm-switch input{position:absolute;opacity:0;width:1px;height:1px}
+.jm-switch span{width:42px;height:24px;border-radius:20px;background:#45564a;border:1px solid #637468;position:relative}
+.jm-switch span:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#e9eee9;transition:transform .15s}
+.jm-switch input:checked+span{background:#b38d39;border-color:#e8c36e}
+.jm-switch input:checked+span:after{transform:translateX(18px);background:#15271c}
+.jm-switch input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
 .jm-round{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:11px;border:1px solid #47634c;border-radius:10px;background:#0d2116}
 .jm-round strong{display:block;margin-top:3px;font-size:.9rem}
 .jm-clock{text-align:right;color:var(--jm-gold);font-size:1.65rem;font-weight:950;line-height:1;font-variant-numeric:tabular-nums}
@@ -105,6 +115,13 @@ body.games-page{margin:0;min-height:100vh;background:radial-gradient(ellipse at 
     </div>
     <button id="jackmate-join" class="jm-primary" type="button">Start the Game</button>
   </div>
+  <div class="jm-system-option" id="jackmate-system-option">
+    <div><strong>YarnHub System</strong><small>Optional competitor · System entry is paid from its Credits wallet.</small></div>
+    <label class="jm-switch" aria-label="Enable YarnHub System competitor">
+      <input id="jackmate-system-enabled" type="checkbox">
+      <span></span>
+    </label>
+  </div>
   <div id="jackmate-active-controls" hidden>
     <div class="jm-round">
       <div><span class="jm-label">Game announcement</span><strong id="jackmate-active-message">A member started Jack n Mate.</strong></div>
@@ -132,7 +149,8 @@ body.games-page{margin:0;min-height:100vh;background:radial-gradient(ellipse at 
       <p><strong>Start:</strong> Choose a card price from 200 to 50,000 Credits. Your first card is picked automatically and the 60-second timer starts immediately.</p>
       <p><strong>Join:</strong> Anyone can join while the timer is running, even in the final 3 seconds. Joining gives you one automatic card.</p>
       <p><strong>Cards:</strong> Each card is randomly valued from 1 to 100. You may buy one optional second card for the same price. Keep your numbers secret.</p>
-      <p><strong>Winner:</strong> The highest single card wins the whole pot. If the highest number is tied, the player who received their first card earliest wins.</p>
+      <p><strong>YarnHub System:</strong> You may enable it before starting. It enters with one random card, competes for the pot, and stays silent during the round.</p>
+      <p><strong>Winner:</strong> The highest single card wins the whole pot. If the highest number is tied, the player who received their first card earliest wins. YarnHub announces the result and pays the winner automatically when time expires.</p>
     </div>
   </details>
 </section>
@@ -144,7 +162,7 @@ body.games-page{margin:0;min-height:100vh;background:radial-gradient(ellipse at 
 </section>
 <footer class="jm-footer"><a href="chat-lobby.html">Games &amp; Chat</a> · <a href="dashboard.html">Home</a> · YarnHub</footer>
 </main>
-<script type="module" src="chat.js?v=20261212-jackmate-active-room-4"></script>
+<script type="module" src="chat.js?v=20261212-jackmate-system-competitor-1"></script>
 <script type="module" src="rank-heartbeat.js?v=20261212-shared-client"></script>
 </body>
 </html>
