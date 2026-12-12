@@ -131,7 +131,8 @@ async function joinJackmate(){
    alert("Choose a card price between 200 and 50,000 Credits.");return;
   }
   $("#jackmate-bet").value=String(bet);
-  const result=await jackmateAction("yarnhub_jackmate_join",{p_bet:bet});
+  const systemEnabled=!isOpen&&$("#jackmate-system-enabled").checked;
+  const result=await jackmateAction("yarnhub_jackmate_join",{p_bet:bet,p_system_enabled:systemEnabled});
   await Promise.all([loadCreditBalance(),loadJackmateState()]);
   $("#jackmate-pick-hint").textContent="Your first card has been picked automatically and is private.";
  }catch(e){alert(e.message||"Could not start or join this game.");}
@@ -153,6 +154,7 @@ async function loadJackmateState(){
  const hasRound=!!state?.round_id;
  if(!hasRound){
   $("#jackmate-start-controls").hidden=false;
+  $("#jackmate-system-option").hidden=false;
   $("#jackmate-active-controls").hidden=true;
   activeEndsAt=null;
   $("#jackmate-status").textContent="No active game";$("#jackmate-status").dataset.open="false";
@@ -169,6 +171,7 @@ async function loadJackmateState(){
  }
  const isOpen=state.status==="open";
  $("#jackmate-start-controls").hidden=isOpen;
+ $("#jackmate-system-option").hidden=isOpen;
  $("#jackmate-active-controls").hidden=!isOpen;
  activeEndsAt=isOpen?new Date(state.ends_at).getTime():null;
  const remaining=remainingSeconds();
@@ -194,7 +197,7 @@ async function loadJackmateState(){
  players.forEach(p=>{
   const chip=document.createElement("div");chip.className="jm-player"+(p.is_winner?" winner":"");
   const name=document.createElement("span");name.textContent=p.username===profile.username?"You":(p.display_name||p.username);
-  const count=document.createElement("b");count.textContent=p.card_count+"/2";
+  const count=document.createElement("b");count.textContent=p.is_system?"SYSTEM":p.card_count+"/2";
   chip.append(name,count);
   if(!isOpen&&p.is_winner){const win=document.createElement("b");win.textContent="🏆";chip.append(win);}
   if(!isOpen&&p.score!==null&&p.score!==undefined){const score=document.createElement("b");score.textContent=String(p.score);chip.append(score);}
