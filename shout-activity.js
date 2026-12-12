@@ -15,11 +15,14 @@ async function boot(){
  document.title="YarnHub — "+cfg.title;$("#activity-title").textContent=cfg.title;
  const {data:{session}}=await supabase.auth.getSession();
  if(!session){location.replace("index.html");return;}
+ const shoutFilter=new URLSearchParams(location.search).get("shout");
  const {data,error}=await supabase.rpc(cfg.rpc,{p_limit:100});
  const list=$("#activity-list");list.replaceChildren();
  if(error){list.append(el("p","activity-empty","Could not load this ShoutBox activity: "+error.message));return;}
- if(!data?.length){list.append(el("p","activity-empty",cfg.empty));return;}
- for(const row of data){
+ const rows=(data||[]).filter(row=>!shoutFilter||String(row.shout_id)===String(shoutFilter));
+ if(!rows.length){list.append(el("p","activity-empty",cfg.empty));return;}
+ if(shoutFilter){const note=el("p","activity-note","Showing activity for the selected Shout.");list.before(note);}
+ for(const row of rows){
   let box,sub;
   if(type==="comments"){
    sub=el("div","activity-subline");sub.append(profileLink(row.commenter_username,row.commenter_display_name||row.commenter_username),el("span",""," commented on "),profileLink(row.shout_username,row.shout_display_name||row.shout_username));
