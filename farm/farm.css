@@ -111,3 +111,23 @@ a{color:var(--farm-gold)}button,input{font:inherit}.farm-shell{width:min(760px,c
 /* Farm robbery */
 .farm-robbery-rules{margin:0;padding-left:20px;color:var(--farm-muted);font-size:.83rem}.farm-robbery-rules li{margin:6px 0}.farm-robbery-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.farm-robbery-heading h2{margin:0}.farm-robbery-list,.farm-robbery-history{display:grid;gap:9px;margin-top:12px}.farm-robbery-card{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;padding:11px;border:1px solid var(--farm-line);border-radius:11px;background:#0e1d17}.farm-robbery-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:10px;background:#1b3b2d;font-size:1.8rem}.farm-robbery-details{display:grid;gap:2px;min-width:0}.farm-robbery-details strong{color:var(--farm-gold)}.farm-robbery-details span,.farm-robbery-details small{color:var(--farm-muted);font-size:.74rem}.farm-robbery-details b{color:var(--farm-green);font-size:.82rem}.farm-robbery-card .farm-button{min-height:42px;padding:8px 10px;font-size:.78rem}.farm-robbery-card .farm-button:disabled{opacity:.5}.farm-robbery-history-card{display:grid;gap:3px;padding:11px;border:1px solid var(--farm-line);border-radius:9px;background:#0e1d17}.farm-robbery-history-card strong{color:var(--farm-gold)}.farm-robbery-history-card span{color:var(--farm-green);font-size:.82rem}.farm-robbery-history-card small{color:var(--farm-muted);font-size:.72rem}
 @media(max-width:440px){.farm-robbery-card{grid-template-columns:42px minmax(0,1fr)}.farm-robbery-icon{width:40px;height:40px;font-size:1.5rem}.farm-robbery-card>.farm-button{grid-column:2;justify-self:start}.farm-robbery-heading{align-items:flex-start;flex-direction:column}.farm-robbery-heading .farm-button{width:100%}}
+
+/* Farm News */
+.farm-news-notice{border-color:#8b7040;background:linear-gradient(120deg,#1b3b2c,#13271f)}
+.farm-news-notice strong{color:var(--farm-gold)}
+.farm-news-notice p{margin:5px 0 0}
+.farm-news-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.farm-news-heading h2{margin:0 0 3px}
+.farm-news-heading p{margin:0}
+.farm-news-list{display:grid;gap:10px;margin-top:12px}
+.farm-news-card{display:grid;gap:8px;padding:13px;border:1px solid var(--farm-line);border-radius:11px;background:#0e1d17}
+.farm-news-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.farm-news-category{padding:4px 8px;border-radius:7px;background:#244b34;color:#d5edda;font-size:.65rem;font-weight:900;letter-spacing:.05em}
+.farm-news-category.warning{background:#51302b;color:#ffd0c5}
+.farm-news-category.event{background:#44391f;color:#f5d993}
+.farm-news-countdown{color:var(--farm-gold);font-size:.72rem;font-weight:800;font-variant-numeric:tabular-nums}
+.farm-news-card h3{margin:0;color:var(--farm-text);font-size:1.05rem;overflow-wrap:anywhere}
+.farm-news-body{margin:0;color:#d2ded5;white-space:pre-wrap;overflow-wrap:anywhere}
+.farm-news-meta{color:var(--farm-muted);font-size:.7rem}
+.farm-form textarea,.farm-form select{width:100%;min-height:46px;padding:11px 12px;border:1px solid #55725e;border-radius:9px;background:#0b1a14;color:var(--farm-text);font:inherit}
+.farm-form textarea{resize:vertical}
