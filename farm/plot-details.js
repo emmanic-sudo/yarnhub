@@ -10,6 +10,11 @@ function secondsLeft(at){return Math.max(0,Math.ceil((new Date(at).getTime()-Dat
 function durationText(seconds){const m=Math.floor(seconds/60),s=seconds%60;return m+"m "+String(s).padStart(2,"0")+"s";}
 function paint(){
  if(!state)return;
+ const countdownBox=$("#active-countdowns");
+ const activeRows=(state.actions||[]).filter(a=>a.completed_at==null);
+ countdownBox.replaceChildren();
+ if(!activeRows.length){const empty=document.createElement("p");empty.className="farm-muted";empty.textContent="No active countdowns. Start watering, fertilizer or boost to begin.";countdownBox.append(empty);}
+ for(const a of activeRows){const row=document.createElement("div");row.className="farm-countdown-row";const name=document.createElement("strong");name.textContent=labels[a.action_type]||a.action_type;const time=document.createElement("span");const left=secondsLeft(a.completes_at);time.textContent=left>0?durationText(left)+" remaining":"Finishing…";row.append(name,time);countdownBox.append(row);}
  const pct=Number(state.growth_progress||0);
  $("#growth-clock").textContent=pct.toFixed(pct%1?1:0)+"%";
  $("#growth-progress").style.width=pct+"%";
