@@ -93,17 +93,17 @@ async function addShoutTools(card,shout){
  const isVip=!vipResult.error&&!!vipRow?.is_vip;
  const tag=document.createElement("a");
  tag.className="shout-action-button";tag.style.textDecoration="none";
- tag.textContent="*Tag";tag.href="shout-tags.html?shout="+encodeURIComponent(shout.id);
+ tag.textContent="🏷️ Tag";tag.href="shout-tags.html?shout="+encodeURIComponent(shout.id);
  if(!isPoster||!isVip){tag.removeAttribute("href");tag.setAttribute("aria-disabled","true");tag.title=!isPoster?"Only the person who posted this Shout can tag members.":"Only active VIP members can tag.";tag.style.opacity=".45";}
  const likesPage=document.createElement("a");
  likesPage.className="shout-action-button";likesPage.style.textDecoration="none";
  likesPage.href="shout-likes.html?shout="+encodeURIComponent(shout.id);
- likesPage.textContent="*Likes";
+ likesPage.textContent="👥";likesPage.title="View who liked this Shout";likesPage.setAttribute("aria-label","View who liked this Shout");
  const comments=document.createElement("a");
  comments.className="shout-action-button";comments.style.textDecoration="none";
  comments.href="shout-comment-detail.html?shout="+encodeURIComponent(shout.id);
- comments.textContent="*Comments ["+(Number(shout.comment_count)||0)+"]";
- actions.append(tag,likesPage,comments);
+ comments.textContent="💬 Comments ["+(Number(shout.comment_count)||0)+"]";
+ actions.append(tag,comments);
  try{
   const {data}=await client.rpc("yarnhub_shout_interactions",{p_shout_id:shout.id});
   comments.textContent="*Comments ["+Number(data?.[0]?.comment_count||0)+"]";
