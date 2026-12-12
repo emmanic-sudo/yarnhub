@@ -77,22 +77,34 @@ async function loadMemberDay(){
 function shoutTagText(el,value){el.textContent=String(value||"");}
 async function addShoutTools(card,shout){
  const modules=await Promise.allSettled([
-  timeout(import("./shout-likes.js?v=20261212-fresh"),"Shout likes",7000),
-  timeout(import("./shout-comments.js?v=20261212-fresh"),"Shout comments",7000),
-  timeout(import("./shout-reposts.js?v=20261212-fresh"),"Shout reposts",7000),
-  timeout(import("./shout-tags.js?v=20261212-fresh"),"Shout tags",7000)
+  timeout(import("./shout-likes.js?v=20261212-dashboard-clean"),"Shout likes",7000),
+  timeout(import("./shout-tags.js?v=20261212-dashboard-clean"),"Shout tags",7000)
  ]);
  const likes=modules[0].status==="fulfilled"?modules[0].value:null;
- const comments=modules[1].status==="fulfilled"?modules[1].value:null;
- const reposts=modules[2].status==="fulfilled"?modules[2].value:null;
- const tags=modules[3].status==="fulfilled"?modules[3].value:null;
+ const tags=modules[1].status==="fulfilled"?modules[1].value:null;
  const body=card.querySelector(".fresh-shout-content");
  if(tags?.renderShoutTags&&body)tags.renderShoutTags(body,shout.content);
- const tasks=[];
- if(likes?.attachShoutLike)tasks.push(likes.attachShoutLike(card,shout,client,session));
- if(comments?.attachShoutComments)tasks.push(comments.attachShoutComments(card,shout,client,session));
- if(reposts?.attachShoutRepost)tasks.push(reposts.attachShoutRepost(card,shout,client,session));
- await Promise.allSettled(tasks);
+ if(likes?.attachShoutLike)await likes.attachShoutLike(card,shout,client,session);
+ const actions=card.querySelector(".shout-actions");
+ if(!actions)return;
+ const tag=document.createElement("button");
+ tag.type="button";tag.className="shout-action-button";tag.textContent="*Tag";tag.disabled=!session;
+ tag.addEventListener("click",()=>{
+  const username=window.prompt("Enter the member's username to tag:");
+  const url=new URL("shout-comment-detail.html",location.href);
+  url.searchParams.set("shout",shout.id);
+  if(username)url.searchParams.set("tag",username.replace(/^@/,""));
+  location.href=url.href;
+ });
+ const comments=document.createElement("a");
+ comments.className="shout-action-button";comments.style.textDecoration="none";
+ comments.href="shout-comment-detail.html?shout="+encodeURIComponent(shout.id);
+ comments.textContent="*Comments ["+(Number(shout.comment_count)||0)+"]";
+ actions.append(tag,comments);
+ try{
+  const {data}=await client.rpc("yarnhub_shout_interactions",{p_shout_id:shout.id});
+  comments.textContent="*Comments ["+Number(data?.[0]?.comment_count||0)+"]";
+ }catch(error){console.warn("Shout comment count unavailable:",error);}
 }
 async function loadShouts(){
  const feed=$("#fresh-shout-feed");feed.replaceChildren();
@@ -110,8 +122,9 @@ async function loadShouts(){
   const tagged=[...new Set([...String(shout.content||"").matchAll(/(^|[^A-Za-z0-9_])@([A-Za-z0-9_]{2,30})/g)].map(m=>m[2]))];
   if(tagged.length){const row=document.createElement("p");row.className="fresh-shout-tagged";const label=document.createElement("strong");label.textContent="Tagged to: ";row.append(label);tagged.forEach((username,index)=>{if(index)row.append(document.createTextNode(", "));const a=document.createElement("a");a.href="profile.html?username="+encodeURIComponent(username);a.textContent=username;row.append(a);});card.append(row);}
   if(shout.image_path){const img=document.createElement("img");img.loading="lazy";img.alt="Shout attachment";img.style.cssText="max-width:100%;max-height:360px;border-radius:9px";img.src=client.storage.from("yarnhub-shouts").getPublicUrl(shout.image_path).data.publicUrl;card.append(img);}
-  const actions=document.createElement("div");actions.className="fresh-shout-actions";const tag=document.createElement("button");tag.type="button";tag.textContent="*Tag";tag.addEventListener("click",()=>location.href="shout.html#shout");const report=document.createElement("button");report.type="button";report.textContent="*Report";report.addEventListener("click",async()=>{if(!confirm("Report this Shout to YarnHub moderators?"))return;report.disabled=true;const q=await client.rpc("yarnhub_shout_report",{p_shout_id:shout.id,p_reason:"Other"});report.disabled=false;report.textContent=q.error?"*Report failed":"*Reported";});actions.append(tag,report);card.append(actions);feed.append(card);
-  // Interactions attach after the actual Shout is already visible.
+  feed.append(card);
+  // Dashboard Shouts use the same compact Like · Tag · Comments actions as the main ShoutBox.
+  // Comments always open the dedicated Shout Comments page; no inline dropdown is attached.
   addShoutTools(card,shout).catch(e=>console.warn("Shout interaction tools:",e));
  }
 }
