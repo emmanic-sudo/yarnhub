@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c35">
+<meta name="robots" content="noindex,nofollow">
+<title>YarnHub Dashboard Preview</title>
+<link rel="stylesheet" href="styles.css?v=20261212-dashboard-preview">
+<style>
+:root{color-scheme:dark;background:#0b1714}
+html,body{min-height:100%;margin:0;background:#0b1714;color:#f4f7f4;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.member-page{background:#0b1714;color:#f4f7f4}
+body.member-page .dashboard{display:block;width:min(760px,calc(100% - 24px));margin:18px auto;background:#10231c;color:#edf4ee;border:1px solid #365344;border-radius:18px;overflow:hidden}
+.member-top{display:block;background:#103d31;color:#fff;padding:16px}
+.member-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.member-nav a,.member-footer a{color:#f4f7f4;text-decoration:none}
+.hub-section{display:block;margin:12px;padding:12px;background:#142a21;color:#edf4ee;border:1px solid #365344;border-radius:12px}
+.member-greeting{display:block;text-align:center;padding:14px}
+.preview-status{margin:10px 12px;padding:9px 12px;border:1px solid #365344;border-radius:9px;color:#c9d8ce;font-size:13px}
+.preview-error{color:#ffcf8b}
+#logout-button{padding:8px 13px;border:1px solid #8ba997;border-radius:8px;background:#173d30;color:#fff;font:inherit;cursor:pointer}
+.shout-preview{padding:10px 0;border-bottom:1px solid #365344}
+.shout-preview:last-child{border-bottom:0}
+.shout-preview small{display:block;color:#b8c9bd;margin-bottom:5px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body class="member-page">
+<main class="dashboard" id="dashboard">
+<header class="member-top">
+<a class="member-brand" href="dashboard.html">Yarn<span>Hub</span></a>
+<div class="member-date" id="member-date"></div>
+<nav class="member-nav" aria-label="Member links">
+<a href="inbox.html">Inbox <b id="inbox-count">(…)</b></a>
+<a href="friends.html">Friends <b id="friends-nav-count">(…)</b></a>
+<a href="forum.html">Forum</a><a href="chat-lobby.html">Games &amp; Chat</a><a href="notifications.html">Notifications</a>
+</nav>
+</header>
+<div class="member-greeting hub-welcome"><h1 id="member-greeting">Checking your sign-in…</h1><p id="member-country"></p></div>
+<div id="preview-status" class="preview-status" role="status">Connecting securely to YarnHub…</div>
+<section class="hub-section member-day-section" id="member-day">
+<h2>Member of the Day</h2>
+<p>Today's No. 1: <a id="member-day-leader" href="member-day.html">Loading…</a></p>
+<p><a href="member-day.html">View Top 10 »</a></p>
+</section>
+<section class="hub-section shout-section" id="shoutbox">
+<h2>ShoutBox</h2><div id="shout-feed" aria-live="polite">Loading recent Shouts…</div>
+<nav class="dashboard-shout-footer"><a href="shout.html#history">↗ History</a> | <a href="shout.html#shout">▣ Shout</a></nav>
+</section>
+<section class="hub-section menu-section">
+<h2>Menu</h2>
+<div class="wallet-grid"><article class="wallet-card"><div><small>Credits balance</small><strong id="bonus-balance">Open Bonus Credits centre</strong></div><a href="bonus-credits.html">Claim Bonus Credits »</a></article></div>
+<div class="member-menu-list">
+<a href="chat-lobby.html">🎮 Games &amp; Chat</a>
+<a href="friends.html">👥 Friends <small id="friends-menu-count">Loading…</small></a>
+<a href="inbox.html">✉️ Inbox <small id="inbox-menu-count">Loading…</small></a>
+<a href="gold-coins.html">🪙 Gold Coins</a>
+<a href="notifications.html">Notifications</a>
+</div>
+</section>
+<section class="hub-section stats-section"><h2>Online Stats</h2>
+<p><a href="member-directory.html?type=users">Users: <strong id="users-count">Loading…</strong></a> |
+<a href="member-directory.html?type=staff">Staff: <strong id="staff-count">Loading…</strong></a> |
+<a href="member-directory.html?type=vip">VIP: <strong id="vip-count">Loading…</strong></a></p>
+</section>
+<footer class="member-footer"><a href="dashboard.html">Original dashboard</a> - <a href="help.html">Help</a> - <button id="logout-button" type="button">Logout</button></footer>
+</main>
+<script type="module" src="dashboard-preview.js?v=20261212-preview-1"></script>
+</body></html>
