@@ -1,5 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
+import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
+
 const $=s=>document.querySelector(s);
 const type=["users","staff","vip"].includes(new URLSearchParams(location.search).get("type"))?new URLSearchParams(location.search).get("type"):"users";
 const labels={users:["All YarnHub Users","Browse every registered YarnHub member."],staff:["YarnHub Staff","Meet the people currently assigned community staff roles."],vip:["VIP Members","Members with an active VIP membership."]};
