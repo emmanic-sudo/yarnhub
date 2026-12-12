@@ -77,8 +77,8 @@ async function loadMemberDay(){
 function shoutTagText(el,value){el.textContent=String(value||"");}
 async function addShoutTools(card,shout){
  const modules=await Promise.allSettled([
-  timeout(import("./shout-likes.js?v=20261212-dashboard-clean"),"Shout likes",7000),
-  timeout(import("./shout-tags.js?v=20261212-dashboard-clean"),"Shout tags",7000)
+  timeout(import("./shout-likes.js?v=20261212-dedicated-pages"),"Shout likes",7000),
+  timeout(import("./shout-tags.js?v=20261212-dedicated-pages"),"Shout tags",7000)
  ]);
  const likes=modules[0].status==="fulfilled"?modules[0].value:null;
  const tags=modules[1].status==="fulfilled"?modules[1].value:null;
@@ -87,24 +87,28 @@ async function addShoutTools(card,shout){
  if(likes?.attachShoutLike)await likes.attachShoutLike(card,shout,client,session);
  const actions=card.querySelector(".shout-actions");
  if(!actions)return;
- const tag=document.createElement("button");
- tag.type="button";tag.className="shout-action-button";tag.textContent="*Tag";tag.disabled=!session;
- tag.addEventListener("click",()=>{
-  const username=window.prompt("Enter the member's username to tag:");
-  const url=new URL("shout-comment-detail.html",location.href);
-  url.searchParams.set("shout",shout.id);
-  if(username)url.searchParams.set("tag",username.replace(/^@/,""));
-  location.href=url.href;
- });
+ const isPoster=!!user&&String(shout.user_id)===String(user.id);
+ const vipResult=await client.rpc("yarnhub_get_my_vip_status");
+ const vipRow=Array.isArray(vipResult.data)?vipResult.data[0]:vipResult.data;
+ const isVip=!vipResult.error&&!!vipRow?.is_vip;
+ const tag=document.createElement("a");
+ tag.className="shout-action-button";tag.style.textDecoration="none";
+ tag.textContent="*Tag";tag.href="shout-tags.html?shout="+encodeURIComponent(shout.id);
+ if(!isPoster||!isVip){tag.removeAttribute("href");tag.setAttribute("aria-disabled","true");tag.title=!isPoster?"Only the person who posted this Shout can tag members.":"Only active VIP members can tag.";tag.style.opacity=".45";}
+ const likesPage=document.createElement("a");
+ likesPage.className="shout-action-button";likesPage.style.textDecoration="none";
+ likesPage.href="shout-likes.html?shout="+encodeURIComponent(shout.id);
+ likesPage.textContent="*Likes";
  const comments=document.createElement("a");
  comments.className="shout-action-button";comments.style.textDecoration="none";
  comments.href="shout-comment-detail.html?shout="+encodeURIComponent(shout.id);
  comments.textContent="*Comments ["+(Number(shout.comment_count)||0)+"]";
- actions.append(tag,comments);
+ actions.append(tag,likesPage,comments);
  try{
   const {data}=await client.rpc("yarnhub_shout_interactions",{p_shout_id:shout.id});
   comments.textContent="*Comments ["+Number(data?.[0]?.comment_count||0)+"]";
- }catch(error){console.warn("Shout comment count unavailable:",error);}
+  likesPage.textContent="*Likes ["+Number(data?.[0]?.like_count||0)+"]";
+ }catch(error){console.warn("Shout interaction counts unavailable:",error);}
 }
 async function loadShouts(){
  const feed=$("#fresh-shout-feed");feed.replaceChildren();
