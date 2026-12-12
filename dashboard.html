@@ -30,6 +30,19 @@ a{color:var(--fresh-gold)}button{font:inherit}
 .fresh-owner{display:none}.fresh-section[aria-busy=true]{opacity:.92}
 @media(max-width:560px){.fresh-shell{width:calc(100% - 12px);margin:7px auto 20px;border-radius:12px}.fresh-header{padding:13px}.fresh-nav{gap:5px}.fresh-nav a{font-size:.76rem;padding:6px 7px}.fresh-section{margin:9px;padding:0 9px 11px}.fresh-section h2{margin:0 -9px 9px}.fresh-welcome{margin:9px}.fresh-highlight{margin:9px}.fresh-menu{grid-template-columns:1fr 1fr}.fresh-wallet{gap:7px}.fresh-wallet-card{padding:9px}.fresh-shout-head{align-items:flex-start;flex-direction:column}.fresh-shout time{white-space:normal}}
 </style>
+<style id="fresh-compact-shoutbox">
+.fresh-shout{padding:9px 3px!important;border:0!important;border-bottom:1px solid #365344!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.fresh-shout-content{margin:0!important;color:#edf4ee;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.fresh-shout-name{color:#f0cf83!important;font-weight:850;text-decoration:none}
+.fresh-shout-message{color:#edf4ee}
+.fresh-shout-tagged{margin:4px 0 0 14px;color:#b9cdbf;font-size:.78rem}
+.fresh-shout-tagged strong{color:#e8c36e}
+.fresh-shout-tagged a{color:#c9e9d2;text-decoration:none}
+.fresh-shout-actions,.fresh-shout .shout-actions{display:flex;gap:11px;flex-wrap:wrap;margin:5px 0 0 14px}
+.fresh-shout .shout-action-button,.fresh-shout .shout-reply-button{padding:2px 0;border:0;border-radius:0;background:transparent;color:#e8c36e;font-size:.8rem;text-decoration:underline}
+.fresh-shout .shout-comments{margin:0;padding:0;border:0}
+.fresh-shout .shout-comments summary{color:#e8c36e;font-size:.8rem}
+</style>
 </head>
 <body class="member-page">
 <main class="fresh-shell" id="fresh-dashboard">
@@ -75,5 +88,5 @@ a{color:var(--fresh-gold)}button{font:inherit}
 <section class="fresh-section fresh-owner" id="fresh-owner"><h2>Owner Control Panel</h2><a href="owner.html">Open Owner Control Panel »</a></section>
 <footer class="fresh-footer"><a href="dashboard.html">Home</a> · <a href="#help">Help</a> · <a href="#settings">Settings</a> · <a href="#stats">Stats</a> · <button id="fresh-logout" type="button">Logout</button></footer>
 </main>
-<script type="module" src="dashboard-fresh.js?v=20261212-shout-notifications"></script>
+<script type="module" src="dashboard-fresh.js?v=20261212-compact-shoutbox"></script>
 </body></html>
