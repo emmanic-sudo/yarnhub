@@ -18,7 +18,7 @@ function renderCrops(level){
   for(const crop of crops){
     const available=level>=crop.level;
     if(available)unlocked++;
-    const card=document.createElement("article");card.className="farm-crop-card"+(available?" is-unlocked":" is-locked");
+    const card=available?document.createElement("a"):document.createElement("article");card.className="farm-crop-card"+(available?" is-unlocked":" is-locked");if(available){card.href="plant-crop.html?crop="+encodeURIComponent(crop.name.toLowerCase());card.setAttribute("aria-label","Plant "+crop.name+" for free");}
     const art=document.createElement("div");art.className="farm-crop-art";art.textContent=crop.icon;
     const details=document.createElement("div");details.className="farm-crop-details";
     const name=document.createElement("strong");name.textContent=crop.name;
