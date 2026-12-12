@@ -17,10 +17,11 @@ async function boot(){
  $("#plant-title").textContent=crops[key].icon+" Plant "+crops[key].name;
  const {data:{session},error:authError}=await supabase.auth.getSession();
  if(authError)throw authError;if(!session){location.replace("../index.html");return;}
- const {data,error}=await supabase.from("yarnhub_farms").select("id,farm_name,level").maybeSingle();
+ const {data,error}=await supabase.from("yarnhub_farms").select("id,farm_name,level,chili_welcome_claimed").maybeSingle();
  if(error)throw error;if(!data){showMessage("Create your farm before planting.",true);return;}farm=data;
  $("#plant-subtitle").textContent=farm.farm_name+" · Level "+farm.level;
  if(Number(farm.level)<crops[key].level){showMessage("This crop unlocks at Level "+crops[key].level+".",true);return;}
+ if(key==="chili"&&farm.chili_welcome_claimed){showMessage("Chili is your one-time welcome crop. It has already been used and cannot be planted again.",true);return;}
  const {data:plots,error:plotError}=await supabase.from("yarnhub_farm_plots").select("id,plot_number,plot_status").eq("farm_id",farm.id).order("plot_number");
  if(plotError)throw plotError;
  const available=(plots||[]).filter(p=>p.plot_status==="empty");
