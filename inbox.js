@@ -1,5 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
+import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
+
 const $=s=>document.querySelector(s),list=$("#conversation-list"),search=$("#conversation-search"),chatEmpty=$("#chat-empty"),chatActive=$("#chat-active"),chatMessages=$("#chat-messages"),dialog=$("#new-chat-dialog"),uid=$("#new-chat-user"),newError=$("#new-chat-error"),form=$("#message-form"),textBox=$("#message-text");
 let user,profiles=new Map(),conversations=[],active=null,filter="all",channel=null;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
