@@ -25,6 +25,7 @@ async function boot(){
   const tasks=[
    ["profile","#fresh-welcome",loadProfile],
    ["inbox","#fresh-inbox-menu",loadInbox],
+   ["notifications","#fresh-notifications-nav",loadNotificationCount],
    ["friends","#fresh-friends-menu",loadFriends],
    ["stats","#fresh-stats-section",loadStats],
    ["member-day","#fresh-member-day",loadMemberDay],
@@ -47,6 +48,12 @@ async function loadProfile(){
 async function loadInbox(){
  const r=await timeout(client.from("messages").select("id",{count:"exact",head:true}).neq("sender_id",user.id).is("read_at",null),"Inbox count");
  if(r.error)throw r.error;const n=r.count||0;text("#fresh-inbox-nav","("+n+")");text("#fresh-inbox-menu",n+" unread message"+(n===1?"":"s"));
+}
+async function loadNotificationCount(){
+ const r=await timeout(client.rpc("yarnhub_shout_notifications_list",{p_limit:100}),"Notifications count");
+ if(r.error)throw r.error;
+ const unread=(r.data||[]).filter(item=>!item.is_read).length;
+ text("#fresh-notifications-nav",unread?"("+unread+")":"(0)");
 }
 async function loadFriends(){
  const r=await timeout(client.from("friend_requests").select("requester_id,recipient_id,status").or("requester_id.eq."+user.id+",recipient_id.eq."+user.id),"Friends count");
@@ -122,5 +129,6 @@ async function loadOwner(){
 const logout=$("#fresh-logout");
 logout.addEventListener("click",async()=>{logout.disabled=true;logout.textContent="Signing out…";try{if(client)await timeout(client.auth.signOut(),"Sign out",9000);}catch(e){console.warn("YarnHub sign out:",e);}location.replace("index.html");});
 window.addEventListener("online",()=>{if(user)location.reload();});
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&user){paintDate();}});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&user){paintDate();loadNotificationCount().catch(e=>console.warn("YarnHub notification count:",e));}});
+setInterval(()=>{if(document.visibilityState==="visible"&&user)loadNotificationCount().catch(e=>console.warn("YarnHub notification count:",e));},30000);
 boot();
