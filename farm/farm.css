@@ -28,3 +28,15 @@ a{color:var(--farm-gold)}button,input{font:inherit}.farm-shell{width:min(760px,c
 .farm-growth-state{text-align:center;color:var(--farm-green);font-weight:750}
 .farm-growth-track{height:12px;overflow:hidden;border-radius:99px;background:#07110d;border:1px solid var(--farm-line)}
 .farm-growth-fill{height:100%;width:0;background:linear-gradient(90deg,#4b9b63,#e8c36e);border-radius:99px;transition:width .5s ease}
+
+/* Farm Telegram inbox and outbox */
+.farm-telegram-list{display:grid;gap:10px}
+.farm-telegram-card{display:grid;gap:7px;padding:12px;border:1px solid var(--farm-line);border-radius:10px;background:#0e1d17}
+.farm-telegram-card>strong{color:var(--farm-gold)}
+.farm-telegram-card p{margin:0;color:var(--farm-muted);font-size:.84rem}
+.farm-telegram-card small{color:var(--farm-muted);font-size:.72rem}
+.farm-telegram-status{justify-self:start;padding:4px 8px;border-radius:7px;background:#244b34;color:#d5edda;font-size:.72rem;font-weight:800}
+.farm-telegram-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.farm-button-secondary{background:#293b32;color:var(--farm-text);border:1px solid #54705c}
+.farm-telegram-send{width:100%;margin-top:10px}
+.farm-telegram-note{padding:10px;border-radius:9px;background:#0e1d17;border:1px solid var(--farm-line);color:var(--farm-muted);font-size:.8rem}
