@@ -9,12 +9,13 @@ const withTimeout=withYarnHubTimeout;
 let shoutLikeModule=null, shoutCommentsModule=null, shoutRepostModule=null;
 let renderShoutTags=(container,value)=>{container.textContent=String(value||"");};
 async function loadShoutEnhancements(){
- const results=await Promise.allSettled([
-  import("./shout-likes.js?v=20261212-rebuild-1"),
-  import("./shout-comments.js?v=20261212-rebuild-1"),
-  import("./shout-reposts.js?v=20261212-rebuild-1"),
-  import("./shout-tags.js?v=20261212-rebuild-1")
- ]);
+ const imports=[
+  import("./shout-likes.js?v=20261212-rebuild-2"),
+  import("./shout-comments.js?v=20261212-rebuild-2"),
+  import("./shout-reposts.js?v=20261212-rebuild-2"),
+  import("./shout-tags.js?v=20261212-rebuild-2")
+ ];
+ const results=await Promise.allSettled(imports.map(p=>withTimeout(p,"Shout tools",7000)));
  if(results[0].status==="fulfilled")shoutLikeModule=results[0].value;
  if(results[1].status==="fulfilled")shoutCommentsModule=results[1].value;
  if(results[2].status==="fulfilled")shoutRepostModule=results[2].value;
@@ -102,18 +103,15 @@ async function loadFriends(){
  setText("#friends-menu-count","["+friends+" friends]: "+requests+" requests");
 }
 async function loadStats(){
- const results=await Promise.all([
-  supabase.from("profiles").select("id",{count:"exact",head:true}),
-  supabase.rpc("yarnhub_list_staff_members"),
-  supabase.rpc("yarnhub_list_vip_members")
- ]);
- const [users,staff,vip]=results;
- setText("#users-count",users.error?"Retry":String(users.count??0));
- setText("#staff-count",staff.error?"Retry":String(staff.data?.length??0));
- setText("#vip-count",vip.error?"Retry":String(vip.data?.length??0));
- if(users.error)console.warn("YarnHub user count:",users.error.message);
- if(staff.error)console.warn("YarnHub staff list:",staff.error.message);
- if(vip.error)console.warn("YarnHub VIP list:",vip.error.message);
+ const requests=[
+  ["#users-count",supabase.from("profiles").select("id",{count:"exact",head:true}),r=>String(r.count??0),"user count"],
+  ["#staff-count",supabase.rpc("yarnhub_list_staff_members"),r=>String(r.data?.length??0),"staff list"],
+  ["#vip-count",supabase.rpc("yarnhub_list_vip_members"),r=>String(r.data?.length??0),"VIP list"]
+ ];
+ await Promise.allSettled(requests.map(async([selector,request,format,label])=>{
+  try{const result=await withTimeout(request,"Dashboard "+label,12000);if(result.error)throw result.error;setText(selector,format(result));}
+  catch(error){setText(selector,"Retry");console.warn("YarnHub "+label+":",error.message||error);}
+ }));
 }
 async function loadMemberDayLeader(){
  let data,error;
@@ -147,7 +145,7 @@ async function loadOwnerLink(){
 
 async function loadDashboardShouts(){
  const feed=$("#shout-feed");if(!feed)return;
- await loadShoutEnhancements();
+ await withTimeout(loadShoutEnhancements(),"Shout enhancements",7500).catch(error=>console.warn("Shout enhancements delayed; loading posts without extras:",error.message||error));
  let data,error;
  try{({data,error}=await withTimeout(supabase.rpc("yarnhub_shout_list",{p_limit:4,p_offset:0}),"ShoutBox"));}
  catch(requestError){feed.replaceChildren();const p=document.createElement("p");p.className="empty-feed";p.textContent="ShoutBox is taking too long to connect. Please reload.";feed.append(p);console.warn("YarnHub Shouts:",requestError.message||requestError);return;}
@@ -185,18 +183,29 @@ async function loadDashboardShouts(){
 }
 
 const jobs=[["profile",loadProfile],["inbox",loadInbox],["friends",loadFriends],["stats",loadStats],["member-day",loadMemberDayLeader],["owner",loadOwnerLink],["shouts",loadDashboardShouts]];
-await Promise.allSettled(jobs.map(async([name,fn])=>{
- try{await withTimeout(fn(),name,12000);}
- catch(error){
+const activeJobs=new Map();
+const jobFallbacks={
+ profile:()=>{setText("#member-greeting","Welcome to YarnHub");setText("#member-country","Your profile is temporarily unavailable.");},
+ inbox:()=>{setText("#inbox-count","(Retry)");setText("#inbox-menu-count","[Inbox unavailable]");},
+ friends:()=>{setText("#friends-nav-count","(Retry)");setText("#friends-menu-count","Friends unavailable");},
+ stats:()=>{["#users-count","#staff-count","#vip-count"].forEach(x=>{if($(x)?.textContent==="Loading…")setText(x,"Retry");});},
+ "member-day":()=>{const link=$("#member-day-leader");if(link){link.textContent="Temporarily unavailable — tap to retry";link.href="#member-day";}},
+ shouts:()=>{const feed=$("#shout-feed");if(feed&&!feed.childElementCount){const p=document.createElement("p");p.className="empty-feed";p.textContent="ShoutBox is temporarily unavailable. Tap to retry.";feed.replaceChildren(p);}}
+};
+function runDashboardJob(name,fn){
+ if(activeJobs.has(name))return activeJobs.get(name);
+ const task=withTimeout(Promise.resolve().then(fn),"Dashboard "+name,18000).catch(error=>{
   console.warn("YarnHub "+name+" did not load:",error.message||error);
-  if(name==="profile"){setText("#member-greeting","Welcome to YarnHub");setText("#member-country","Your profile is temporarily unavailable.");}
-  if(name==="inbox"){setText("#inbox-count","(Retry)");setText("#inbox-menu-count","[Inbox unavailable]");}
-  if(name==="friends"){setText("#friends-nav-count","(Retry)");setText("#friends-menu-count","Friends unavailable");}
-  if(name==="stats"){setText("#users-count","—");setText("#staff-count","—");setText("#vip-count","—");}
-  if(name==="member-day"){const link=$("#member-day-leader");if(link){link.textContent="Temporarily unavailable — tap to retry";link.href="#member-day";link.onclick=e=>{e.preventDefault();loadMemberDayLeader();};}}
-  if(name==="shouts"){const feed=$("#shout-feed");if(feed){feed.replaceChildren();const p=document.createElement("p");p.className="empty-feed";p.textContent="ShoutBox is temporarily unavailable. Please try again.";feed.append(p);}}
- }
-}));
+  jobFallbacks[name]?.();
+  const target=name==="member-day"?$("#member-day-leader"):name==="shouts"?$("#shout-feed"):$(name==="profile"?"#member-greeting":name==="inbox"?"#inbox-menu-count":name==="friends"?"#friends-menu-count":"#"+name+"-count");
+  if(target&&!target.querySelector?.("[data-dashboard-retry]")){
+   const retry=document.createElement("button");retry.type="button";retry.dataset.dashboardRetry="1";retry.textContent="Retry";retry.className="dashboard-retry-button";retry.addEventListener("click",()=>{retry.disabled=true;retry.textContent="Loading…";runDashboardJob(name,fn).finally(()=>retry.remove());});target.append(retry);
+  }
+ }).finally(()=>activeJobs.delete(name));
+ activeJobs.set(name,task);return task;
+}
+// Each section starts independently; one slow endpoint cannot hold up the others.
+for(const [name,fn] of jobs)runDashboardJob(name,fn);
 let hiddenSince=0;
 window.addEventListener("pageshow",event=>{if(event.persisted)window.location.reload();});
 document.addEventListener("visibilitychange",()=>{
