@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s);
 const names={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineapple",apple:"Apple",orange:"Orange",grapes:"Grapes",strawberry:"Strawberry",watermelon:"Watermelon"};
 const icons={chili:"🌶️",beet:"🫜",pumpkin:"🎃",pineapple:"🍍",apple:"🍎",orange:"🍊",grapes:"🍇",strawberry:"🍓",watermelon:"🍉"};
 const labels={water:"Water",fertilizer:"Fertilizer",boost:"Boost"};
+const boostCosts={chili:200,beet:400,pumpkin:600,pineapple:800,apple:1000,orange:1200,grapes:1400,strawberry:1600,watermelon:1800};
 const buttons={water:"water-button",fertilizer:"fertilizer-button",boost:"boost-button"};
 let plotId=null,plot=null,state=null,poll=null,clock=null;
 function say(message,error=false){const el=$("#farm-action-message");el.textContent=message;el.classList.toggle("farm-error",error);}
@@ -32,8 +33,7 @@ function paint(){
   const button=$("#"+buttons[action]),status=$("#"+action+"-status"),running=active[action],left=running?secondsLeft(running):0;
   if(running){button.disabled=true;button.textContent=labels[action]+" in progress";status.textContent=left? "Completes in "+durationText(left):"Finishing…";}
   else if(pct>=100){button.disabled=true;button.textContent="Growth complete";status.textContent="No more actions needed";}
-  else if(action==="boost"&&plot.crop_key!=="chili"){button.disabled=true;button.textContent="Price not set";status.textContent="Boost price for this crop is not configured yet";}
-  else{button.disabled=false;button.textContent=action==="water"?"Start watering":action==="fertilizer"?"Add fertilizer":"Boost crop";status.textContent="Ready to start";}
+  else{button.disabled=false;button.textContent=action==="water"?"Start watering":action==="fertilizer"?"Add fertilizer":"Boost · "+fmt(boostCosts[plot.crop_key]||0)+" FP";status.textContent=action==="boost"?"20 minutes · +20% growth · "+fmt(boostCosts[plot.crop_key]||0)+" FP":"Ready to start";}
  }
 }
 async function refresh(){
@@ -57,7 +57,7 @@ async function start(action){
  try{
   const {data,error}=await supabase.rpc("yarnhub_start_plot_action",{p_plot_id:plotId,p_action_type:action});
   if(error)throw error;syncState(data);paint();
-  say(action==="boost"?"Boost started. 100 FP has been used for this Chili crop.":labels[action]+" started. Your growth reward will be added when the countdown finishes.");
+  say(action==="boost"?"Boost started. "+fmt(boostCosts[plot.crop_key]||0)+" FP has been used for this "+(names[plot.crop_key]||"crop")+" crop.":labels[action]+" started. Your growth reward will be added when the countdown finishes.");
  }catch(e){say(e.message||"Could not start this action.",true);await refresh().catch(()=>{});}
 }
 async function boot(){
