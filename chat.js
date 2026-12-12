@@ -174,7 +174,7 @@ async function loadJackmateState(){
  $("#jackmate-current-bet").textContent=fmt(state.bet)+" Credits";
  $("#jackmate-pot").textContent=fmt(state.pot)+" Credits";
  $("#jackmate-player-count").textContent=String(state.player_count??players.length);
- $("#jackmate-bet").value=String(state.bet);
+ if(isOpen){$("#jackmate-bet").value=String(state.bet);}
  $("#jackmate-bet").disabled=isOpen;
  $("#jackmate-bet-limit").textContent=isOpen?"This game's card price is fixed until it ends.":"Choose 200–50,000 Credits per card.";
  $("#jackmate-join").dataset.joined=String(joined);
