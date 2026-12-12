@@ -86,3 +86,4 @@ async function loadLeaderboard() {
 }
 $("#refresh-leaderboard").addEventListener("click", loadLeaderboard);
 loadLeaderboard();
+setInterval(() => { if (!document.hidden) loadLeaderboard(); }, 30000);
