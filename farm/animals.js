@@ -57,5 +57,5 @@ function care(action){act("yarnhub_care_for_animal",{p_action:action});}
 function collect(){act("yarnhub_collect_animal_product");}
 function buy(key,name){if(!confirm("Buy "+name+"? This will use Farm Points and you can own only one animal."))return;act("yarnhub_buy_farm_animal",{p_animal_key:key});}
 function sellAnimal(){if(!confirm("Sell your animal for 5,000 FP? Your stored products will remain in your inventory."))return;act("yarnhub_sell_farm_animal");}
-async function boot(){const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(!session){location.replace("../index.html");return;}await load();clock=setInterval(()=>{if(state?.animal&&!state.animal.product_ready&&state.animal.production_stage===2)render();},1000);}
+async function boot(){const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(!session){location.replace("../index.html");return;}await load();clock=setInterval(()=>{if(state?.animal&&!state.animal.product_ready)render();},1000);}
 window.addEventListener("pagehide",()=>clearInterval(clock));boot().catch(e=>msg(e.message||"Could not load Animal Farm.",true));
