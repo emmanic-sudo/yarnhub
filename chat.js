@@ -108,7 +108,8 @@ function remainingSeconds(){return activeEndsAt?Math.max(0,Math.ceil((activeEnds
 function renderClock(){
  const open=$("#jackmate-status").dataset.open==="true";
  const remaining=remainingSeconds();
- const clock=open?(String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")):($("#jackmate-status").textContent==="No active game"?"01:00":"00:00");\n $("#jackmate-timer").textContent=clock;
+ const clock=open?(String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")):($("#jackmate-status").textContent==="No active game"?"01:00":"00:00");
+ $("#jackmate-timer").textContent=clock;
  if(open&&$("#jackmate-join").dataset.joined!=="true")$("#jackmate-join").disabled=remaining<=0;
  if(open&&$("#jackmate-join").dataset.joined){
   const count=Number($("#jackmate-card-count").dataset.count||0);
