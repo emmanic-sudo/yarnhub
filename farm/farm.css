@@ -22,3 +22,9 @@ a{color:var(--farm-gold)}button,input{font:inherit}.farm-shell{width:min(760px,c
 .farm-plant-option input{width:20px;height:20px;accent-color:var(--farm-gold)}
 .farm-plant-option strong{display:block;color:var(--farm-text)}
 .farm-plant-option small{display:block;color:var(--farm-muted)}
+
+/* Real-time crop growth */
+.farm-growth-clock{margin:12px 0;padding:18px 8px;text-align:center;border:1px solid #55765a;border-radius:12px;background:#0b1a14;color:var(--farm-gold);font-size:clamp(1.65rem,8vw,2.7rem);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.03em;overflow-wrap:anywhere}
+.farm-growth-state{text-align:center;color:var(--farm-green);font-weight:750}
+.farm-growth-track{height:12px;overflow:hidden;border-radius:99px;background:#07110d;border:1px solid var(--farm-line)}
+.farm-growth-fill{height:100%;width:0;background:linear-gradient(90deg,#4b9b63,#e8c36e);border-radius:99px;transition:width .5s ease}
