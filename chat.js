@@ -168,7 +168,7 @@ async function loadJackmateState(){
  const remaining=remainingSeconds();
  const players=state.players||[];
  const mine=players.find(p=>p.username===profile.username);
- const joined=!!mine;
+ const joined=isOpen&&!!mine;
  $("#jackmate-status").textContent=isOpen?"Game in progress":"Game complete";
  $("#jackmate-status").dataset.open=String(isOpen);
  $("#jackmate-current-bet").textContent=fmt(state.bet)+" Credits";
@@ -178,7 +178,7 @@ async function loadJackmateState(){
  $("#jackmate-bet").disabled=isOpen;
  $("#jackmate-bet-limit").textContent=isOpen?"This game's card price is fixed until it ends.":"Choose 200–50,000 Credits per card.";
  $("#jackmate-join").dataset.joined=String(joined);
- $("#jackmate-join").textContent=joined?"You're In":(isOpen?"Take a Card · "+fmt(state.bet):"Start New Game");
+ $("#jackmate-join").textContent=joined?"You're In":(isOpen?"Take a Card · "+fmt(state.bet):"Start the Game");
  $("#jackmate-join").disabled=joined||(isOpen&&remaining<=0);
  $("#jackmate-players").replaceChildren();
  players.forEach(p=>{
@@ -203,6 +203,7 @@ async function loadJackmateState(){
    ?"🏆 Winner: "+(winner.display_name||winner.username)+" · Highest card "+state.best_card+"."
    :"Game complete. No card winner.";
   $("#jackmate-pick").disabled=true;
+  $("#jackmate-join").disabled=false;
   if(lastSettledRound!==state.round_id){lastSettledRound=state.round_id;await loadCreditBalance();}
  }else if(!joined){
   $("#jackmate-pick-hint").textContent="Game is live. Join before the timer reaches zero. Your first card is automatic.";
