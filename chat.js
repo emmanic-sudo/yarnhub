@@ -118,7 +118,7 @@ function renderClock(){
  }
 }
 async function joinJackmate(){
- const btn=$("#jackmate-join");btn.disabled=true;
+ const btn=$("#jackmate-join"),activeBtn=$("#jackmate-active-join");btn.disabled=true;if(activeBtn)activeBtn.disabled=true;
  try{
   const current=await jackmateAction("yarnhub_jackmate_state");
   const isOpen=current?.status==="open"&&new Date(current.ends_at).getTime()>Date.now();
