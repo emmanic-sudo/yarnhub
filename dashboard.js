@@ -1,9 +1,9 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
 import { attachShoutLike } from "./shout-likes.js?v=20261212-resume-fix";
 import { attachShoutComments } from "./shout-comments.js?v=20261212-resume-fix";
 import { attachShoutRepost } from "./shout-reposts.js?v=20261212-resume-fix";
 import { renderShoutTags } from "./shout-tags.js?v=20261212-resume-fix";
-const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
+
 const $=s=>document.querySelector(s);
 const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=value;};
 const withTimeout=(promise,label,ms=12000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" request timed out")),ms))]);
