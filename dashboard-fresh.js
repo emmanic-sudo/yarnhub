@@ -94,6 +94,8 @@ async function loadShouts(){
  if(!r.data?.length){const empty=document.createElement("div");empty.className="fresh-empty";empty.textContent="No Shouts yet. Be the first to share something with YarnHub.";feed.append(empty);return;}
  for(const shout of r.data){
   const card=document.createElement("article");card.className="fresh-shout";
+  const isChampionPost=shout.username==="system_1"&&String(shout.content||"").includes("YARNHUB DAILY CHAMPION");
+  if(isChampionPost){card.style.cssText="background:linear-gradient(145deg,#153b2c,#10271e);border:1px solid #d5ad5c;box-shadow:0 0 0 1px #d5ad5c33,inset 0 0 24px #d5ad5c12";const crown=document.createElement("div");crown.textContent="🏆 YARNHUB DAILY CHAMPION";crown.style.cssText="color:#e8c36e;font-weight:900;letter-spacing:.08em;font-size:.72rem;margin-bottom:8px;text-align:center";card.append(crown);}
   const head=document.createElement("div");head.className="fresh-shout-head";
   const name=document.createElement("a");name.className="fresh-shout-name";name.href="profile.html?username="+encodeURIComponent(shout.username||"");name.textContent=(shout.display_name||shout.username||"YarnHub member")+" @"+(shout.username||"");
   const time=document.createElement("time");time.dateTime=shout.created_at||"";time.textContent=shout.created_at?new Intl.DateTimeFormat("en-NG",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Lagos"}).format(new Date(shout.created_at)):"";
