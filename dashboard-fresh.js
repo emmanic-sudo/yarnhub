@@ -117,13 +117,16 @@ async function loadShouts(){
  if(!r.data?.length){const empty=document.createElement("div");empty.className="fresh-empty";empty.textContent="No Shouts yet. Be the first to share something with YarnHub.";feed.append(empty);return;}
  for(const shout of r.data){
   const card=document.createElement("article");card.className="fresh-shout";
-  const isChampionPost=shout.username==="system_1"&&String(shout.content||"").includes("YARNHUB DAILY CHAMPION");
+  const isSystemPost=shout.username==="system_1";
+  const isChampionPost=isSystemPost&&String(shout.content||"").includes("YARNHUB DAILY CHAMPION");
   if(isChampionPost){card.style.cssText="background:linear-gradient(145deg,#153b2c,#10271e);border:1px solid #d5ad5c;box-shadow:0 0 0 1px #d5ad5c33,inset 0 0 24px #d5ad5c12";const crown=document.createElement("div");crown.textContent="🏆 YARNHUB DAILY CHAMPION";crown.style.cssText="color:#e8c36e;font-weight:900;letter-spacing:.08em;font-size:.72rem;margin-bottom:8px;text-align:center";card.append(crown);}
   const body=document.createElement("p");body.className="fresh-shout-content";
-  const name=document.createElement("a");name.className="fresh-shout-name";name.href="profile.html?username="+encodeURIComponent(shout.username||"");name.textContent=shout.display_name||shout.username||"YarnHub member";
-  body.append(document.createTextNode("On"),name,document.createTextNode(": "));
-  const message=document.createElement("span");message.className="fresh-shout-message";shoutTagText(message,shout.content);body.append(message);card.append(body);
-  const tagged=[...new Set([...String(shout.content||"").matchAll(/(^|[^A-Za-z0-9_])@([A-Za-z0-9_]{2,30})/g)].map(m=>m[2]))];
+  const name=isSystemPost?document.createElement("span"):document.createElement("a");name.className="fresh-shout-name";
+  if(isSystemPost){name.textContent="YarnHub System";name.style.cssText="color:#e8c36e;font-weight:800";const badge=document.createElement("span");badge.textContent=" ✓ OFFICIAL";badge.style.cssText="display:inline-block;margin-left:6px;padding:2px 6px;border-radius:10px;background:#d5ad5c22;color:#e8c36e;font-size:.68em;font-weight:800;letter-spacing:.03em";name.append(badge);}
+  else{name.href="profile.html?username="+encodeURIComponent(shout.username||"");name.textContent=shout.display_name||shout.username||"YarnHub member";}
+  body.append(document.createTextNode("On "),name,document.createTextNode(": "));
+  const message=document.createElement("span");message.className="fresh-shout-message";if(isSystemPost)message.style.cssText="color:#f2ead7";shoutTagText(message,shout.content);body.append(message);card.append(body);
+  const tagged=isSystemPost?[]:[...new Set([...String(shout.content||"").matchAll(/(^|[^A-Za-z0-9_])@([A-Za-z0-9_]{2,30})/g)].map(m=>m[2]))];
   if(tagged.length){const row=document.createElement("p");row.className="fresh-shout-tagged";const label=document.createElement("strong");label.textContent="Tagged to: ";row.append(label);tagged.forEach((username,index)=>{if(index)row.append(document.createTextNode(", "));const a=document.createElement("a");a.href="profile.html?username="+encodeURIComponent(username);a.textContent=username;row.append(a);});card.append(row);}
   if(shout.image_path){const img=document.createElement("img");img.loading="lazy";img.alt="Shout attachment";img.style.cssText="max-width:100%;max-height:360px;border-radius:9px";img.src=client.storage.from("yarnhub-shouts").getPublicUrl(shout.image_path).data.publicUrl;card.append(img);}
   feed.append(card);
