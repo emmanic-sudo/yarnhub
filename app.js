@@ -1,7 +1,4 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-const SUPABASE_URL="https://ylikssojlqsbgrglcrdr.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA";
-const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
 const loginForm=document.querySelector("#login-form");
 const registerForm=document.querySelector("#register-form");
 const message=document.querySelector("#auth-message");
