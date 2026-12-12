@@ -1,0 +1,12 @@
+import { supabase } from "../yarnhub-client.js?v=20261212-farm";
+const $=s=>document.querySelector(s),fmt=n=>new Intl.NumberFormat("en-NG").format(Number(n||0));
+let state=null,busy=false;
+async function load(){const {data,error}=await supabase.rpc("yarnhub_get_my_animal_farm");if(error)throw error;state=data;render();}
+function render(){const box=$("#animal-inventory");box.replaceChildren();const items=(state?.inventory||[]).filter(x=>Number(x.quantity)>0);if(!items.length){const p=document.createElement("p");p.className="farm-muted";p.textContent="No animal products yet. Collect products from your animal and they will appear here.";box.append(p);return;}
+ for(const item of items){const row=document.createElement("article");row.className="animal-inventory-card";const left=document.createElement("div");const name=document.createElement("strong");name.textContent=item.product_name;const qty=document.createElement("small");qty.textContent="Quantity: "+fmt(item.quantity)+" · "+fmt(item.gold_coins_each)+" Gold Coins each";left.append(name,qty);
+ const controls=document.createElement("div");controls.className="animal-convert-controls";const input=document.createElement("input");input.type="number";input.min="1";input.max=String(item.quantity);input.value=String(item.quantity);input.inputMode="numeric";input.setAttribute("aria-label","Quantity to convert");
+ const button=document.createElement("button");button.className="farm-button";button.type="button";button.textContent="Convert to Gold";button.disabled=busy;button.addEventListener("click",()=>convert(item.animal_key,input.value));controls.append(input,button);row.append(left,controls);box.append(row);}
+}
+async function convert(key,raw){const qty=Number(raw);if(!Number.isInteger(qty)||qty<=0){$("#inventory-message").textContent="Enter a valid product quantity.";return;}if(busy)return;busy=true;render();try{const {data,error}=await supabase.rpc("yarnhub_convert_animal_products",{p_animal_key:key,p_quantity:qty});if(error)throw error;$("#inventory-message").textContent=data.message;await load();}catch(e){$("#inventory-message").textContent=e.message||"Conversion failed.";await load().catch(()=>{});}finally{busy=false;render();}}
+async function boot(){const {data:{session},error}=await supabase.auth.getSession();if(error)throw error;if(!session){location.replace("../index.html");return;}await load();}
+boot().catch(e=>{$("#inventory-message").textContent=e.message||"Could not load product inventory.";});
