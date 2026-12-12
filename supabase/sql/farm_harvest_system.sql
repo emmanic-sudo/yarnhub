@@ -41,7 +41,7 @@ begin
     or old.growth_seconds is not null or old.ready_at is not null then
   raise exception 'This plot is not empty and cannot be planted in that way.';
  end if;
- required_level:=case new.crop_key when 'chili' then 1 when 'beet' then 5 when 'pumpkin' then 15 when 'pineapple' then 30
+ required_level:=case new.crop_key when 'chili' then 1 when 'beet' then 3 when 'pumpkin' then 15 when 'pineapple' then 30
   when 'apple' then 60 when 'orange' then 100 when 'grapes' then 200 when 'strawberry' then 500 when 'watermelon' then 1000 else null end;
  duration_seconds:=case new.crop_key when 'chili' then 14400 when 'beet' then 28800 when 'pumpkin' then 43200 when 'pineapple' then 86400
   when 'apple' then 129600 when 'orange' then 172800 when 'grapes' then 259200 when 'strawberry' then 345600 when 'watermelon' then 432000 else null end;
