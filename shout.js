@@ -1,6 +1,5 @@
 import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
 import { attachShoutLike } from "./shout-likes.js?v=20261211-2";
-import { attachShoutRepost } from "./shout-reposts.js?v=20261211-2";
 import { checkShoutTagPermission, updateShoutTagHint, renderShoutTags } from "./shout-tags.js?v=20261211-2";
 
 const $=s=>document.querySelector(s),PAGE_SIZE=10;
@@ -34,13 +33,10 @@ function makeShoutCard(shout){
  if(shout.image_path){const image=document.createElement("img");image.className="shout-image";image.loading="lazy";image.alt="Image attached to Shout";image.src=supabase.storage.from("yarnhub-shouts").getPublicUrl(shout.image_path).data.publicUrl;card.append(image);}
  const tag=document.createElement("button");tag.type="button";tag.className="shout-action-button";tag.textContent="*Tag";tag.disabled=!session;
  tag.addEventListener("click",()=>{const username=window.prompt("Enter the member's username to tag:");const url=new URL("shout-comment-detail.html",location.href);url.searchParams.set("shout",shout.id);if(username)url.searchParams.set("tag",username.replace(/^@/,""));location.href=url.href;});
- const report=document.createElement("button");report.type="button";report.className="shout-action-button";report.textContent="*Report";report.disabled=!session;
- report.addEventListener("click",async()=>{if(!window.confirm("Report this Shout to YarnHub moderators?"))return;report.disabled=true;const {error}=await supabase.rpc("yarnhub_shout_report",{p_shout_id:shout.id,p_reason:"Other"});report.disabled=false;report.textContent=error?"*Report failed":"*Reported";if(error)window.alert(error.message);});
- Promise.all([attachShoutLike(card,shout,supabase,session),attachShoutRepost(card,shout,supabase,session)]).then(async()=>{
+ Promise.all([attachShoutLike(card,shout,supabase,session)]).then(async()=>{
   const actions=card.querySelector(".shout-actions");
-  const repost=card.querySelector(".shout-repost-row");
   const comments=document.createElement("a");comments.className="shout-action-button";comments.style.textDecoration="none";comments.style.display="inline-flex";comments.href="shout-comment-detail.html?shout="+encodeURIComponent(shout.id);comments.textContent="*Comments ["+(Number(shout.comment_count)||0)+"]";
-  if(actions){actions.append(comments,tag);if(repost)actions.append(repost);actions.append(report);}
+  if(actions){actions.append(tag,comments);}
   try{const {data}=await supabase.rpc("yarnhub_shout_interactions",{p_shout_id:shout.id});comments.textContent="*Comments ["+Number(data?.[0]?.comment_count||0)+"]";}catch(error){console.warn("Shout comment count unavailable:",error);}
  }).catch(error=>console.warn("Shout interactions unavailable:",error));
  return card;
