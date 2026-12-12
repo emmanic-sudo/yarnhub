@@ -148,9 +148,9 @@ async function loadDashboardShouts(){
  await withTimeout(loadShoutEnhancements(),"Shout enhancements",7500).catch(error=>console.warn("Shout enhancements delayed; loading posts without extras:",error.message||error));
  let data,error;
  try{({data,error}=await withTimeout(supabase.rpc("yarnhub_shout_list",{p_limit:4,p_offset:0}),"ShoutBox"));}
- catch(requestError){feed.replaceChildren();const p=document.createElement("p");p.className="empty-feed";p.textContent="ShoutBox is taking too long to connect. Please reload.";feed.append(p);console.warn("YarnHub Shouts:",requestError.message||requestError);return;}
+ catch(requestError){feed.replaceChildren();const p=document.createElement("p");p.className="empty-feed";p.textContent="ShoutBox is taking too long to connect.";feed.append(p);console.warn("YarnHub Shouts:",requestError.message||requestError);throw requestError;}
  feed.replaceChildren();
- if(error){const p=document.createElement("p");p.className="empty-feed";p.textContent="Shouts are temporarily unavailable. Please refresh.";feed.append(p);console.warn("YarnHub Shouts:",error.message);return;}
+ if(error){const p=document.createElement("p");p.className="empty-feed";p.textContent="Shouts are temporarily unavailable.";feed.append(p);console.warn("YarnHub Shouts:",error.message);throw error;}
  if(!data?.length){const p=document.createElement("p");p.className="empty-feed";p.textContent="No Shouts yet. Be the first to share something with YarnHub.";feed.append(p);return;}
  for(const shout of data){
   const card=document.createElement("article");card.className="shout-card shout-history-card";card.id="shout-card-"+shout.id;
@@ -197,7 +197,7 @@ function runDashboardJob(name,fn){
  const task=withTimeout(Promise.resolve().then(fn),"Dashboard "+name,18000).catch(error=>{
   console.warn("YarnHub "+name+" did not load:",error.message||error);
   jobFallbacks[name]?.();
-  const target=name==="member-day"?$("#member-day-leader"):name==="shouts"?$("#shout-feed"):$(name==="profile"?"#member-greeting":name==="inbox"?"#inbox-menu-count":name==="friends"?"#friends-menu-count":"#"+name+"-count");
+  const target=name==="member-day"?$("#member-day-leader"):name==="shouts"?$("#shout-feed"):name==="profile"?$("#member-greeting"):name==="inbox"?$(".member-nav"):name==="friends"?$(".member-menu-list"):name==="stats"?$(".stats-section"):$("#"+name+"-count");
   if(target&&!target.querySelector?.("[data-dashboard-retry]")){
    const retry=document.createElement("button");retry.type="button";retry.dataset.dashboardRetry="1";retry.textContent="Retry";retry.className="dashboard-retry-button";retry.addEventListener("click",()=>{retry.disabled=true;retry.textContent="Loading…";runDashboardJob(name,fn).finally(()=>retry.remove());});target.append(retry);
   }
