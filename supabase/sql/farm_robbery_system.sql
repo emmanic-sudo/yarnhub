@@ -101,3 +101,40 @@ revoke all on function public.yarnhub_get_robbery_targets() from public,anon;
 revoke all on function public.yarnhub_steal_farm_harvest(uuid) from public,anon;
 grant execute on function public.yarnhub_get_robbery_targets() to authenticated;
 grant execute on function public.yarnhub_steal_farm_harvest(uuid) to authenticated;
+
+-- Allow a plot to be cleared only after a matching successful sale OR robbery ledger entry.
+create or replace function private.yarnhub_validate_farm_planting()
+returns trigger language plpgsql security definer set search_path=''
+as $$
+declare farm_level integer; required_level integer; duration_seconds integer; planted_time timestamptz; chili_claimed_farm_id uuid;
+begin
+ if old.plot_status<>'empty' then
+  if new.crop_key is null and new.plot_status='empty' and (
+   exists(select 1 from app_private.yarnhub_farm_harvest_sales s where s.plot_id=old.id and s.crop_planted_at=old.planted_at)
+   or exists(select 1 from app_private.yarnhub_farm_robberies r where r.plot_id=old.id and r.crop_planted_at=old.planted_at)
+  ) then return new; end if;
+  if new.crop_key is distinct from old.crop_key or new.planted_at is distinct from old.planted_at
+     or new.growth_seconds is distinct from old.growth_seconds or new.ready_at is distinct from old.ready_at then
+   raise exception 'A planted crop cannot be replaced or have its planting record changed.';
+  end if;
+  if new.plot_status not in (old.plot_status,'mature','growing') then raise exception 'This crop cannot return to an earlier planting state.'; end if;
+  return new;
+ end if;
+ if new.plot_status<>'planted' or old.crop_key is not null or old.planted_at is not null
+    or old.growth_seconds is not null or old.ready_at is not null then raise exception 'This plot is not empty and cannot be planted in that way.'; end if;
+ required_level:=case new.crop_key when 'chili' then 1 when 'beet' then 3 when 'pumpkin' then 15 when 'pineapple' then 30 when 'apple' then 60 when 'orange' then 100 when 'grapes' then 200 when 'strawberry' then 500 when 'watermelon' then 1000 else null end;
+ duration_seconds:=case new.crop_key when 'chili' then 14400 when 'beet' then 28800 when 'pumpkin' then 43200 when 'pineapple' then 86400 when 'apple' then 129600 when 'orange' then 172800 when 'grapes' then 259200 when 'strawberry' then 345600 when 'watermelon' then 432000 else null end;
+ if required_level is null or duration_seconds is null then raise exception 'Unknown crop selected.'; end if;
+ select f.level into farm_level from public.yarnhub_farms f where f.id=new.farm_id and f.user_id=(select auth.uid());
+ if farm_level is null then raise exception 'Farm not found or access denied.'; end if;
+ if farm_level<required_level then raise exception 'This crop is locked until farm level %.',required_level; end if;
+ if new.crop_key='chili' then
+  update public.yarnhub_farms set chili_welcome_claimed=true,updated_at=pg_catalog.clock_timestamp()
+  where id=new.farm_id and user_id=(select auth.uid()) and chili_welcome_claimed=false returning id into chili_claimed_farm_id;
+  if chili_claimed_farm_id is null then raise exception 'Chili is a one-time welcome crop and has already been used on this farm.'; end if;
+ end if;
+ planted_time:=pg_catalog.clock_timestamp(); new.planted_at:=planted_time; new.growth_seconds:=duration_seconds; new.ready_at:=planted_time+duration_seconds*interval '1 second';
+ new.growth_progress:=0; new.growth_completed_at:=null; new.harvest_ready_at:=null; new.harvested_at:=null; new.telegram_reduction_percent:=0;
+ return new;
+end;
+$$;
