@@ -7,7 +7,7 @@ returns table(
 language sql stable security definer set search_path=''
 as $function$
   with harvest_totals as (
-    select s.farm_id, count(*)::bigint as sales
+    select s.farm_id,count(*)::bigint as sales
     from app_private.yarnhub_farm_harvest_sales s group by s.farm_id
   ),
   today_points as (
@@ -29,7 +29,9 @@ as $function$
   )
   select position,user_id,username,display_name,country,farm_name,level,available_fp,
     lifetime_fp,harvest_count,today_farm_sale_points
-  from ranked order by position limit 100;
+  from ranked
+  where position<=100 or user_id=(select auth.uid())
+  order by position;
 $function$;
 revoke all on function public.yarnhub_get_farm_leaderboard() from public,anon;
 grant execute on function public.yarnhub_get_farm_leaderboard() to authenticated;
