@@ -39,7 +39,7 @@ async function boot(){
 async function loadProfile(){
  const r=await timeout(client.from("profiles").select("username,display_name,country").eq("id",user.id).maybeSingle(),"Member profile");
  if(r.error)throw r.error;if(!r.data)throw new Error("Member profile not found");
- const p=r.data;const hour=new Date().getHours();const greeting=hour<12?"Good morning!":hour<17?"Good afternoon!":"Good evening!";
+ const p=r.data;const lagosHour=Number(new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",hour:"2-digit",hourCycle:"h23"}).format(new Date()));const greeting=lagosHour<12?"Good morning!":lagosHour<17?"Good afternoon!":"Good evening!";
  const h=$("#fresh-greeting");if(h){h.replaceChildren(document.createTextNode(greeting+" "));const a=document.createElement("a");a.href="profile.html?username="+encodeURIComponent(p.username);a.textContent=p.display_name||p.username;a.style.color="#e8c36e";h.append(a,document.createTextNode("!"));}
  text("#fresh-country","@"+p.username+(p.country?" · "+p.country:""));
 }
