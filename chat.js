@@ -178,7 +178,7 @@ async function loadJackmateState(){
  $("#jackmate-bet").disabled=isOpen;
  $("#jackmate-bet-limit").textContent=isOpen?"This game's card price is fixed until it ends.":"Choose 200–50,000 Credits per card.";
  $("#jackmate-join").dataset.joined=String(joined);
- $("#jackmate-join").textContent=joined?"You're In":(isOpen?"Join Game · "+fmt(state.bet):"Start New Game");
+ $("#jackmate-join").textContent=joined?"You're In":(isOpen?"Take a Card · "+fmt(state.bet):"Start New Game");
  $("#jackmate-join").disabled=joined||(isOpen&&remaining<=0);
  $("#jackmate-players").replaceChildren();
  players.forEach(p=>{
