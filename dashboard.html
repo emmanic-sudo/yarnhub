@@ -1,69 +1,88 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101c35"><meta name="robots" content="noindex,nofollow"><title>YarnHub Member Home</title><link rel="stylesheet" href="styles.css?v=20261212-dashboard-cache-refresh"><style id="yarnhub-critical">
-:root{color-scheme:dark;background:#0b1714}
-html{min-height:100%;background:#0b1714}
-body{min-height:100vh;margin:0;background:#0b1714;color:#f4f7f4;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-body.member-page{background:#0b1714;color:#f4f7f4}
-body.member-page .dashboard{display:block;width:min(760px,calc(100% - 24px));margin:18px auto;background:#10231c;color:#edf4ee;border:1px solid #365344;border-radius:18px;overflow:hidden}
-.member-top{display:block;background:#103d31;color:#fff;padding:16px}
-.member-nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.member-nav a{color:#f4f7f4;text-decoration:none}
-.hub-section{display:block;margin:12px;padding:12px;background:#142a21;color:#edf4ee;border:1px solid #365344;border-radius:12px}
-.member-greeting{display:block;text-align:center;padding:14px}
-[hidden]{display:none!important}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1714">
+<meta name="robots" content="noindex,nofollow">
+<title>YarnHub — Member Home</title>
+<link rel="stylesheet" href="styles.css?v=20261212-fresh">
+<style>
+:root{--fresh-bg:#0b1714;--fresh-panel:#12251d;--fresh-panel2:#183328;--fresh-line:#345444;--fresh-gold:#e8c36e;--fresh-green:#9bd3a7;--fresh-text:#f4f7f4;--fresh-muted:#b4c6ba}
+*{box-sizing:border-box}html{min-height:100%;background:var(--fresh-bg);scroll-behavior:smooth}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#214936 0,transparent 48%),var(--fresh-bg);color:var(--fresh-text);font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--fresh-gold)}button{font:inherit}
+.fresh-shell{width:min(780px,calc(100% - 20px));margin:16px auto 30px;background:#10231c;border:1px solid var(--fresh-line);border-radius:18px;overflow:hidden;box-shadow:0 18px 55px #0004}
+.fresh-header{padding:17px;background:linear-gradient(120deg,#103d31,#1b5a45);border-bottom:1px solid #52765e}
+.fresh-brandline{display:flex;align-items:center;justify-content:space-between;gap:10px}.fresh-brand{font-size:1.45rem;font-weight:950;letter-spacing:-.05em;color:#fff;text-decoration:none}.fresh-brand span{color:var(--fresh-gold)}.fresh-date{font-size:.78rem;color:#d6e9dd;text-align:right}
+.fresh-nav{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}.fresh-nav a{padding:6px 9px;border-radius:8px;background:#ffffff13;color:#f4f7f4;text-decoration:none;font-size:.82rem}.fresh-nav a:first-child{color:var(--fresh-gold)}
+.fresh-welcome{margin:12px;padding:21px 15px;text-align:center;background:linear-gradient(135deg,#1a4938,#132c23);border:1px solid #4a7158;border-radius:14px}.fresh-kicker{margin:0 0 5px;color:var(--fresh-gold);font-size:.7rem;font-weight:850;letter-spacing:.16em}.fresh-welcome h1{margin:0;font-size:1.55rem;color:#fff}.fresh-welcome p:last-child{margin:5px 0 0;color:#c3d7ca}
+.fresh-section{margin:12px;padding:0 11px 13px;background:#142a21;border:1px solid #365344;border-radius:12px;min-width:0}.fresh-section h2{margin:0 -11px 11px;padding:10px 12px;background:#1c3c2e;border-bottom:1px solid #b68b43;color:#f0cf83;font-size:1.02rem;letter-spacing:0}
+.fresh-highlight{margin:12px;padding:15px;background:#17392d;border:1px solid #4c765c;border-radius:13px;text-align:center;color:#c9e9d2}.fresh-highlight strong{color:var(--fresh-gold)}.fresh-highlight p{margin:4px}.fresh-highlight a{font-weight:850}
+.fresh-subtle{color:var(--fresh-muted);font-size:.84rem}.fresh-linkrow{display:flex;justify-content:center;gap:13px;flex-wrap:wrap;padding-top:9px}
+.fresh-prize-table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:8px}.fresh-prize-table th,.fresh-prize-table td{padding:6px;text-align:left;border-bottom:1px solid #ffffff18}.fresh-prize-table th{color:var(--fresh-gold)}
+.fresh-feed{display:grid;gap:9px}.fresh-empty{padding:13px;background:#0d1e17;border:1px solid #304a3c;border-radius:9px;color:#afc4b6}.fresh-status{color:var(--fresh-muted);font-size:.82rem}.fresh-retry{margin:7px 0 0;border:1px solid #a77c35;border-radius:8px;padding:7px 11px;background:#e8c36e;color:#18251d;font-weight:800;cursor:pointer}
+.fresh-shout{padding:12px;background:#0d1d35;border:1px solid #29486d;border-radius:11px}.fresh-shout-head{display:flex;justify-content:space-between;gap:9px;align-items:center}.fresh-shout-name{font-weight:850;color:#65dce8;text-decoration:none}.fresh-shout time{font-size:.7rem;color:#a9bdd8}.fresh-shout p{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;color:#f4f8ff}.fresh-shout-actions{display:flex;gap:7px;flex-wrap:wrap}.fresh-shout-actions button{border:0;background:transparent;color:#65dce8;padding:4px 6px;font-size:.82rem;cursor:pointer}
+.fresh-wallet{display:grid;grid-template-columns:1fr 1fr;gap:9px}.fresh-wallet-card{padding:12px;border:1px solid #9b783e;border-radius:10px;background:#1b3428}.fresh-wallet-card small{display:block;color:#c7d9cd}.fresh-wallet-card strong{display:block;color:var(--fresh-gold);font-size:1rem}.fresh-menu{display:grid;grid-template-columns:1fr 1fr;gap:7px}.fresh-menu a{display:block;padding:10px;border:1px solid #ffffff14;border-radius:9px;background:#0e1d17;color:#e8c36e;text-decoration:none;font-size:.88rem}.fresh-menu small{display:block;color:#b9c9be;font-size:.72rem}
+.fresh-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fresh-stat{padding:11px;text-align:center;border:1px solid var(--fresh-line);border-radius:10px;background:#0e1d17}.fresh-stat strong{display:block;color:var(--fresh-gold);font-size:1.25rem}.fresh-stat span{font-size:.75rem;color:var(--fresh-muted)}
+.fresh-quote{margin:0;padding:12px;background:#142a21;border:1px solid #365344;border-radius:9px;color:#e3ece5}
+.fresh-footer{padding:16px;text-align:center;background:#103d31;color:#fff;font-size:.86rem}.fresh-footer a,.fresh-footer button{color:var(--fresh-gold);margin:0 5px}.fresh-footer button{border:0;background:transparent;cursor:pointer}
+.fresh-owner{display:none}.fresh-section[aria-busy=true]{opacity:.92}
+@media(max-width:560px){.fresh-shell{width:calc(100% - 12px);margin:7px auto 20px;border-radius:12px}.fresh-header{padding:13px}.fresh-nav{gap:5px}.fresh-nav a{font-size:.76rem;padding:6px 7px}.fresh-section{margin:9px;padding:0 9px 11px}.fresh-section h2{margin:0 -9px 9px}.fresh-welcome{margin:9px}.fresh-highlight{margin:9px}.fresh-menu{grid-template-columns:1fr 1fr}.fresh-wallet{gap:7px}.fresh-wallet-card{padding:9px}.fresh-shout-head{align-items:flex-start;flex-direction:column}.fresh-shout time{white-space:normal}}
 </style>
 </head>
-<body class="member-page"><main class="dashboard" id="dashboard">
-  <header class="member-top">
-    <a class="member-brand" href="#dashboard">Yarn<span>Hub</span></a>
-    <div class="member-date" id="member-date"></div>
-    <nav class="member-nav" aria-label="Member links">
-      <a href="inbox.html">Inbox <b id="inbox-count">(Open)</b></a><a href="friends.html">Friends <b id="friends-nav-count">(…)</b></a><a href="forum.html">Forum</a><a href="chat-lobby.html">Games &amp; Chat</a><a href="notifications.html">Notifications</a>
-    </nav>
-  </header>
-  <div class="member-greeting hub-welcome">
-    <h1 id="member-greeting">Welcome!</h1><p id="member-country"></p>
-  </div>
-  <section class="hub-section member-day-section" id="member-day">
-    <div class="daily-highlights member-day-heading">
-      <p class="daily-highlight-main">Member of the Day: <a id="member-day-leader" class="member-day-leader" href="member-day.html">Loading today's No. 1…</a></p>
-      <p class="member-day-subtitle">Daily Top 10 competition</p>
-      <div class="member-day-actions">
-        <a class="member-day-open" href="member-day.html">View Top 10 »</a>
-        <details class="member-day-more">
-        <summary>View more</summary>
-        <div class="member-day-info">
-          <h3>Daily Top 10 Competition</h3>
-          <p>Members earn daily points by claiming their available rewards.</p>
-          <p>200 Credits = 3 points. 3 Gold Coins = 2 points. Each reward has its own 30-minute claim cooldown.</p>
-          <p>The 10 members with the highest points at the end of the day receive daily rewards. Points are counted for the daily competition.</p>
-          <details class="daily-prizes"><summary>View daily gifts</summary><div class="prize-table-wrap"><table><thead><tr><th>Place</th><th>Credits</th><th>Gold Coins</th></tr></thead><tbody>
-            <tr><td>1st</td><td>100,000</td><td>50</td></tr><tr><td>2nd</td><td>50,000</td><td>20</td></tr><tr><td>3rd</td><td>25,000</td><td>10</td></tr><tr><td>4th</td><td>15,000</td><td>5</td></tr><tr><td>5th</td><td>10,000</td><td>3</td></tr><tr><td>6th</td><td>7,500</td><td>2</td></tr><tr><td>7th</td><td>5,000</td><td>1</td></tr><tr><td>8th</td><td>3,000</td><td>0</td></tr><tr><td>9th</td><td>2,000</td><td>0</td></tr><tr><td>10th</td><td>1,000</td><td>0</td></tr>
-          </tbody></table></div></details>
-        </div>
-        </details>
-      </div>
-    </div>
-    <div class="daily-coming-soon">
-      <div class="daily-topic"><p>Topic of the Day: <strong>Coming soon</strong></p></div>
-      <div class="daily-club"><p>Club of the Week: <strong>Coming soon</strong></p></div>
-    </div>
-  </section>
-
-  <section class="hub-section shout-section" id="shoutbox"><h2>ShoutBox</h2><div id="shout-feed" class="shout-feed" aria-live="polite"></div><nav class="dashboard-shout-footer" aria-label="ShoutBox links"><a href="shout.html#history">↗ History</a><span aria-hidden="true">|</span><a href="shout.html#shout">▣ Shout</a></nav></section>
-  <section class="hub-section menu-section" id="member-menu">
-    <h2>Menu</h2>
-    <div class="wallet-grid"><article class="wallet-card"><span class="wallet-icon">💠</span><div><small>Credits balance</small><strong id="bonus-balance">Open Bonus Credits centre</strong></div><a class="bonus-claim-link" href="bonus-credits.html">Claim Bonus Credits »</a></article></div>
-    <div class="member-menu-list">
-      <a href="chat-lobby.html">🎮 Games &amp; Chat</a><a href="#farm">🌱 Community Farm</a><a href="inbox.html">✉️ Inbox <small id="inbox-menu-count">[Open Inbox]</small></a><a href="#mms">✉️ MMs Inbox <small>(0 / 0)</small></a><a href="friends.html">👥 Friends <small id="friends-menu-count">[Loading friends…]</small></a><a href="#clubs">🫂 Clubs</a><a href="#downloads">⬇️ Downloads</a><a href="#news">📰 African News</a><a href="#supercity">🏙️ SuperCity</a><a href="#timeline">◉ Timeline</a><a href="gold-coins.html">🪙 Gold Coins</a>
-    </div>
-  </section>
-  <section class="hub-section stats-section"><h2>Online Stats</h2><p><a class="stats-counter-link" href="member-directory.html?type=users">Users: <strong id="users-count">—</strong></a> | <a class="stats-counter-link" href="member-directory.html?type=staff">Staff: <strong id="staff-count">—</strong></a> | <a class="stats-counter-link" href="member-directory.html?type=vip">VIP: <strong id="vip-count">—</strong></a></p></section>
-  <section class="sms-section"><h2>Random Creative SMS</h2><blockquote id="creative-sms">“A good conversation can turn a stranger into a friend.”</blockquote></section>
-  <section class="hub-section"><h2>Latest Actions</h2><div class="empty-feed">No recent member actions to show yet.</div><div class="section-links"><a href="#timeline">[ALL]</a><span>|</span><a href="#timeline">[MY TIMELINE]</a></div></section>
-  <section class="hub-section posts-section"><h2>Latest Posts</h2><p><strong>Last 20 posts!!</strong></p><div class="empty-feed">No community posts yet. Be the first to start a topic in the Forum.</div><p class="latest-post-link"><a href="forum.html">Open YarnHub Forum</a></p></section>
-  <section class="subscribe-section"><h2>Subscribe Us On YouTube !</h2><p>Newest: <strong id="newest-member">—</strong></p></section>
-  <footer class="member-footer"><a href="#dashboard">Home</a> - <a href="#help">Help</a> - <a href="#settings">Settings</a> - <a href="#stats">Stats</a> - <button id="logout-button" type="button">Logout</button></footer>
+<body class="member-page">
+<main class="fresh-shell" id="fresh-dashboard">
+<header class="fresh-header">
+ <div class="fresh-brandline"><a class="fresh-brand" href="dashboard.html">Yarn<span>Hub</span></a><time class="fresh-date" id="fresh-date"></time></div>
+ <nav class="fresh-nav" aria-label="Member navigation">
+  <a href="inbox.html">Inbox <b id="fresh-inbox-nav">…</b></a><a href="friends.html">Friends <b id="fresh-friends-nav">…</b></a><a href="forum.html">Forum</a><a href="chat-lobby.html">Games &amp; Chat</a><a href="notifications.html">Notifications</a>
+ </nav>
+</header>
+<section class="fresh-welcome" id="fresh-welcome">
+ <p class="fresh-kicker">AFRICA CONNECTS HERE</p><h1 id="fresh-greeting">Welcome to YarnHub</h1><p id="fresh-country">Meet people. Start conversations.</p>
+ <p class="fresh-status" id="fresh-session-status" aria-live="polite">Checking your member session…</p>
+</section>
+<section class="fresh-highlight" id="fresh-member-day">
+ <p><strong>MEMBER OF THE DAY</strong></p><p>Today's No. 1: <a id="fresh-leader" href="member-day.html">Loading…</a></p><p class="fresh-subtle">Daily Top 10 competition</p>
+ <div class="fresh-linkrow"><a href="member-day.html">View Top 10 »</a><a href="#fresh-prizes">Daily prizes</a></div>
+ <details id="fresh-prizes"><summary>Competition rules and daily gifts</summary><p class="fresh-subtle">200 Credits = 3 points. 3 Gold Coins = 2 points. Each reward has a 30-minute claim cooldown.</p>
+ <table class="fresh-prize-table"><thead><tr><th>Place</th><th>Credits</th><th>Gold Coins</th></tr></thead><tbody>
+ <tr><td>1st</td><td>100,000</td><td>50</td></tr><tr><td>2nd</td><td>50,000</td><td>20</td></tr><tr><td>3rd</td><td>25,000</td><td>10</td></tr><tr><td>4th</td><td>15,000</td><td>5</td></tr><tr><td>5th</td><td>10,000</td><td>3</td></tr><tr><td>6th</td><td>7,500</td><td>2</td></tr><tr><td>7th</td><td>5,000</td><td>1</td></tr><tr><td>8th</td><td>3,000</td><td>0</td></tr><tr><td>9th</td><td>2,000</td><td>0</td></tr><tr><td>10th</td><td>1,000</td><td>0</td></tr>
+ </tbody></table></details>
+ <p class="fresh-subtle">Topic of the Day: Coming soon · Club of the Week: Coming soon</p>
+</section>
+<section class="fresh-section" id="fresh-shout-section"><h2>ShoutBox</h2><div class="fresh-feed" id="fresh-shout-feed" aria-live="polite"><div class="fresh-empty">Loading recent Shouts…</div></div><div class="fresh-linkrow"><a href="shout.html#shout">▣ Post a Shout</a><a href="shout.html#history">↗ Shout History</a></div></section>
+<section class="fresh-section"><h2>Your Wallet</h2><div class="fresh-wallet">
+ <a class="fresh-wallet-card" href="bonus-credits.html" style="text-decoration:none"><small>Credits / Bonus centre</small><strong>Open Bonus Credits »</strong></a>
+ <a class="fresh-wallet-card" href="gold-coins.html" style="text-decoration:none"><small>Gold Coins</small><strong>Open Gold Coins »</strong></a>
+</div></section>
+<section class="fresh-section"><h2>YarnHub Menu</h2><div class="fresh-menu">
+ <a href="chat-lobby.html">🎮 Games &amp; Chat<small>Meet and play with members</small></a>
+ <a href="#farm">🌱 Community Farm<small>Visit your farm</small></a>
+ <a href="inbox.html">✉️ Inbox <small id="fresh-inbox-menu">Checking messages…</small></a>
+ <a href="#mms">✉️ MMs Inbox<small>Open your messages</small></a>
+ <a href="friends.html">👥 Friends <small id="fresh-friends-menu">Checking friends…</small></a>
+ <a href="#clubs">🫂 Clubs<small>Find your community</small></a>
+ <a href="#downloads">⬇️ Downloads<small>Member downloads</small></a>
+ <a href="#news">📰 African News<small>News across Africa</small></a>
+ <a href="#supercity">🏙️ SuperCity<small>Explore SuperCity</small></a>
+ <a href="#timeline">◉ Timeline<small>Community activity</small></a>
+ <a href="notifications.html">🔔 Notifications<small>View your updates</small></a>
+ <a href="member-directory.html">🌍 Member Directory<small>Discover members</small></a>
+</div></section>
+<section class="fresh-section" id="fresh-stats-section"><h2>Online Stats</h2><div class="fresh-stats">
+ <a class="fresh-stat" href="member-directory.html?type=users"><strong id="fresh-users">—</strong><span>Members</span></a>
+ <a class="fresh-stat" href="member-directory.html?type=staff"><strong id="fresh-staff">—</strong><span>Staff</span></a>
+ <a class="fresh-stat" href="member-directory.html?type=vip"><strong id="fresh-vip">—</strong><span>VIP</span></a>
+</div></section>
+<section class="fresh-section"><h2>Random Creative SMS</h2><blockquote class="fresh-quote" id="fresh-sms">“A good conversation can turn a stranger into a friend.”</blockquote></section>
+<section class="fresh-section"><h2>Latest Actions</h2><div class="fresh-empty">Your community activity will appear here.</div><div class="fresh-linkrow"><a href="#timeline">[ALL]</a><a href="#timeline">[MY TIMELINE]</a></div></section>
+<section class="fresh-section"><h2>Latest Posts</h2><p><strong>Last 20 posts</strong></p><div class="fresh-empty">Visit the forum to see the latest community conversations.</div><div class="fresh-linkrow"><a href="forum.html">Open YarnHub Forum »</a></div></section>
+<section class="fresh-section"><h2>Community Notifications</h2><p class="fresh-subtle">See replies, friend requests, mentions and other updates.</p><a href="notifications.html">Open Notifications »</a></section>
+<section class="fresh-section"><h2>Subscribe Us On YouTube!</h2><p class="fresh-subtle">Newest member: <strong id="fresh-newest">—</strong></p></section>
+<section class="fresh-section fresh-owner" id="fresh-owner"><h2>Owner Control Panel</h2><a href="owner.html">Open Owner Control Panel »</a></section>
+<footer class="fresh-footer"><a href="dashboard.html">Home</a> · <a href="#help">Help</a> · <a href="#settings">Settings</a> · <a href="#stats">Stats</a> · <button id="fresh-logout" type="button">Logout</button></footer>
 </main>
-<script type="module" src="dashboard.js?v=20261212-shared-client"></script><script type="module" src="rank-heartbeat.js?v=20261212-shared-client"></script>
+<script type="module" src="dashboard-fresh.js?v=20261212-fresh-1"></script>
 </body></html>
