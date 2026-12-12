@@ -26,7 +26,7 @@ a{color:var(--fresh-gold)}button{font:inherit}
 .fresh-wallet{display:grid;grid-template-columns:1fr 1fr;gap:9px}.fresh-wallet-card{padding:12px;border:1px solid #9b783e;border-radius:10px;background:#1b3428}.fresh-wallet-card small{display:block;color:#c7d9cd}.fresh-wallet-card strong{display:block;color:var(--fresh-gold);font-size:1rem}.fresh-menu{display:grid;grid-template-columns:1fr 1fr;gap:7px}.fresh-menu a{display:block;padding:10px;border:1px solid #ffffff14;border-radius:9px;background:#0e1d17;color:#e8c36e;text-decoration:none;font-size:.88rem}.fresh-menu small{display:block;color:#b9c9be;font-size:.72rem}
 .fresh-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fresh-stat{padding:11px;text-align:center;border:1px solid var(--fresh-line);border-radius:10px;background:#0e1d17}.fresh-stat strong{display:block;color:var(--fresh-gold);font-size:1.25rem}.fresh-stat span{font-size:.75rem;color:var(--fresh-muted)}
 .fresh-quote{margin:0;padding:12px;background:#142a21;border:1px solid #365344;border-radius:9px;color:#e3ece5}
-.fresh-footer{padding:16px;text-align:center;background:#103d31;color:#fff;font-size:.86rem}.fresh-footer a,.fresh-footer button{color:var(--fresh-gold);margin:0 5px}.fresh-footer button{border:0;background:transparent;cursor:pointer}
+.fresh-footer{padding:12px 10px;text-align:center;background:#103d31;color:#d4e3d8;font-size:.68rem;line-height:1.7}.fresh-footer a,.fresh-footer button{color:var(--fresh-gold);margin:0 4px;font-size:.68rem;text-decoration:none}.fresh-footer button{border:0;background:transparent;cursor:pointer}.fresh-footer a:hover,.fresh-footer button:hover{text-decoration:underline}.fresh-newest-link{color:var(--fresh-gold);text-decoration:none;font-weight:800}
 .fresh-owner{display:none}.fresh-section[aria-busy=true]{opacity:.92}
 @media(max-width:560px){.fresh-shell{width:calc(100% - 12px);margin:7px auto 20px;border-radius:12px}.fresh-header{padding:13px}.fresh-nav{gap:5px}.fresh-nav a{font-size:.76rem;padding:6px 7px}.fresh-section{margin:9px;padding:0 9px 11px}.fresh-section h2{margin:0 -9px 9px}.fresh-welcome{margin:9px}.fresh-highlight{margin:9px}.fresh-menu{grid-template-columns:1fr 1fr}.fresh-wallet{gap:7px}.fresh-wallet-card{padding:9px}.fresh-shout-head{align-items:flex-start;flex-direction:column}.fresh-shout time{white-space:normal}}
 </style>
@@ -84,9 +84,9 @@ a{color:var(--fresh-gold)}button{font:inherit}
  <a class="fresh-stat" href="member-directory.html?type=staff"><strong id="fresh-staff">—</strong><span>Staff</span></a>
  <a class="fresh-stat" href="member-directory.html?type=vip"><strong id="fresh-vip">—</strong><span>VIP</span></a>
 </div></section>
-<section class="fresh-section"><h2>Subscribe Us On YouTube!</h2><p class="fresh-subtle">Newest member: <strong id="fresh-newest">—</strong></p></section>
+<section class="fresh-section"><h2>Subscribe Us On YouTube!</h2><p class="fresh-subtle">Newest member: <a class="fresh-newest-link" id="fresh-newest" href="new-members.html">View newest member »</a></p></section>
 <section class="fresh-section fresh-owner" id="fresh-owner"><h2>Owner Control Panel</h2><a href="owner.html">Open Owner Control Panel »</a></section>
-<footer class="fresh-footer"><a href="dashboard.html">Home</a> · <a href="#help">Help</a> · <a href="#settings">Settings</a> · <a href="#stats">Stats</a> · <button id="fresh-logout" type="button">Logout</button></footer>
+<footer class="fresh-footer" aria-label="Quick links"><a href="dashboard.html">Home</a><span>·</span><a href="help.html">Help</a><span>·</span><a href="settings.html">Settings</a><span>·</span><a href="stats.html">Stats</a><span>·</span><button id="fresh-logout" type="button">Logout</button></footer>
 </main>
 <script type="module" src="dashboard-fresh.js?v=20261212-shoutbox-authors-actions-2"></script>
 </body></html>
