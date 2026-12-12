@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1714">
+<title>Farm Leaderboard — YarnHub</title>
+<link rel="stylesheet" href="farm.css?v=8">
+</head>
+<body>
+<div class="farm-shell">
+<header class="farm-header">
+<a class="farm-brand" href="index.html">Yarn<span>Hub</span> Farm</a>
+<p>Community Farm Rankings</p>
+<nav class="farm-nav" aria-label="Farm navigation">
+<a href="index.html">Farm Home</a><a href="my-farm.html">My Farm</a><a href="crop-selection.html">Select Crop</a><a href="leaderboard.html" aria-current="page">Leaderboard</a><a href="farm-help.html">Farm Help</a><a href="telegrams.html">Telegrams</a><a href="../dashboard.html">YarnHub Home</a>
+</nav>
+</header>
+<main class="farm-main">
+<section class="farm-hero">
+<p class="farm-kicker">THE COMMUNITY FARM RACE</p>
+<h1>🏆 Farm Leaderboard</h1>
+<p>Who is building the strongest farm?</p>
+</section>
+<section class="farm-card farm-leaderboard-intro">
+<div><h2>Lifetime Farm Points</h2><p class="farm-muted">Rankings are based on total Farm Points earned from harvest sales. Spending FP never reduces your ranking score.</p></div>
+<button class="farm-button farm-leaderboard-refresh" id="refresh-leaderboard" type="button">Refresh rankings</button>
+</section>
+<section class="farm-card">
+<div class="farm-leaderboard-heading"><h2>Top Farmers</h2><span id="leaderboard-updated" class="farm-muted">Loading rankings…</span></div>
+<div id="leaderboard-status" class="farm-message" role="status" aria-live="polite">Loading the farm rankings…</div>
+<div id="leaderboard-list" class="farm-leaderboard-list" aria-live="polite"></div>
+</section>
+<section class="farm-card">
+<h2>How ranking works</h2>
+<ul class="farm-leaderboard-rules">
+<li>Lifetime FP is the main ranking score.</li>
+<li>Available FP shows what you can still spend.</li>
+<li>Harvests count every successful crop sale.</li>
+<li>Today’s Farm MOD points show the points earned from farm sales today.</li>
+<li>Every member keeps the same three farm plots.</li>
+</ul>
+</section>
+</main>
+<footer class="farm-footer"><a href="index.html">← Back to Farm Home</a></footer>
+</div>
+<script type="module" src="leaderboard.js?v=1"></script>
+</body>
+</html>
