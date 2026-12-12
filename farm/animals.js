@@ -18,16 +18,16 @@ function render(){
   const progress=document.createElement("div");progress.className="animal-progress-card";
   const stage=document.createElement("strong");stage.textContent=owned.product_ready?"Product ready to collect":owned.production_stage===1?"Production stage 1 of 2 · 50% after care":"Production stage 2 of 2 · 50% remaining";
   const track=document.createElement("div");track.className="farm-growth-track";const fill=document.createElement("div");fill.className="farm-growth-fill";fill.style.width=owned.product_ready?"100%":owned.production_stage===2?"50%":"0%";track.append(fill);
-  const hint=document.createElement("small");hint.textContent=owned.product_ready?"Your product is ready. Collect it to start the next circle.":owned.production_stage===1?"Complete food, water and medicine to finish the first stage.": "Second care stage opens in "+clockText(timeLeft(owned.stage_available_at))+".";
+  const hint=document.createElement("small");hint.textContent=owned.product_ready?"Your product is ready. Collect it to start the next circle.":owned.production_stage===1?"When the 12-hour countdown ends, give food, water and medicine to complete 50%.": "Second care stage opens in "+clockText(timeLeft(owned.stage_available_at))+".";
   progress.append(stage,track,hint);box.append(progress);
   if(!owned.product_ready){
    const actions=document.createElement("div");actions.className="animal-care-grid";
    for(const [key,label,iconName] of [["food","Give Food","🥬"],["water","Give Water","💧"],["medicine","Give Medicine","💊"]]){
-    const done=owned[key+"_given"],locked=owned.production_stage===2&&timeLeft(owned.stage_available_at)>0;
+    const done=owned[key+"_given"],locked=timeLeft(owned.stage_available_at)>0;
     const b=document.createElement("button");b.className="farm-button animal-care-button";b.type="button";b.disabled=done||locked||busy;b.textContent=done?"✓ "+label+" done":iconName+" "+label;b.addEventListener("click",()=>care(key));actions.append(b);
    }
    box.append(actions);
-   const status=document.createElement("p");status.className="farm-muted";status.textContent="All three care actions are required in each stage. Stage 1 completes 50%; after 12 hours, repeat all three to reach 100%.";box.append(status);
+   const status=document.createElement("p");status.className="farm-muted";status.textContent="All three care actions are required in each stage. Each stage opens after 12 hours. Complete all three care actions in stage 1 for 50%, then repeat after another 12 hours to reach 100%.";box.append(status);
   }else{
    const b=document.createElement("button");b.className="farm-button";b.type="button";b.textContent="Collect "+owned.product_name;b.disabled=busy;b.addEventListener("click",collect);box.append(b);
   }
