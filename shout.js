@@ -1,9 +1,9 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
+import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
 import { attachShoutLike } from "./shout-likes.js?v=20261211-2";
 import { attachShoutComments } from "./shout-comments.js?v=20261211-2";
 import { attachShoutRepost } from "./shout-reposts.js?v=20261211-2";
 import { checkShoutTagPermission, updateShoutTagHint, renderShoutTags } from "./shout-tags.js?v=20261211-2";
-const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
+
 const $=s=>document.querySelector(s),PAGE_SIZE=10;
 let session=null,shoutStatus=null,historyOffset=0,historyPage=1,historyTotal=0,historyLoading=false,draft="",isVip=false;
 const setMessage=(message,kind="")=>{const el=$("#shout-message");el.textContent=message;el.className="shout-message"+(kind?" "+kind:"");};
