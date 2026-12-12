@@ -6,6 +6,17 @@ import { renderShoutTags } from "./shout-tags.js?v=20261211-3";
 const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
 const $=s=>document.querySelector(s);
 const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=value;};
+const withTimeout=(promise,label,ms=12000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" request timed out")),ms))]);
+function showReconnect(message){
+ setText("#member-greeting","Dashboard is reconnecting…");
+ setText("#member-country",message);
+ const greeting=$("#member-greeting");
+ if(greeting&&!greeting.querySelector("[data-dashboard-retry]")){
+  const retry=document.createElement("button");retry.type="button";retry.dataset.dashboardRetry="1";retry.textContent="Reload dashboard";retry.style.cssText="display:block;margin:12px auto;padding:10px 16px;border:0;border-radius:9px;background:#16b8c9;color:#06202b;font-weight:700";
+  retry.addEventListener("click",()=>window.location.reload());greeting.append(retry);
+ }
+ const feed=$("#shout-feed");if(feed&&!feed.childElementCount)feed.textContent="Reconnecting to ShoutBox…";
+}
 const paintDate=()=>setText("#member-date",new Intl.DateTimeFormat(undefined,{weekday:"short",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date()));
 paintDate();
 setInterval(paintDate,60000);
@@ -17,9 +28,22 @@ setText("#friends-menu-count","Friends unavailable");
 setText("#inbox-count","(—)");
 setText("#inbox-menu-count","[Inbox unavailable]");
 setText("#users-count","Loading…");setText("#staff-count","Loading…");setText("#vip-count","Loading…");
-const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+let sessionResult;
+try{
+ sessionResult=await withTimeout(supabase.auth.getSession(),"Sign-in");
+}catch(error){
+ showReconnect("Your saved sign-in is taking too long to refresh. Check your connection and reload.");
+ console.warn("YarnHub session check:",error.message||error);
+ throw error;
+}
+const {data:sessionData,error:sessionError}=sessionResult;
 const session=sessionData?.session;
-if(sessionError||!session){window.location.replace("index.html");throw new Error("A valid YarnHub sign-in is required.");}
+if(sessionError){
+ showReconnect("YarnHub could not verify your sign-in. Please reload to try again.");
+ console.warn("YarnHub session check:",sessionError.message);
+ throw sessionError;
+}
+if(!session){window.location.replace("index.html");throw new Error("A valid YarnHub sign-in is required.");}
 async function loadProfile(){
  const {data:profile,error:profileError}=await supabase.from("profiles").select("username,display_name,country").eq("id",session.user.id).single();
 if(profileError||!profile){
@@ -69,7 +93,9 @@ async function loadStats(){
  if(vip.error)console.warn("YarnHub VIP list:",vip.error.message);
 }
 async function loadMemberDayLeader(){
- const {data,error}=await supabase.rpc("yarnhub_get_member_day_page",{p_page:1});
+ let data,error;
+ try{({data,error}=await withTimeout(supabase.rpc("yarnhub_get_member_day_page",{p_page:1}),"Member of the Day"));}
+ catch(requestError){error=requestError;}
  const leader=data?.[0];
  const link=$("#member-day-leader");
  if(!link)return;
@@ -98,7 +124,9 @@ async function loadOwnerLink(){
 
 async function loadDashboardShouts(){
  const feed=$("#shout-feed");if(!feed)return;
- const {data,error}=await supabase.rpc("yarnhub_shout_list",{p_limit:4,p_offset:0});
+ let data,error;
+ try{({data,error}=await withTimeout(supabase.rpc("yarnhub_shout_list",{p_limit:4,p_offset:0}),"ShoutBox"));}
+ catch(requestError){feed.replaceChildren();const p=document.createElement("p");p.className="empty-feed";p.textContent="ShoutBox is taking too long to connect. Please reload.";feed.append(p);console.warn("YarnHub Shouts:",requestError.message||requestError);return;}
  feed.replaceChildren();
  if(error){const p=document.createElement("p");p.className="empty-feed";p.textContent="Shouts are temporarily unavailable. Please refresh.";feed.append(p);console.warn("YarnHub Shouts:",error.message);return;}
  if(!data?.length){const p=document.createElement("p");p.className="empty-feed";p.textContent="No Shouts yet. Be the first to share something with YarnHub.";feed.append(p);return;}
@@ -123,5 +151,13 @@ async function loadDashboardShouts(){
 
 const jobs=[["profile",loadProfile],["inbox",loadInbox],["friends",loadFriends],["stats",loadStats],["member-day",loadMemberDayLeader],["owner",loadOwnerLink],["shouts",loadDashboardShouts]];
 await Promise.allSettled(jobs.map(async([name,fn])=>{try{await fn();}catch(error){console.warn("YarnHub "+name+" did not load:",error.message||error);}}));
+let hiddenSince=0;
+window.addEventListener("pageshow",event=>{if(event.persisted)window.location.reload();});
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="hidden"){hiddenSince=Date.now();return;}
+ if(hiddenSince&&Date.now()-hiddenSince>300000){hiddenSince=0;window.location.reload();}
+});
+window.addEventListener("online",()=>window.location.reload());
+
 const logout=$("#logout-button");
 logout?.addEventListener("click",()=>{logout.disabled=true;logout.textContent="Signing out…";window.location.assign("logout.html");});
