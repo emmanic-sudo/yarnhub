@@ -39,7 +39,7 @@ function makeShoutCard(shout){
  Promise.all([attachShoutLike(card,shout,supabase,session),attachShoutRepost(card,shout,supabase,session)]).then(async()=>{
   const actions=card.querySelector(".shout-actions");
   const repost=card.querySelector(".shout-repost-row");
-  const comments=document.createElement("a");comments.className="shout-action-button";comments.href="shout-comment-detail.html?shout="+encodeURIComponent(shout.id);comments.textContent="*Comments ["+(Number(shout.comment_count)||0)+"]";
+  const comments=document.createElement("a");comments.className="shout-action-button";comments.style.textDecoration="none";comments.style.display="inline-flex";comments.href="shout-comment-detail.html?shout="+encodeURIComponent(shout.id);comments.textContent="*Comments ["+(Number(shout.comment_count)||0)+"]";
   if(actions){actions.append(comments,tag);if(repost)actions.append(repost);actions.append(report);}
   try{const {data}=await supabase.rpc("yarnhub_shout_interactions",{p_shout_id:shout.id});comments.textContent="*Comments ["+Number(data?.[0]?.comment_count||0)+"]";}catch(error){console.warn("Shout comment count unavailable:",error);}
  }).catch(error=>console.warn("Shout interactions unavailable:",error));
