@@ -111,6 +111,7 @@ function renderClock(){
  const clock=open?(String(Math.floor(remaining/60)).padStart(2,"0")+":"+String(remaining%60).padStart(2,"0")):($("#jackmate-status").textContent==="No active game"?"01:00":"00:00");
  $("#jackmate-timer").textContent=clock;
  if(open&&$("#jackmate-join").dataset.joined!=="true")$("#jackmate-join").disabled=remaining<=0;
+ if(open&&$("#jackmate-active-join"))$("#jackmate-active-join").disabled=$("#jackmate-active-join").textContent==="You're In"||remaining<=0;
  if(open&&$("#jackmate-join").dataset.joined){
   const count=Number($("#jackmate-card-count").dataset.count||0);
   $("#jackmate-pick").disabled=remaining<=0||count>=2;
@@ -137,6 +138,7 @@ async function joinJackmate(){
  finally{await loadJackmateState();}
 }
 $("#jackmate-join").addEventListener("click",joinJackmate);
+$("#jackmate-active-join").addEventListener("click",joinJackmate);
 $("#jackmate-pick").addEventListener("click",async()=>{
  const btn=$("#jackmate-pick");btn.disabled=true;
  try{
@@ -150,6 +152,8 @@ async function loadJackmateState(){
  let state;try{state=await jackmateAction("yarnhub_jackmate_state");}catch(e){console.warn(e);return;}
  const hasRound=!!state?.round_id;
  if(!hasRound){
+  $("#jackmate-start-controls").hidden=false;
+  $("#jackmate-active-controls").hidden=true;
   activeEndsAt=null;
   $("#jackmate-status").textContent="No active game";$("#jackmate-status").dataset.open="false";
   $("#jackmate-timer").textContent="01:00";$("#jackmate-current-bet").textContent="—";
@@ -164,11 +168,17 @@ async function loadJackmateState(){
   return;
  }
  const isOpen=state.status==="open";
+ $("#jackmate-start-controls").hidden=isOpen;
+ $("#jackmate-active-controls").hidden=!isOpen;
  activeEndsAt=isOpen?new Date(state.ends_at).getTime():null;
  const remaining=remainingSeconds();
  const players=state.players||[];
  const mine=players.find(p=>p.username===profile.username);
  const joined=isOpen&&!!mine;
+ const starter=players[0]?.display_name||players[0]?.username||"A member";
+ $("#jackmate-active-message").textContent=starter+" Started the game. one card for "+fmt(state.bet)+" credits";
+ $("#jackmate-active-join").textContent=joined?"You're In":"» Take a Card (Cost "+fmt(state.bet)+" credits)";
+ $("#jackmate-active-join").disabled=joined||(isOpen&&remaining<=0);
  $("#jackmate-status").textContent=isOpen?"Game in progress":"Game complete";
  $("#jackmate-status").dataset.open=String(isOpen);
  $("#jackmate-current-bet").textContent=fmt(state.bet)+" Credits";
