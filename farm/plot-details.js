@@ -22,7 +22,7 @@ function paint(){
  const harvestButton=$("#harvest-button"),harvestStage=$("#harvest-stage"),harvestCountdown=$("#harvest-countdown");
  if(state.sold){harvestStage.textContent="This crop has been sold successfully.";harvestCountdown.textContent="Your plot is empty and ready for a new crop.";harvestButton.hidden=true;}
  else if(pct<100){harvestStage.textContent="Your crop must reach 100% growth before its harvest waiting period begins.";harvestCountdown.textContent="Growth remaining: "+(100-pct)+"%.";harvestButton.hidden=true;}
- else {const left=harvestSecondsLeft();harvestStage.textContent="Growth complete! Your crop is now in its separate harvest waiting period.";harvestCountdown.textContent=left>0?"Harvest opens in "+durationText(left)+".":"Your crop is ready to harvest and sell.";harvestButton.hidden=left>0;harvestButton.disabled=false;}
+ else {const left=harvestSecondsLeft();harvestStage.textContent="Growth complete! Your crop is now in its separate harvest waiting period.";harvestCountdown.textContent=left>0?"Harvest opens in "+durationText(left)+".":plot.crop_key==="chili"?"Ready to harvest, but the Chili Farm Point reward still needs confirmation.":"Your crop is ready to harvest and sell.";harvestButton.hidden=left>0||plot.crop_key==="chili";harvestButton.disabled=false;}
  $("#growth-clock").textContent=pct.toFixed(pct%1?1:0)+"%";
  $("#growth-progress").style.width=pct+"%";
  $("#growth-percent").textContent=pct.toFixed(pct%1?1:0)+"% complete";
