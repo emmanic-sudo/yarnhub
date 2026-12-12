@@ -82,8 +82,8 @@ async function addShoutTools(card,shout){
  ]);
  const likes=modules[0].status==="fulfilled"?modules[0].value:null;
  const tags=modules[1].status==="fulfilled"?modules[1].value:null;
- const body=card.querySelector(".fresh-shout-content");
- if(tags?.renderShoutTags&&body)tags.renderShoutTags(body,shout.content);
+ const message=card.querySelector(".fresh-shout-message");
+ if(tags?.renderShoutTags&&message)tags.renderShoutTags(message,shout.content);
  if(likes?.attachShoutLike)await likes.attachShoutLike(card,shout,client,session);
  const actions=card.querySelector(".shout-actions");
  if(!actions)return;
@@ -95,19 +95,14 @@ async function addShoutTools(card,shout){
  tag.className="shout-action-button";tag.style.textDecoration="none";
  tag.textContent="🏷️ Tag";tag.href="shout-tags.html?shout="+encodeURIComponent(shout.id);
  if(!isPoster||!isVip){tag.removeAttribute("href");tag.setAttribute("aria-disabled","true");tag.title=!isPoster?"Only the person who posted this Shout can tag members.":"Only active VIP members can tag.";tag.style.opacity=".45";}
- const likesPage=document.createElement("a");
- likesPage.className="shout-action-button";likesPage.style.textDecoration="none";
- likesPage.href="shout-likes.html?shout="+encodeURIComponent(shout.id);
- likesPage.textContent="👥";likesPage.title="View who liked this Shout";likesPage.setAttribute("aria-label","View who liked this Shout");
  const comments=document.createElement("a");
  comments.className="shout-action-button";comments.style.textDecoration="none";
  comments.href="shout-comment-detail.html?shout="+encodeURIComponent(shout.id);
- comments.textContent="💬 Comments ["+(Number(shout.comment_count)||0)+"]";
+ comments.textContent="💬 Comment ["+(Number(shout.comment_count)||0)+"]";
  actions.append(tag,comments);
  try{
   const {data}=await client.rpc("yarnhub_shout_interactions",{p_shout_id:shout.id});
-  comments.textContent="*Comments ["+Number(data?.[0]?.comment_count||0)+"]";
-  likesPage.textContent="*Likes ["+Number(data?.[0]?.like_count||0)+"]";
+  comments.textContent="💬 Comment ["+Number(data?.[0]?.comment_count||0)+"]";
  }catch(error){console.warn("Shout interaction counts unavailable:",error);}
 }
 async function loadShouts(){
@@ -124,7 +119,7 @@ async function loadShouts(){
   const name=isSystemPost?document.createElement("span"):document.createElement("a");name.className="fresh-shout-name";
   if(isSystemPost){name.textContent="YarnHub System";name.style.cssText="color:#e8c36e;font-weight:800";const badge=document.createElement("span");badge.textContent=" ✓ OFFICIAL";badge.style.cssText="display:inline-block;margin-left:6px;padding:2px 6px;border-radius:10px;background:#d5ad5c22;color:#e8c36e;font-size:.68em;font-weight:800;letter-spacing:.03em";name.append(badge);}
   else{name.href="profile.html?username="+encodeURIComponent(shout.username||"");name.textContent=shout.display_name||shout.username||"YarnHub member";}
-  body.append(document.createTextNode("On "),name,document.createTextNode(": "));
+  body.append(document.createTextNode("Posted by "),name,document.createTextNode(": "));
   const message=document.createElement("span");message.className="fresh-shout-message";if(isSystemPost)message.style.cssText="color:#f2ead7";shoutTagText(message,shout.content);body.append(message);card.append(body);
   const tagged=isSystemPost?[]:[...new Set([...String(shout.content||"").matchAll(/(^|[^A-Za-z0-9_])@([A-Za-z0-9_]{2,30})/g)].map(m=>m[2]))];
   if(tagged.length){const row=document.createElement("p");row.className="fresh-shout-tagged";const label=document.createElement("strong");label.textContent="Tagged to: ";row.append(label);tagged.forEach((username,index)=>{if(index)row.append(document.createTextNode(", "));const a=document.createElement("a");a.href="profile.html?username="+encodeURIComponent(username);a.textContent=username;row.append(a);});card.append(row);}
