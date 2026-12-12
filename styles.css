@@ -1242,3 +1242,15 @@ body.member-page{background:#f0f3fa;color:#172746}
 .shout-page .shout-footer{color:#c9e9d2}
 .shout-page .shout-footer a{color:#e8c36e}
 @media(max-width:560px){.shout-page .shout-panel{padding:9px}.shout-page .shout-card{padding:9px 3px}.shout-page .shout-actions{gap:10px;margin-left:14px}.shout-page .shout-tagged-to{margin-left:14px}}
+
+/* Exact ChatLanka-style YarnHub ShoutBox feed */
+.shout-page .shout-tabs{display:none}
+.shout-page .shout-latest-section .shout-feed-heading{display:none}
+.shout-page .shout-bottom-nav{display:flex;justify-content:center;gap:9px;align-items:center;padding:13px 8px 3px;margin-top:10px;border-top:1px solid #365344;color:#e8c36e;font-weight:800}
+.shout-page .shout-bottom-nav a{color:#e8c36e;text-decoration:none}
+.shout-page .shout-bottom-nav a:hover{text-decoration:underline}
+.shout-page .shout-card .shout-actions{gap:13px}
+.shout-page .shout-card .shout-action-button{text-decoration:none}
+.shout-page .shout-card .shout-action-button:hover{text-decoration:underline}
+.shout-page .shout-card .shout-comments{display:none!important}
+.shout-page .shout-card .shout-repost-row{display:none!important}
