@@ -133,7 +133,7 @@ async function joinJackmate(){
   await Promise.all([loadCreditBalance(),loadJackmateState()]);
   $("#jackmate-pick-hint").textContent="Your first card has been picked automatically and is private.";
  }catch(e){alert(e.message||"Could not start or join this game.");}
- finally{await loadJackmateState();btn.disabled=false;}
+ finally{await loadJackmateState();}
 }
 $("#jackmate-join").addEventListener("click",joinJackmate);
 $("#jackmate-pick").addEventListener("click",async()=>{
