@@ -16,6 +16,7 @@ create table if not exists app_private.yarnhub_farm_harvest_sales (
  constraint yarnhub_farm_harvest_sales_crop_once unique(plot_id,crop_planted_at)
 );
 revoke all on app_private.yarnhub_farm_harvest_sales from public,anon,authenticated;
+revoke all on sequence app_private.yarnhub_farm_harvest_sales_id_seq from public,anon,authenticated;
 
 create or replace function private.yarnhub_validate_farm_planting()
 returns trigger language plpgsql security definer set search_path=''
