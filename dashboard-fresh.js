@@ -1,0 +1,114 @@
+const $=s=>document.querySelector(s);
+const text=(s,v)=>{const el=$(s);if(el)el.textContent=v;};
+const timeout=(promise,label,ms=11000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" timed out")),ms))]);
+const dateEl=$("#fresh-date");
+function paintDate(){if(dateEl)dateEl.textContent=new Intl.DateTimeFormat("en-NG",{weekday:"short",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Lagos"}).format(new Date());}
+paintDate();setInterval(paintDate,60000);
+const quotes=["A good conversation can turn a stranger into a friend.","Your story matters. Share it with kindness.","Across every border, a friendly hello brings us closer.","Respect is the language every community understands."];
+text("#fresh-sms","“"+quotes[Math.floor(Math.random()*quotes.length)]+"”");
+let client=null,session=null,user=null;
+const jobs=new Map();
+function retryButton(container,fn){if(!container||container.querySelector("[data-fresh-retry]"))return;const b=document.createElement("button");b.type="button";b.className="fresh-retry";b.dataset.freshRetry="1";b.textContent="Retry";b.addEventListener("click",()=>{b.disabled=true;b.textContent="Trying…";Promise.resolve(fn()).finally(()=>b.remove());});container.append(b);}
+async function runSection(name,selector,fn){if(jobs.has(name))return jobs.get(name);const p=timeout(Promise.resolve().then(fn),name).catch(err=>{console.warn("YarnHub "+name+":",err);const box=$(selector);if(box){const note=document.createElement("span");note.className="fresh-status";note.textContent="This section couldn't load right now. ";box.append(note);retryButton(box,()=>runSection(name,selector,fn));}}).finally(()=>jobs.delete(name));jobs.set(name,p);return p;}
+function showSignedOut(){text("#fresh-session-status","Your session has ended. Please sign in again.");const box=$("#fresh-session-status");retryButton(box,async()=>{location.href="index.html";});}
+function showSessionProblem(err){text("#fresh-session-status","We couldn't verify your session. Check your connection and try again.");console.warn("YarnHub session:",err);retryButton($("#fresh-session-status"),()=>location.reload());}
+async function boot(){
+ try{
+  const mod=await timeout(import("./yarnhub-client.js?v=20261212-fresh-client-1"),"YarnHub connection",12000);
+  client=mod.supabase;
+  const result=await timeout(client.auth.getSession(),"Sign-in check",12000);
+  if(result.error)throw result.error;
+  session=result.data?.session||null;user=session?.user||null;
+  if(!user){showSignedOut();return;}
+  text("#fresh-session-status","You're signed in · Your dashboard is ready.");
+  // Authentication is established once. Each dashboard section then runs on its own.
+  const tasks=[
+   ["profile","#fresh-welcome",loadProfile],
+   ["inbox","#fresh-inbox-menu",loadInbox],
+   ["friends","#fresh-friends-menu",loadFriends],
+   ["stats","#fresh-stats-section",loadStats],
+   ["member-day","#fresh-member-day",loadMemberDay],
+   ["shouts","#fresh-shout-feed",loadShouts],
+   ["owner","#fresh-owner",loadOwner]
+  ];
+  for(const [name,selector,fn] of tasks)runSection(name,selector,fn);
+  // Heartbeat is deliberately non-blocking and cannot hold up the member page.
+  import("./rank-heartbeat.js?v=20261212-fresh-heartbeat").catch(err=>console.warn("Rank heartbeat unavailable:",err));
+ }catch(err){showSessionProblem(err);}
+}
+async function loadProfile(){
+ const r=await timeout(client.from("profiles").select("username,display_name,country").eq("id",user.id).maybeSingle(),"Member profile");
+ if(r.error)throw r.error;if(!r.data)throw new Error("Member profile not found");
+ const p=r.data;const hour=new Date().getHours();const greeting=hour>=22||hour<5?"You night owl!":hour<12?"Good morning!":hour<17?"Good afternoon!":"Good evening!";
+ const h=$("#fresh-greeting");if(h){h.replaceChildren(document.createTextNode(greeting+" "));const a=document.createElement("a");a.href="profile.html?username="+encodeURIComponent(p.username);a.textContent=p.display_name||p.username;a.style.color="#e8c36e";h.append(a,document.createTextNode("!"));}
+ text("#fresh-country","@"+p.username+(p.country?" · "+p.country:""));
+}
+async function loadInbox(){
+ const r=await timeout(client.from("messages").select("id",{count:"exact",head:true}).neq("sender_id",user.id).is("read_at",null),"Inbox count");
+ if(r.error)throw r.error;const n=r.count||0;text("#fresh-inbox-nav","("+n+")");text("#fresh-inbox-menu",n+" unread message"+(n===1?"":"s"));
+}
+async function loadFriends(){
+ const r=await timeout(client.from("friend_requests").select("requester_id,recipient_id,status").or("requester_id.eq."+user.id+",recipient_id.eq."+user.id),"Friends count");
+ if(r.error)throw r.error;const rows=r.data||[];const friends=rows.filter(x=>x.status==="accepted").length;const pending=rows.filter(x=>x.status==="pending"&&x.recipient_id===user.id).length;
+ text("#fresh-friends-nav","("+friends+")");text("#fresh-friends-menu",friends+" friends · "+pending+" requests");
+}
+async function loadStats(){
+ const specs=[
+  ["#fresh-users",()=>client.from("profiles").select("id",{count:"exact",head:true}),r=>String(r.count??0)],
+  ["#fresh-staff",()=>client.rpc("yarnhub_list_staff_members"),r=>String(r.data?.length??0)],
+  ["#fresh-vip",()=>client.rpc("yarnhub_list_vip_members"),r=>String(r.data?.length??0)]
+ ];
+ await Promise.allSettled(specs.map(async([sel,call,format])=>{try{const r=await timeout(call(),"Stats request",9000);if(r.error)throw r.error;text(sel,format(r));}catch(e){text(sel,"Retry");const el=$(sel);if(el)el.title=e.message||"Unavailable";}}));
+}
+async function loadMemberDay(){
+ const r=await timeout(client.rpc("yarnhub_get_member_day_page",{p_page:1}),"Member of the Day");
+ if(r.error)throw r.error;const leader=Array.isArray(r.data)?r.data[0]:null;
+ if(!leader?.username){text("#fresh-leader","No. 1 unavailable");return;}
+ const a=$("#fresh-leader");a.textContent="@"+leader.username;a.href="profile.html?username="+encodeURIComponent(leader.username);
+}
+function shoutTagText(el,value){el.textContent=String(value||"");}
+async function addShoutTools(card,shout){
+ const modules=await Promise.allSettled([
+  timeout(import("./shout-likes.js?v=20261212-fresh"),"Shout likes",7000),
+  timeout(import("./shout-comments.js?v=20261212-fresh"),"Shout comments",7000),
+  timeout(import("./shout-reposts.js?v=20261212-fresh"),"Shout reposts",7000),
+  timeout(import("./shout-tags.js?v=20261212-fresh"),"Shout tags",7000)
+ ]);
+ const likes=modules[0].status==="fulfilled"?modules[0].value:null;
+ const comments=modules[1].status==="fulfilled"?modules[1].value:null;
+ const reposts=modules[2].status==="fulfilled"?modules[2].value:null;
+ const tags=modules[3].status==="fulfilled"?modules[3].value:null;
+ const body=card.querySelector(".fresh-shout-content");
+ if(tags?.renderShoutTags&&body)tags.renderShoutTags(body,shout.content);
+ const tasks=[];
+ if(likes?.attachShoutLike)tasks.push(likes.attachShoutLike(card,shout,client,session));
+ if(comments?.attachShoutComments)tasks.push(comments.attachShoutComments(card,shout,client,session));
+ if(reposts?.attachShoutRepost)tasks.push(reposts.attachShoutRepost(card,shout,client,session));
+ await Promise.allSettled(tasks);
+}
+async function loadShouts(){
+ const feed=$("#fresh-shout-feed");feed.replaceChildren();
+ const r=await timeout(client.rpc("yarnhub_shout_list",{p_limit:4,p_offset:0}),"Recent Shouts");
+ if(r.error)throw r.error;
+ if(!r.data?.length){const empty=document.createElement("div");empty.className="fresh-empty";empty.textContent="No Shouts yet. Be the first to share something with YarnHub.";feed.append(empty);return;}
+ for(const shout of r.data){
+  const card=document.createElement("article");card.className="fresh-shout";
+  const head=document.createElement("div");head.className="fresh-shout-head";
+  const name=document.createElement("a");name.className="fresh-shout-name";name.href="profile.html?username="+encodeURIComponent(shout.username||"");name.textContent=(shout.display_name||shout.username||"YarnHub member")+" @"+(shout.username||"");
+  const time=document.createElement("time");time.dateTime=shout.created_at||"";time.textContent=shout.created_at?new Intl.DateTimeFormat("en-NG",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Lagos"}).format(new Date(shout.created_at)):"";
+  head.append(name,time);const body=document.createElement("p");body.className="fresh-shout-content";shoutTagText(body,shout.content);card.append(head,body);
+  if(shout.image_path){const img=document.createElement("img");img.loading="lazy";img.alt="Shout attachment";img.style.cssText="max-width:100%;max-height:360px;border-radius:9px";img.src=client.storage.from("yarnhub-shouts").getPublicUrl(shout.image_path).data.publicUrl;card.append(img);}
+  const actions=document.createElement("div");actions.className="fresh-shout-actions";const tag=document.createElement("button");tag.type="button";tag.textContent="*Tag";tag.addEventListener("click",()=>location.href="shout.html#shout");const report=document.createElement("button");report.type="button";report.textContent="*Report";report.addEventListener("click",async()=>{if(!confirm("Report this Shout to YarnHub moderators?"))return;report.disabled=true;const q=await client.rpc("yarnhub_shout_report",{p_shout_id:shout.id,p_reason:"Other"});report.disabled=false;report.textContent=q.error?"*Report failed":"*Reported";});actions.append(tag,report);card.append(actions);feed.append(card);
+  // Interactions attach after the actual Shout is already visible.
+  addShoutTools(card,shout).catch(e=>console.warn("Shout interaction tools:",e));
+ }
+}
+async function loadOwner(){
+ const r=await timeout(client.rpc("yarnhub_is_platform_owner"),"Owner permission");
+ if(r.error)throw r.error;if(r.data===true)$("#fresh-owner").style.display="block";
+}
+const logout=$("#fresh-logout");
+logout.addEventListener("click",async()=>{logout.disabled=true;logout.textContent="Signing out…";try{if(client)await timeout(client.auth.signOut(),"Sign out",9000);}catch(e){console.warn("YarnHub sign out:",e);}location.replace("index.html");});
+window.addEventListener("online",()=>{if(user)location.reload();});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&user){paintDate();}});
+boot();
