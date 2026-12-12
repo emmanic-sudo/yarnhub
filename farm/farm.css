@@ -55,3 +55,5 @@ a{color:var(--farm-gold)}button,input{font:inherit}.farm-shell{width:min(760px,c
 .farm-countdown-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--farm-line);border-radius:9px;background:#0b1a14}
 .farm-countdown-row strong{color:var(--farm-gold)}
 .farm-countdown-row span{color:var(--farm-green);font-weight:850;font-variant-numeric:tabular-nums}
+
+.farm-plot-countdowns{display:grid;gap:2px;margin-top:3px}
