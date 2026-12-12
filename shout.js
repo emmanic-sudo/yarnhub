@@ -95,6 +95,7 @@ async function init(){
  if(session)await loadStatus();
 }
 $("#shout-tab").addEventListener("click",()=>selectTab("shout"));$("#history-tab").addEventListener("click",()=>selectTab("history"));
+$("#shout-bottom-history").addEventListener("click",event=>{event.preventDefault();selectTab("history");window.scrollTo({top:0,behavior:"smooth"});});$("#shout-bottom-shout").addEventListener("click",event=>{event.preventDefault();selectTab("shout");$("#shout-compose-form").scrollIntoView({behavior:"smooth",block:"center"});});
 $("#shout-compose-form").addEventListener("submit",event=>{event.preventDefault();showPreview();});
 $("#shout-content").addEventListener("input",event=>{$("#shout-character-count").textContent=event.target.value.length+" / 2000";updateShoutTagHint(event.target.value,isVip,$("#shout-tag-hint"));});
 $("#shout-edit-button").addEventListener("click",()=>{$("#shout-preview-card").hidden=true;$("#shout-compose-form").hidden=false;$("#shout-content").focus();});$("#shout-image").addEventListener("change",event=>{$("#shout-image-name").textContent=event.target.files?.[0]?.name||"No image selected";});
