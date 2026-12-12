@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
+import { supabase, getYarnHubSession, withYarnHubTimeout } from "./yarnhub-client.js?v=20261212-shared-client";
 import { attachShoutLike } from "./shout-likes.js?v=20261212-resume-fix";
 import { attachShoutComments } from "./shout-comments.js?v=20261212-resume-fix";
 import { attachShoutRepost } from "./shout-reposts.js?v=20261212-resume-fix";
@@ -6,7 +6,7 @@ import { renderShoutTags } from "./shout-tags.js?v=20261212-resume-fix";
 
 const $=s=>document.querySelector(s);
 const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=value;};
-const withTimeout=(promise,label,ms=12000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" request timed out")),ms))]);
+const withTimeout=withYarnHubTimeout;
 function showReconnect(message){
  setText("#member-greeting","Dashboard is reconnecting…");
  setText("#member-country",message);
@@ -30,7 +30,7 @@ setText("#inbox-menu-count","[Inbox unavailable]");
 setText("#users-count","Loading…");setText("#staff-count","Loading…");setText("#vip-count","Loading…");
 let sessionResult;
 try{
- sessionResult=await withTimeout(supabase.auth.getSession(),"Sign-in");
+ sessionResult=await getYarnHubSession(15000);
 }catch(error){
  showReconnect("Your saved sign-in is taking too long to refresh. Check your connection and reload.");
  console.warn("YarnHub session check:",error.message||error);
@@ -150,7 +150,18 @@ async function loadDashboardShouts(){
 }
 
 const jobs=[["profile",loadProfile],["inbox",loadInbox],["friends",loadFriends],["stats",loadStats],["member-day",loadMemberDayLeader],["owner",loadOwnerLink],["shouts",loadDashboardShouts]];
-await Promise.allSettled(jobs.map(async([name,fn])=>{try{await fn();}catch(error){console.warn("YarnHub "+name+" did not load:",error.message||error);}}));
+await Promise.allSettled(jobs.map(async([name,fn])=>{
+ try{await withTimeout(fn(),name,12000);}
+ catch(error){
+  console.warn("YarnHub "+name+" did not load:",error.message||error);
+  if(name==="profile"){setText("#member-greeting","Welcome to YarnHub");setText("#member-country","Your profile is temporarily unavailable.");}
+  if(name==="inbox"){setText("#inbox-count","(Retry)");setText("#inbox-menu-count","[Inbox unavailable]");}
+  if(name==="friends"){setText("#friends-nav-count","(Retry)");setText("#friends-menu-count","Friends unavailable");}
+  if(name==="stats"){setText("#users-count","—");setText("#staff-count","—");setText("#vip-count","—");}
+  if(name==="member-day"){const link=$("#member-day-leader");if(link){link.textContent="Temporarily unavailable — tap to retry";link.href="#member-day";link.onclick=e=>{e.preventDefault();loadMemberDayLeader();};}}
+  if(name==="shouts"){const feed=$("#shout-feed");if(feed){feed.replaceChildren();const p=document.createElement("p");p.className="empty-feed";p.textContent="ShoutBox is temporarily unavailable. Please try again.";feed.append(p);}}
+ }
+}));
 let hiddenSince=0;
 window.addEventListener("pageshow",event=>{if(event.persisted)window.location.reload();});
 document.addEventListener("visibilitychange",()=>{
