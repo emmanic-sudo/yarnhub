@@ -109,7 +109,7 @@ function renderClock(){
  const open=$("#jackmate-status").dataset.open==="true";
  const remaining=remainingSeconds();
  $("#jackmate-timer").textContent=open?("00:"+String(remaining).padStart(2,"0")):"00:00";
- if(open&&!$("#jackmate-join").dataset.joined)$("#jackmate-join").disabled=remaining<=0;
+ if(open&&$("#jackmate-join").dataset.joined!=="true")$("#jackmate-join").disabled=remaining<=0;
  if(open&&$("#jackmate-join").dataset.joined){
   const count=Number($("#jackmate-card-count").dataset.count||0);
   $("#jackmate-pick").disabled=remaining<=0||count>=2;
@@ -154,7 +154,7 @@ async function loadJackmateState(){
   $("#jackmate-timer").textContent="01:00";$("#jackmate-current-bet").textContent="—";
   $("#jackmate-pot").textContent="0";$("#jackmate-player-count").textContent="0";
   $("#jackmate-players").innerHTML='<p class="jm-empty">No game yet. Start one to play.</p>';
-  $("#jackmate-bet").disabled=false;$("#jackmate-bet").value="";
+  $("#jackmate-bet").disabled=false;
   $("#jackmate-join").textContent="Start Game";$("#jackmate-join").disabled=false;$("#jackmate-join").dataset.joined="false";
   $("#jackmate-pick").disabled=true;$("#jackmate-pick").textContent="Pick Second Card";
   $("#jackmate-pick-hint").textContent="Choose your card price and start a game.";
