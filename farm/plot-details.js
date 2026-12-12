@@ -6,7 +6,8 @@ const labels={water:"Water",fertilizer:"Fertilizer",boost:"Boost"};
 const buttons={water:"water-button",fertilizer:"fertilizer-button",boost:"boost-button"};
 let plotId=null,plot=null,state=null,poll=null,clock=null;
 function say(message,error=false){const el=$("#farm-action-message");el.textContent=message;el.classList.toggle("farm-error",error);}
-function secondsLeft(at){return Math.max(0,Math.ceil((new Date(at).getTime()-Date.now())/1000));}
+function secondsLeft(action){return Math.max(0,Math.ceil((Number(action._secondsLeft||0)-(performance.now()-Number(action._anchor||performance.now()))/1000)));}
+function syncState(data){state=data;const anchor=performance.now();for(const action of state.actions||[]){action._anchor=anchor;action._secondsLeft=Number(action.seconds_left??Math.max(0,Math.ceil((new Date(action.completes_at).getTime()-Date.now())/1000)));}}
 function durationText(seconds){const m=Math.floor(seconds/60),s=seconds%60;return m+"m "+String(s).padStart(2,"0")+"s";}
 function paint(){
  if(!state)return;
@@ -14,7 +15,7 @@ function paint(){
  const activeRows=(state.actions||[]).filter(a=>a.completed_at==null);
  countdownBox.replaceChildren();
  if(!activeRows.length){const empty=document.createElement("p");empty.className="farm-muted";empty.textContent="No active countdowns. Start watering, fertilizer or boost to begin.";countdownBox.append(empty);}
- for(const a of activeRows){const row=document.createElement("div");row.className="farm-countdown-row";const name=document.createElement("strong");name.textContent=labels[a.action_type]||a.action_type;const time=document.createElement("span");const left=secondsLeft(a.completes_at);time.textContent=left>0?durationText(left)+" remaining":"Finishing…";row.append(name,time);countdownBox.append(row);}
+ for(const a of activeRows){const row=document.createElement("div");row.className="farm-countdown-row";const name=document.createElement("strong");name.textContent=labels[a.action_type]||a.action_type;const time=document.createElement("span");const left=secondsLeft(a);time.textContent=left>0?durationText(left)+" remaining":"Finishing…";row.append(name,time);countdownBox.append(row);}
  const pct=Number(state.growth_progress||0);
  $("#growth-clock").textContent=pct.toFixed(pct%1?1:0)+"%";
  $("#growth-progress").style.width=pct+"%";
@@ -22,7 +23,7 @@ function paint(){
  $("#growth-state").textContent=pct>=100?"Growth complete! Your crop is moving to its separate harvest waiting stage.":"Keep tending your crop. Every completed action adds its growth points.";
  const active={};for(const a of state.actions||[])active[a.action_type]=a;
  for(const action of ["water","fertilizer","boost"]){
-  const button=$("#"+buttons[action]),status=$("#"+action+"-status"),running=active[action],left=running?secondsLeft(running.completes_at):0;
+  const button=$("#"+buttons[action]),status=$("#"+action+"-status"),running=active[action],left=running?secondsLeft(running):0;
   if(running){button.disabled=true;button.textContent=labels[action]+" in progress";status.textContent=left? "Completes in "+durationText(left):"Finishing…";}
   else if(pct>=100){button.disabled=true;button.textContent="Growth complete";status.textContent="No more actions needed";}
   else if(action==="boost"&&plot.crop_key!=="chili"){button.disabled=true;button.textContent="Price not set";status.textContent="Boost price for this crop is not configured yet";}
@@ -31,13 +32,13 @@ function paint(){
 }
 async function refresh(){
  const {data,error}=await supabase.rpc("yarnhub_get_plot_growth",{p_plot_id:plotId});
- if(error)throw error;state=data;paint();
+ if(error)throw error;syncState(data);paint();
 }
 async function start(action){
  const button=$("#"+buttons[action]);button.disabled=true;say("");
  try{
   const {data,error}=await supabase.rpc("yarnhub_start_plot_action",{p_plot_id:plotId,p_action_type:action});
-  if(error)throw error;state=data;paint();
+  if(error)throw error;syncState(data);paint();
   say(action==="boost"?"Boost started. 100 FP has been used for this Chili crop.":labels[action]+" started. Your growth reward will be added when the countdown finishes.");
  }catch(e){say(e.message||"Could not start this action.",true);await refresh().catch(()=>{});}
 }
