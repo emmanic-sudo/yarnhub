@@ -1,8 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-import { attachShoutLike } from "./shout-likes.js?v=20261211-3";
-import { attachShoutComments } from "./shout-comments.js?v=20261211-3";
-import { attachShoutRepost } from "./shout-reposts.js?v=20261211-3";
-import { renderShoutTags } from "./shout-tags.js?v=20261211-3";
+import { attachShoutLike } from "./shout-likes.js?v=20261212-resume-fix";
+import { attachShoutComments } from "./shout-comments.js?v=20261212-resume-fix";
+import { attachShoutRepost } from "./shout-reposts.js?v=20261212-resume-fix";
+import { renderShoutTags } from "./shout-tags.js?v=20261212-resume-fix";
 const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
 const $=s=>document.querySelector(s);
 const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=value;};
