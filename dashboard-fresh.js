@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);
 const text=(s,v)=>{const el=$(s);if(el)el.textContent=v;};
-const timeout=(promise,label,ms=11000)=>Promise.race([promise,new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" timed out")),ms))]);
+const timeout=(promise,label,ms=11000)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error(label+" timed out")),ms);Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});});
 const dateEl=$("#fresh-date");
 function paintDate(){if(dateEl)dateEl.textContent=new Intl.DateTimeFormat("en-NG",{weekday:"short",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Africa/Lagos"}).format(new Date());}
 paintDate();setInterval(paintDate,60000);
