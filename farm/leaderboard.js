@@ -44,7 +44,17 @@ function renderFarm(farm, currentUserId) {
     makeStat("Harvests", fmt(farm.harvest_count)),
     makeStat("Today's farm MOD points", fmt(farm.today_farm_sale_points))
   );
-  card.append(rank, identity, stats);
+  const badges = document.createElement("div");
+  badges.className = "farm-leader-badges";
+  (Array.isArray(farm.badges) ? farm.badges : []).forEach(item => {
+    const badge = document.createElement("span");
+    badge.className = "farm-leader-badge";
+    badge.textContent = item.icon + " " + item.title;
+    badge.title = item.title;
+    badges.append(badge);
+  });
+  if (badges.childElementCount) card.append(rank, identity, stats, badges);
+  else card.append(rank, identity, stats);
   return card;
 }
 
