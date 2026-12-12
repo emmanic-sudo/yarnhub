@@ -1,5 +1,5 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.120.0";
-const supabase=createClient("https://ylikssojlqsbgrglcrdr.supabase.co","sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA");
+import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
+
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user,requests=[],memberMap=new Map(),activeTab="friends";
 let directoryOffset=0,directoryLoading=false,directoryDone=false,directoryLoaded=false;
