@@ -40,3 +40,12 @@ a{color:var(--farm-gold)}button,input{font:inherit}.farm-shell{width:min(760px,c
 .farm-button-secondary{background:#293b32;color:var(--farm-text);border:1px solid #54705c}
 .farm-telegram-send{width:100%;margin-top:10px}
 .farm-telegram-note{padding:10px;border-radius:9px;background:#0e1d17;border:1px solid var(--farm-line);color:var(--farm-muted);font-size:.8rem}
+
+/* Plantation tending controls */
+.farm-tend-grid{display:grid;gap:10px}
+.farm-tend-action{display:grid;gap:6px;padding:12px;border:1px solid var(--farm-line);border-radius:10px;background:#0e1d17}
+.farm-tend-action strong{color:var(--farm-gold);font-size:1rem}
+.farm-tend-action span,.farm-tend-action small{color:var(--farm-muted);font-size:.78rem}
+.farm-tend-action .farm-button{width:100%;margin-top:3px}
+.farm-tend-action .farm-button:disabled{opacity:.55;cursor:not-allowed}
+@media(min-width:560px){.farm-tend-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
