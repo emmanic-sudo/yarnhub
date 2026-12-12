@@ -23,7 +23,7 @@ function render(){
   card.append(art,details,btn);targets.append(card);
  }
  const hist=$("#robbery-history");hist.replaceChildren();
- const history=state?.history||[];
+ const history=(state?.history||[]).filter(h=>Date.now()-new Date(h.stolen_at).getTime()<=7*24*60*60*1000);
  if(!history.length){hist.append(node("p","farm-muted","No robbery activity yet."));return;}
  for(const h of history){
   const row=node("article","farm-robbery-history-card");
