@@ -31,15 +31,15 @@ function makeShoutCard(shout){
  const tags=[...new Set([...String(shout.content||"").matchAll(/(^|[^A-Za-z0-9_])@([A-Za-z0-9_]{2,30})/g)].map(m=>m[2]))];
  if(tags.length){const tagged=document.createElement("p");tagged.className="shout-tagged-to";const label=document.createElement("strong");label.textContent="Tagged to: ";tagged.append(label);tags.forEach((username,index)=>{if(index)tagged.append(document.createTextNode(", "));const link=document.createElement("a");link.href="profile.html?username="+encodeURIComponent(username);link.textContent=username;tagged.append(link);});card.append(tagged);}
  if(shout.image_path){const image=document.createElement("img");image.className="shout-image";image.loading="lazy";image.alt="Image attached to Shout";image.src=supabase.storage.from("yarnhub-shouts").getPublicUrl(shout.image_path).data.publicUrl;card.append(image);}
- const tag=document.createElement("a");tag.className="shout-action-button";tag.textContent="*Tag";tag.href="shout-tags.html?shout="+encodeURIComponent(shout.id);tag.style.textDecoration="none";
+ const tag=document.createElement("a");tag.className="shout-action-button";tag.textContent="🏷️ Tag";tag.href="shout-tags.html?shout="+encodeURIComponent(shout.id);tag.style.textDecoration="none";
  const isPoster=!!session&&String(shout.user_id)===String(session.user.id);
  if(!isPoster||!isVip){tag.removeAttribute("href");tag.setAttribute("aria-disabled","true");tag.title=!isPoster?"Only the person who posted this Shout can tag members.":"Only active VIP members can tag.";tag.style.opacity=".45";}
  Promise.all([attachShoutLike(card,shout,supabase,session)]).then(async()=>{
   const actions=card.querySelector(".shout-actions");
-  const likesPage=document.createElement("a");likesPage.className="shout-action-button";likesPage.style.textDecoration="none";likesPage.href="shout-likes.html?shout="+encodeURIComponent(shout.id);likesPage.textContent="*Likes";
-  const comments=document.createElement("a");comments.className="shout-action-button";comments.style.textDecoration="none";comments.style.display="inline-flex";comments.href="shout-comment-detail.html?shout="+encodeURIComponent(shout.id);comments.textContent="*Comments ["+(Number(shout.comment_count)||0)+"]";
+  const likesPage=document.createElement("a");likesPage.className="shout-action-button";likesPage.style.textDecoration="none";likesPage.href="shout-likes.html?shout="+encodeURIComponent(shout.id);likesPage.textContent="👥";likesPage.title="View who liked this Shout";likesPage.setAttribute("aria-label","View who liked this Shout");
+  const comments=document.createElement("a");comments.className="shout-action-button";comments.style.textDecoration="none";comments.style.display="inline-flex";comments.href="shout-comment-detail.html?shout="+encodeURIComponent(shout.id);comments.textContent="💬 Comments ["+(Number(shout.comment_count)||0)+"]";
   if(actions){actions.append(tag,likesPage,comments);}
-  try{const {data}=await supabase.rpc("yarnhub_shout_interactions",{p_shout_id:shout.id});comments.textContent="*Comments ["+Number(data?.[0]?.comment_count||0)+"]";likesPage.textContent="*Likes ["+Number(data?.[0]?.like_count||0)+"]";}catch(error){console.warn("Shout comment count unavailable:",error);}
+  try{const {data}=await supabase.rpc("yarnhub_shout_interactions",{p_shout_id:shout.id});comments.textContent="💬 Comments ["+Number(data?.[0]?.comment_count||0)+"]";}catch(error){console.warn("Shout comment count unavailable:",error);}
  }).catch(error=>console.warn("Shout interactions unavailable:",error));
  return card;
 }
@@ -62,7 +62,7 @@ async function loadHistory(page=1){
  if(historyPage===1){
   const top=$("#shout-top-card");top.replaceChildren();
   if(topResult.error){top.textContent="Top Shout is temporarily unavailable.";}
-  else if(topResult.data?.length){const item=topResult.data[0];const card=makeShoutCard(item);const heading=document.createElement("p");heading.className="shout-top-meta";heading.textContent="biggest: "+localTime(item.created_at);card.prepend(heading);const counts=document.createElement("p");counts.className="shout-top-counts";counts.textContent="*Like ["+item.like_count+"]   *Comments ["+item.comment_count+"]";card.append(counts);top.append(card);}
+  else if(topResult.data?.length){const item=topResult.data[0];const card=makeShoutCard(item);const heading=document.createElement("p");heading.className="shout-top-meta";heading.textContent="biggest: "+localTime(item.created_at);card.prepend(heading);const counts=document.createElement("p");counts.className="shout-top-counts";counts.textContent="❤️ Like ["+item.like_count+"]   💬 Comments ["+item.comment_count+"]";card.append(counts);top.append(card);}
   else top.textContent="No Shouts yet.";
  }
  const pages=Math.max(1,Math.ceil(historyTotal/PAGE_SIZE));
