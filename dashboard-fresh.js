@@ -39,7 +39,7 @@ async function boot(){
 async function loadProfile(){
  const r=await timeout(client.from("profiles").select("username,display_name,country").eq("id",user.id).maybeSingle(),"Member profile");
  if(r.error)throw r.error;if(!r.data)throw new Error("Member profile not found");
- const p=r.data;const hour=new Date().getHours();const greeting=hour>=22||hour<5?"You night owl!":hour<12?"Good morning!":hour<17?"Good afternoon!":"Good evening!";
+ const p=r.data;const hour=new Date().getHours();const greeting=hour<12?"Good morning!":hour<17?"Good afternoon!":"Good evening!";
  const h=$("#fresh-greeting");if(h){h.replaceChildren(document.createTextNode(greeting+" "));const a=document.createElement("a");a.href="profile.html?username="+encodeURIComponent(p.username);a.textContent=p.display_name||p.username;a.style.color="#e8c36e";h.append(a,document.createTextNode("!"));}
  text("#fresh-country","@"+p.username+(p.country?" · "+p.country:""));
 }
@@ -64,8 +64,7 @@ async function loadMemberDay(){
  const r=await timeout(client.rpc("yarnhub_get_member_day_page",{p_page:1}),"Member of the Day");
  if(r.error)throw r.error;const leader=Array.isArray(r.data)?r.data[0]:null;
  if(!leader?.username){text("#fresh-leader","No. 1 unavailable");return;}
- const a=$("#fresh-leader");a.textContent=(leader.display_name||leader.username);a.href="profile.html?username="+encodeURIComponent(leader.username);
- const number=$("#fresh-leader-number");if(number){number.textContent="#1";number.href="member-day.html";}
+ const a=$("#fresh-leader");a.textContent=leader.username;a.href="profile.html?username="+encodeURIComponent(leader.username);
 }
 function shoutTagText(el,value){el.textContent=String(value||"");}
 async function addShoutTools(card,shout){
