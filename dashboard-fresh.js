@@ -28,6 +28,7 @@ async function boot(){
    ["notifications","#fresh-notifications-nav",loadNotificationCount],
    ["friends","#fresh-friends-menu",loadFriends],
    ["stats","#fresh-stats-section",loadStats],
+   ["newest-member","#fresh-newest",loadNewestMember],
    ["member-day","#fresh-member-day",loadMemberDay],
    ["shouts","#fresh-shout-feed",loadShouts],
    ["shout-moderation-link","#fresh-shout-section",loadShoutModerationLink],
@@ -59,6 +60,13 @@ async function loadFriends(){
  const r=await timeout(client.from("friend_requests").select("requester_id,recipient_id,status").or("requester_id.eq."+user.id+",recipient_id.eq."+user.id),"Friends count");
  if(r.error)throw r.error;const rows=r.data||[];const friends=rows.filter(x=>x.status==="accepted").length;const pending=rows.filter(x=>x.status==="pending"&&x.recipient_id===user.id).length;
  text("#fresh-friends-nav","("+friends+")");text("#fresh-friends-menu",friends+" friends · "+pending+" requests");
+}
+
+async function loadNewestMember(){
+ const r=await timeout(client.from("profiles").select("username,display_name").order("created_at",{ascending:false}).limit(1).maybeSingle(),"Newest member");
+ if(r.error)throw r.error;const a=$("#fresh-newest");if(!a)return;
+ if(!r.data?.username){a.textContent="Be the first member";a.href="index.html";return;}
+ a.textContent=(r.data.display_name||r.data.username)+" (@"+r.data.username+")";a.href="profile.html?username="+encodeURIComponent(r.data.username);
 }
 async function loadStats(){
  const specs=[
