@@ -77,7 +77,7 @@ async function loadMemberDay(){
 function shoutTagText(el,value){el.textContent=String(value||"");}
 async function addShoutTools(card,shout){
  const modules=await Promise.allSettled([
-  timeout(import("./shout-likes.js?v=20261212-dedicated-pages"),"Shout likes",7000),
+  timeout(import("./shout-likes.js?v=20261212-shout-like-fix"),"Shout likes",7000),
   timeout(import("./shout-tags.js?v=20261212-dedicated-pages"),"Shout tags",7000)
  ]);
  const likes=modules[0].status==="fulfilled"?modules[0].value:null;
