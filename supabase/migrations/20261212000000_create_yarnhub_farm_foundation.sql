@@ -62,3 +62,5 @@ revoke all on function private.yarnhub_create_three_farm_plots() from public, an
 create trigger yarnhub_farm_create_starter_plots
 after insert on public.yarnhub_farms
 for each row execute function private.yarnhub_create_three_farm_plots();
+
+grant usage on schema public to authenticated;
