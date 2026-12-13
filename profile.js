@@ -222,6 +222,10 @@ async function boot(){
  if(!isOwner){$("#profile-pm").href="inbox.html?to="+encodeURIComponent(member.username);}
  if(viewer&&!isOwner){await supabase.from("member_profile_views").insert({profile_user_id:member.id,viewer_id:viewer.id});}
  $("#profile-edit-area").hidden=!isOwner;
+ $("#profile-wallet-actions").hidden=!viewer||isOwner;
+ $("#profile-send-wallet").href="member-transfer.html?username="+encodeURIComponent(member.username);
+ $("#site-settings-owner-note").hidden=isOwner;
+ $("#site-profile-links").hidden=!isOwner;
  if(isOwner){fillEditForm();renderPrivacySettings();}
  $("#guestbook-form").hidden=!viewer||isOwner;
  await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements(),loadWalletPresence()]);\n setInterval(()=>{if(document.visibilityState==="visible")loadWalletPresence();},20000);
