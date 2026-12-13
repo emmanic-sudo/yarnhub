@@ -10,7 +10,23 @@ async function callGold(action){const {data,error}=await supabase.functions.invo
 const {data:{session}}=await supabase.auth.getSession();
 if(!session){window.location.replace("index.html");throw new Error("Sign in required");}
 async function refreshStatus(action="gold_status"){const data=await callGold(action);balance.textContent=fmt(data?.balance)+" GC";if(ticker)clearInterval(ticker);ticker=paintTimer(data);return data;}
-async function loadHistory(){const {data,error}=await supabase.rpc("yarnhub_get_my_wallet_transactions");const target=$("#gold-history");target.replaceChildren();if(error){target.textContent="Transaction history is unavailable.";return;}const rows=(data||[]).filter(x=>x.currency==="gold_coins");if(!rows.length){target.textContent="No Gold Coin transactions yet.";return;}rows.slice(0,12).forEach(tx=>{const row=document.createElement("div");row.className="gold-history-row";const left=document.createElement("span");left.textContent=(tx.source||"Gold Coin activity").replaceAll("_"," ")+" · "+new Date(tx.created_at).toLocaleString();const right=document.createElement("strong");right.textContent=(tx.amount>0?"+":"")+fmt(tx.amount)+" GC";row.append(left,right);target.append(row);});const latest=rows[0];lastClaim.textContent="Last Gold Coin activity: "+new Date(latest.created_at).toLocaleString();}
+let goldHistoryRows=[],goldHistoryPage=0;
+function renderGoldHistory(){
+ const target=$("#gold-history");target.replaceChildren();
+ const total=goldHistoryRows.length,start=goldHistoryPage*5,visible=goldHistoryRows.slice(start,start+5);
+ if(!total){target.textContent="No Gold Coin transactions in the last 48 hours.";return;}
+ visible.forEach(tx=>{const row=document.createElement("div");row.className="gold-history-row";const left=document.createElement("span");left.textContent=(tx.source||"Gold Coin activity").replaceAll("_"," ")+" · "+new Date(tx.created_at).toLocaleString();const right=document.createElement("strong");right.textContent=(tx.amount>0?"+":"")+fmt(tx.amount)+" GC";row.append(left,right);target.append(row);});
+ const nav=document.createElement("div");nav.className="wallet-history-pagination";nav.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:13px";
+ const info=document.createElement("span");info.textContent="Showing "+(start+1)+"–"+Math.min(start+5,total)+" of "+total;
+ const controls=document.createElement("div");controls.style.cssText="display:flex;gap:8px";
+ const prev=document.createElement("button");prev.type="button";prev.textContent="Previous";prev.disabled=goldHistoryPage===0;
+ const next=document.createElement("button");next.type="button";next.textContent="Next";next.disabled=start+5>=total;
+ [prev,next].forEach(b=>{b.style.cssText="padding:7px 12px;border:1px solid var(--border-color,#c8d2cc);border-radius:8px;background:transparent;color:inherit";});
+ prev.addEventListener("click",()=>{goldHistoryPage=Math.max(0,goldHistoryPage-1);renderGoldHistory();});
+ next.addEventListener("click",()=>{goldHistoryPage++;renderGoldHistory();});
+ controls.append(prev,next);nav.append(info,controls);target.append(nav);
+}
+async function loadHistory(){const {data,error}=await supabase.rpc("yarnhub_get_my_wallet_transactions");const target=$("#gold-history");target.replaceChildren();if(error){target.textContent="Transaction history is unavailable.";return;}goldHistoryRows=(data||[]).filter(x=>x.currency==="gold_coins"&&new Date(x.created_at).getTime()>=Date.now()-48*60*60*1000);goldHistoryPage=0;renderGoldHistory();const latest=goldHistoryRows[0];lastClaim.textContent=latest?"Last Gold Coin activity: "+new Date(latest.created_at).toLocaleString():"No Gold Coin activity in the last 48 hours.";}
 try{await refreshStatus();await loadHistory();}catch(e){status.textContent=e.message;lastClaim.textContent="Unable to load claim information.";}
 button.addEventListener("click",async()=>{button.disabled=true;status.textContent="Collecting your Gold Coins…";try{const result=await callGold("gold_claim");balance.textContent=fmt(result?.balance)+" GC";await refreshStatus();if(result?.ok){status.textContent="3 Gold Coins added · +2 Member of the Day points";await loadHistory();}else status.textContent="Your next claim is not ready yet.";}catch(e){status.textContent=e.message||"Please try again.";button.disabled=false;}});
 $("#logout-button").addEventListener("click",async()=>{try{await callGold("logout");}catch(e){alert("Could not start your 30-minute reward wait. Check your connection and try again.");return;}await supabase.auth.signOut();window.location.replace("index.html");});
