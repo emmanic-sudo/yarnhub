@@ -21,6 +21,32 @@ function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=
 function infoRow(label,value){if(!value)return;const p=el("p","profile-info-row");const b=el("strong","",label+": ");p.append(b,document.createTextNode(value));$("#profile-info-list").append(p);}
 function relativeDate(date){const sec=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/1000));if(sec<60)return "just now";if(sec<3600)return Math.floor(sec/60)+" minutes ago";if(sec<86400)return Math.floor(sec/3600)+" hours ago";return Math.floor(sec/86400)+" days ago";}
 function showStatus(s){$("#profile-status").textContent=s;}
+function lastSeenLabel(value){
+ if(!value)return "Offline · last seen unknown";
+ const seconds=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));
+ if(seconds<60)return "Last seen "+seconds+" second"+(seconds===1?"":"s")+" ago";
+ if(seconds<3600){const n=Math.floor(seconds/60);return "Last seen "+n+" minute"+(n===1?"":"s")+" ago";}
+ if(seconds<86400){const n=Math.floor(seconds/3600);return "Last seen "+n+" hour"+(n===1?"":"s")+" ago";}
+ const days=Math.floor(seconds/86400);return "Last seen "+days+" day"+(days===1?"":"s")+" ago";
+}
+let presenceSnapshot=null;
+function paintPresence(){
+ const box=$("#profile-presence"),label=$("#profile-presence-label");if(!box||!label||!presenceSnapshot)return;
+ const online=presenceSnapshot.is_online===true;
+ box.classList.toggle("is-online",online);
+ label.textContent=online?"Online now":lastSeenLabel(presenceSnapshot.last_seen_at);
+}
+async function loadWalletPresence(){
+ const {data,error}=await supabase.rpc("yarnhub_get_profile_wallet_presence",{p_username:member.username});
+ if(error||!data){
+  $("#profile-credits").textContent="Unavailable";$("#profile-gold").textContent="Unavailable";
+  if(error)console.warn("Profile wallet/presence:",error.message);return;
+ }
+ $("#profile-credits").textContent=Number(data.credits||0).toLocaleString("en-NG");
+ $("#profile-gold").textContent=Number(data.gold_coins||0).toLocaleString("en-NG");
+ presenceSnapshot={is_online:data.is_online===true,last_seen_at:data.last_seen_at||null};
+ paintPresence();
+}
 
 const yarnHubAvatars=[
  ["baobab","🌳","#173d2c","#d5aa55"],["lion","🦁","#4a2b18","#e8b85d"],
@@ -182,7 +208,7 @@ async function boot(){
  privacySettings=payload.privacy_settings||{};profileAccess=payload;
  document.title=(member.display_name||member.username)+"'s Profile | YarnHub";
  $("#profile-title").textContent=(member.display_name||member.username)+"'s Profile";
- $("#profile-display-name").textContent=member.display_name||member.username;$("#profile-handle").textContent="@"+member.username;$("#profile-member-number").textContent="Member ID: "+(member.member_number??"—");$("#profile-where").textContent="YarnHub · "+(member.country||"Africa");
+ $("#profile-display-name").textContent=member.display_name||member.username;$("#profile-handle").textContent="@"+member.username;$("#profile-member-number").textContent="Member ID: "+(member.member_number==null?"—":"YH"+String(member.member_number).padStart(6,"0"));$("#profile-where").textContent="YarnHub · "+(member.country||"Africa");
  $("#profile-bio").textContent=member.bio||details.about_me||"";
  $("#profile-mood").textContent=details.mood?"Mood: "+details.mood:"";
  if(details.motto){$("#motto-section").hidden=false;$("#profile-motto-title").textContent=member.display_name||member.username;$("#profile-motto").textContent=details.motto;}
@@ -198,7 +224,7 @@ async function boot(){
  $("#profile-edit-area").hidden=!isOwner;
  if(isOwner){fillEditForm();renderPrivacySettings();}
  $("#guestbook-form").hidden=!viewer||isOwner;
- await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements()]);
+ await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements(),loadWalletPresence()]);\n setInterval(()=>{if(document.visibilityState==="visible")loadWalletPresence();},20000);
  if(isOwner){await rankHeartbeat();setInterval(()=>{if(document.visibilityState==="visible")rankHeartbeat();},60000);}
  $("#profile-info-list").replaceChildren();
  infoRow("Real Name",details.real_name);infoRow("City",details.city);infoRow("Country",member.country);infoRow("Likes",details.likes_text);infoRow("Dislikes",details.dislikes_text);infoRow("Good Habits",details.good_habits);infoRow("Bad Habits",details.bad_habits);infoRow("Music",details.music);infoRow("Sport",details.sport);infoRow("Profession",details.profession);infoRow("About Me",details.about_me||member.bio);
