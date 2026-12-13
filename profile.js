@@ -176,21 +176,64 @@ async function loadCounts(){
  ]);
  $("#stat-topics").textContent=topics.count??"—";$("#stat-replies").textContent=replies.count??"—";$("#stat-friends").textContent=friends.count??"—";$("#stat-likes").textContent=loves.count??0;$("#stat-love").textContent=loves.count??0;$("#stat-views").textContent=views.count??"Sign in to view";
 }
+let guestbookPage=0,activityPage=0;
+const PROFILE_PAGE_SIZE=10;
+function renderPager(boxId,page,hasMore,onPage){
+ let pager=document.getElementById(boxId);
+ if(!pager){pager=el("div","profile-pagination");pager.id=boxId;}
+ pager.replaceChildren();
+ if(page===0&&!hasMore){pager.hidden=true;return pager;}
+ pager.hidden=false;
+ const prev=el("button","profile-page-button","Previous");prev.type="button";prev.disabled=page===0;prev.addEventListener("click",()=>onPage(page-1));
+ const label=el("span","profile-page-label","Page "+(page+1));
+ const next=el("button","profile-page-button","Next");next.type="button";next.disabled=!hasMore;next.addEventListener("click",()=>onPage(page+1));
+ pager.append(prev,label,next);return pager;
+}
 async function loadGuestbook(){
- const box=$("#guestbook-entries");const {data,error}=await supabase.from("profile_guestbook").select("id,author_id,message,created_at").eq("profile_user_id",member.id).order("created_at",{ascending:false}).limit(20);
- box.replaceChildren();if(error){box.append(el("p","profile-empty","Guestbook is unavailable right now."));return;}
- if(!data?.length){box.append(el("p","profile-empty","No guestbook messages yet."));return;}
- const ids=[...new Set(data.map(x=>x.author_id))];const {data:authors}=await supabase.from("profiles").select("id,username,display_name").in("id",ids);const map=new Map((authors||[]).map(x=>[x.id,x]));
- data.forEach(row=>{const article=el("article","guestbook-entry"),author=map.get(row.author_id);const p=el("p","");const a=el("a","profile-text-link",author?.display_name||author?.username||"YarnHub member");a.href="profile.html?username="+encodeURIComponent(author?.username||"");p.append(a,document.createTextNode(": "+row.message));article.append(p,el("small","",relativeDate(row.created_at)));if(viewer?.id===member.id||viewer?.id===row.author_id){const del=el("button","guestbook-delete","Delete");del.type="button";del.addEventListener("click",async()=>{const {error}=await supabase.from("profile_guestbook").delete().eq("id",row.id);if(error)alert(error.message);else loadGuestbook();});article.append(del);}box.append(article);});
+ const box=$("#guestbook-entries"),offset=guestbookPage*PROFILE_PAGE_SIZE;
+ const {data,error}=await supabase.from("profile_guestbook").select("id,author_id,message,created_at").eq("profile_user_id",member.id).order("created_at",{ascending:false}).range(offset,offset+PROFILE_PAGE_SIZE);
+ box.replaceChildren();
+ if(error){box.append(el("p","profile-empty","Guestbook is unavailable right now."));return;}
+ const rows=data||[],hasMore=rows.length>PROFILE_PAGE_SIZE,visible=rows.slice(0,PROFILE_PAGE_SIZE);
+ if(!visible.length){box.append(el("p","profile-empty",guestbookPage?"No older guestbook messages.":"No guestbook messages yet."));}
+ const ids=[...new Set(visible.map(x=>x.author_id))];
+ const {data:authors}=ids.length?await supabase.from("profiles").select("id,username,display_name").in("id",ids):{data:[]};
+ const map=new Map((authors||[]).map(x=>[x.id,x]));
+ visible.forEach(row=>{
+  const article=el("article","guestbook-entry"),author=map.get(row.author_id),p=el("p","");
+  const a=el("a","profile-text-link",author?.display_name||author?.username||"YarnHub member");
+  if(author?.username){a.href="profile.html?username="+encodeURIComponent(author.username);}else{a.removeAttribute("href");}
+  p.append(a,document.createTextNode(": "+row.message));article.append(p,el("small","",relativeDate(row.created_at)));
+  if(viewer?.id===member.id||viewer?.id===row.author_id){
+   const del=el("button","guestbook-delete","Delete");del.type="button";
+   del.addEventListener("click",async()=>{del.disabled=true;const {error}=await supabase.from("profile_guestbook").delete().eq("id",row.id);if(error){del.disabled=false;alert(error.message);}else{await loadGuestbook();}});
+   article.append(del);
+  }
+  box.append(article);
+ });
+ const pager=renderPager("guestbook-pagination",guestbookPage,hasMore,next=>{guestbookPage=Math.max(0,next);loadGuestbook();});
+ box.after(pager);
 }
 async function loadActions(){
- const box=$("#profile-latest-actions");const [topics,replies]=await Promise.all([
-  supabase.from("forum_topics").select("id,title,created_at").eq("author_id",member.id).order("created_at",{ascending:false}).limit(8),
-  supabase.from("forum_replies").select("id,topic_id,body,created_at").eq("author_id",member.id).order("created_at",{ascending:false}).limit(8)
+ const box=$("#profile-latest-actions"),offset=activityPage*PROFILE_PAGE_SIZE,fetchCount=offset+PROFILE_PAGE_SIZE+1;
+ const [topics,replies]=await Promise.all([
+  supabase.from("forum_topics").select("id,title,created_at").eq("author_id",member.id).order("created_at",{ascending:false}).limit(fetchCount),
+  supabase.from("forum_replies").select("id,topic_id,body,created_at").eq("author_id",member.id).order("created_at",{ascending:false}).limit(fetchCount)
  ]);
- const rows=[...(topics.data||[]).map(x=>({...x,kind:"topic"})),...(replies.data||[]).map(x=>({...x,kind:"reply"}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,10);
- box.replaceChildren();if(!rows.length){box.append(el("p","profile-empty","No public forum activity yet."));return;}
- rows.forEach(row=>{const p=el("p","profile-action-row");const a=el("a","profile-text-link",row.kind==="topic"?"Created topic: "+row.title:"Replied: "+String(row.body||"").slice(0,100));a.href=row.kind==="topic"?"forum.html?topic="+row.id:"forum.html?topic="+row.topic_id;p.append(a,document.createTextNode(" · "+relativeDate(row.created_at)));box.append(p);});
+ box.replaceChildren();
+ if(topics.error||replies.error){box.append(el("p","profile-empty","Recent activity is unavailable right now."));return;}
+ const rows=[...(topics.data||[]).map(x=>({...x,kind:"topic"})),...(replies.data||[]).map(x=>({...x,kind:"reply"}))]
+  .sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ const visible=rows.slice(offset,offset+PROFILE_PAGE_SIZE),hasMore=rows.length>offset+PROFILE_PAGE_SIZE;
+ if(!visible.length){box.append(el("p","profile-empty",activityPage?"No older public forum activity.":"No public forum activity yet."));}
+ visible.forEach(row=>{
+  const p=el("p","profile-action-row");
+  const a=el("a","profile-text-link",row.kind==="topic"?"Created topic: "+row.title:"Replied: "+String(row.body||"").slice(0,100));
+  a.href=row.kind==="topic"?"forum.html?topic="+row.id:"forum.html?topic="+row.topic_id;
+  p.append(a,document.createTextNode(" · "+relativeDate(row.created_at)));box.append(p);
+ });
+ const pager=renderPager("activity-pagination",activityPage,hasMore,next=>{activityPage=Math.max(0,next);loadActions();});
+ box.after(pager);
 }
 async function loadReactions(){
  if(!viewer||isOwner){$("#profile-actions").hidden=isOwner;return;}
