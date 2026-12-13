@@ -38,6 +38,36 @@ async function loadStaff(){
       const {error:removeError}=await supabase.rpc("yarnhub_owner_remove_staff",{p_username:person.username});
       if(removeError){remove.disabled=false;window.alert("Could not remove staff: "+removeError.message);return;}
       await loadStaff();
+    });
+    actions.append(remove);card.append(details,actions);box.append(card);
+  });
+}
+$("#staff-form").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const username=$("#staff-userid").value.trim().toLowerCase();
+  const role=$("#staff-role").value;
+  const button=$("#appoint-staff");button.disabled=true;message("Checking member and saving staff role…");
+  const {data,error}=await supabase.rpc("yarnhub_owner_assign_staff",{p_username:username,p_role:role});
+  button.disabled=false;
+  if(error){message(error.message,true);return;}
+  message("@"+data.username+" has been appointed as "+data.role+".");
+  $("#staff-userid").value="";
+  await loadStaff();
+});
+$("#owner-logout").addEventListener("click",async()=>{
+  const button=$("#owner-logout");button.disabled=true;
+  try{
+    const {error}=await supabase.functions.invoke("bonus-credit",{body:{action:"logout"}});
+    if(error)throw error;
+    const {error:signOutError}=await supabase.auth.signOut();
+    if(signOutError)throw signOutError;
+    window.location.replace("index.html");
+  }catch(error){
+    console.error("YarnHub logout:",error);button.disabled=false;
+    window.alert("We could not reset your claim timers. Please check your connection and try again.");
+  }
+});
+await loadStaff();
 
 function autopostMessage(text,isError=false){
   const el=$("#autopost-status");el.textContent=text;el.classList.toggle("error",isError);
@@ -55,7 +85,6 @@ async function loadAutopost(){
   const {data,error}=await supabase.rpc("yarnhub_owner_forum_autopost_status");
   if(error){autopostMessage("Could not load automation status: "+error.message,true);return;}
   $("#autopost-state").textContent=data.enabled?"ACTIVE":"PAUSED";
-  $("#autopost-state").classList.toggle("owner-role",true);
   $("#autopost-toggle").textContent=data.enabled?"Pause automation":"Resume automation";
   $("#autopost-forums").textContent=String(data.forum_count??0);
   $("#autopost-today").textContent=String(data.today_count??0);
@@ -80,21 +109,3 @@ $("#autopost-run").addEventListener("click",async()=>{
   await loadAutopost();
 });
 await loadAutopost();
-    });
-    actions.append(remove);card.append(details,actions);box.append(card);
-  });
-}
-$("#staff-form").addEventListener("submit",async event=>{
-  event.preventDefault();
-  const username=$("#staff-userid").value.trim().toLowerCase();
-  const role=$("#staff-role").value;
-  const button=$("#appoint-staff");button.disabled=true;message("Checking member and saving staff role…");
-  const {data,error}=await supabase.rpc("yarnhub_owner_assign_staff",{p_username:username,p_role:role});
-  button.disabled=false;
-  if(error){message(error.message,true);return;}
-  message("@"+data.username+" has been appointed as "+data.role+".");
-  $("#staff-userid").value="";
-  await loadStaff();
-});
-$("#owner-logout").addEventListener("click",async()=>{const button=$("#owner-logout");button.disabled=true;try{const {error}=await supabase.functions.invoke("bonus-credit",{body:{action:"logout"}});if(error)throw error;const {error:signOutError}=await supabase.auth.signOut();if(signOutError)throw signOutError;window.location.replace("index.html");}catch(error){console.error("YarnHub logout:",error);button.disabled=false;window.alert("We could not reset your claim timers. Please check your connection and try again.");}});
-await loadStaff();
