@@ -13,6 +13,7 @@ $("#owner-display-name").textContent=profile?.display_name||profile?.username||"
 $("#owner-userid").textContent="@"+(profile?.username||"");
 $("#staff-management").hidden=false;
 $("#staff-list-card").hidden=false;
+$("#owner-autopost-card").hidden=false;
 function message(text,isError=false){const el=$("#staff-status");el.textContent=text;el.classList.toggle("error",isError);}
 function make(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e;}
 async function loadStaff(){
@@ -37,6 +38,48 @@ async function loadStaff(){
       const {error:removeError}=await supabase.rpc("yarnhub_owner_remove_staff",{p_username:person.username});
       if(removeError){remove.disabled=false;window.alert("Could not remove staff: "+removeError.message);return;}
       await loadStaff();
+
+function autopostMessage(text,isError=false){
+  const el=$("#autopost-status");el.textContent=text;el.classList.toggle("error",isError);
+}
+function renderAutopostHistory(rows){
+  const box=$("#autopost-history");box.replaceChildren();
+  if(!rows?.length){box.append(make("p","owner-muted","No automated posts recorded yet."));return;}
+  rows.forEach(item=>{
+    const row=make("article","owner-autopost-history-row");
+    row.append(make("strong","",item.title),make("small","",item.category+" · "+item.post_type+" · "+new Date(item.created_at).toLocaleString()));
+    box.append(row);
+  });
+}
+async function loadAutopost(){
+  const {data,error}=await supabase.rpc("yarnhub_owner_forum_autopost_status");
+  if(error){autopostMessage("Could not load automation status: "+error.message,true);return;}
+  $("#autopost-state").textContent=data.enabled?"ACTIVE":"PAUSED";
+  $("#autopost-state").classList.toggle("owner-role",true);
+  $("#autopost-toggle").textContent=data.enabled?"Pause automation":"Resume automation";
+  $("#autopost-forums").textContent=String(data.forum_count??0);
+  $("#autopost-today").textContent=String(data.today_count??0);
+  $("#autopost-last-run").textContent=data.last_run_at?new Date(data.last_run_at).toLocaleString():"Not yet run";
+  renderAutopostHistory(data.recent_posts||[]);
+}
+$("#autopost-toggle").addEventListener("click",async()=>{
+  const button=$("#autopost-toggle");button.disabled=true;
+  const next=$("#autopost-state").textContent!=="ACTIVE";
+  const {error}=await supabase.rpc("yarnhub_owner_set_forum_autopost_enabled",{p_enabled:next});
+  button.disabled=false;
+  if(error){autopostMessage(error.message,true);return;}
+  autopostMessage(next?"Daily forum posting has been enabled.":"Daily forum posting is paused.");
+  await loadAutopost();
+});
+$("#autopost-run").addEventListener("click",async()=>{
+  const button=$("#autopost-run");button.disabled=true;autopostMessage("Checking today's forum posts…");
+  const {data,error}=await supabase.rpc("yarnhub_owner_run_forum_autopost");
+  button.disabled=false;
+  if(error){autopostMessage(error.message,true);return;}
+  autopostMessage(data.status==="paused"?"Automation is paused. Resume it before running.":data.created+" new posts published; "+data.skipped+" already completed or skipped.");
+  await loadAutopost();
+});
+await loadAutopost();
     });
     actions.append(remove);card.append(details,actions);box.append(card);
   });
