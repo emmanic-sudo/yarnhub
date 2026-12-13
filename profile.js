@@ -202,7 +202,13 @@ async function boot(){
  if(!username){$("#profile-display-name").textContent="Member not found";$("#profile-status").textContent="No UserID was provided.";return;}
  const {data:{session}}=await supabase.auth.getSession();viewer=session?.user||null;
  const {data:payload,error}=await supabase.rpc("yarnhub_get_member_profile",{p_username:username});
- if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not found";$("#profile-status").textContent=error?.message||"This member profile could not be found.";return;}
+ if(payload?.private_account){
+  document.title="Private Account | YarnHub";
+  const shell=document.querySelector(".profile-shell");
+  shell.innerHTML='<header class="member-top"><a class="member-brand" href="dashboard.html">Yarn<span>Hub</span></a><nav class="member-nav"><a href="dashboard.html">Home</a><a href="forum.html">Forum</a></nav></header><section class="profile-titlebar"><h1>Private Account</h1><p>YarnHub account privacy</p></section><section class="profile-card" style="margin:18px;padding:22px;text-align:center"><div style="font-size:2rem" aria-hidden="true">🔒</div><h2>Private Account</h2><p>This account is reserved for YarnHub Owner use.</p><a class="profile-save" href="dashboard.html" style="display:inline-block;text-decoration:none;padding:10px 16px;border-radius:7px">Return to YarnHub</a></section>';
+  return;
+}
+if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not found";$("#profile-status").textContent=error?.message||"This member profile could not be found.";return;}
  member=payload.profile;isOwner=payload.is_owner===true;details=payload.details||{};
  const ownerTitle=$("#profile-owner-title");ownerTitle.hidden=member.platform_role!=="owner";
  privacySettings=payload.privacy_settings||{};profileAccess=payload;
