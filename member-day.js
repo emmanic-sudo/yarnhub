@@ -4,6 +4,7 @@ const $=s=>document.querySelector(s);
 const {data:{session}}=await supabase.auth.getSession();
 if(!session){window.location.replace("index.html");throw new Error("Sign in required");}
 
+let lastLagosDate=null;
 const lagosParts=()=>{
  const parts=new Intl.DateTimeFormat("en-GB",{
   timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit",
@@ -17,6 +18,9 @@ function updateLagosClock(){
   timeZone:"Africa/Lagos",weekday:"short",day:"2-digit",month:"short",year:"numeric",
   hour:"2-digit",minute:"2-digit",hourCycle:"h23"
  }).format(new Date())+" WAT";
+ const todayKey=p.year+"-"+p.month+"-"+p.day;
+ if(lastLagosDate!==null && todayKey!==lastLagosDate) loadPage(1);
+ lastLagosDate=todayKey;
  const nextMidnight=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+1)-60*60*1000;
  let seconds=Math.max(0,Math.floor((nextMidnight-Date.now())/1000));
  const h=String(Math.floor(seconds/3600)).padStart(2,"0");
