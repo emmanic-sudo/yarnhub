@@ -3,7 +3,31 @@ import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
 const $=s=>document.querySelector(s);
 const {data:{session}}=await supabase.auth.getSession();
 if(!session){window.location.replace("index.html");throw new Error("Sign in required");}
-$("#member-date").textContent=new Intl.DateTimeFormat(undefined,{weekday:"short",day:"2-digit",month:"short",year:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date());
+
+const lagosParts=()=>{
+ const parts=new Intl.DateTimeFormat("en-GB",{
+  timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit",
+  weekday:"short",hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+ }).formatToParts(new Date());
+ return Object.fromEntries(parts.map(p=>[p.type,p.value]));
+};
+function updateLagosClock(){
+ const p=lagosParts();
+ $("#member-date").textContent=new Intl.DateTimeFormat("en-GB",{
+  timeZone:"Africa/Lagos",weekday:"short",day:"2-digit",month:"short",year:"numeric",
+  hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+ }).format(new Date())+" WAT";
+ const nextMidnight=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+1)-60*60*1000;
+ let seconds=Math.max(0,Math.floor((nextMidnight-Date.now())/1000));
+ const h=String(Math.floor(seconds/3600)).padStart(2,"0");
+ const m=String(Math.floor((seconds%3600)/60)).padStart(2,"0");
+ const s=String(seconds%60).padStart(2,"0");
+ const el=$("#member-day-reset-countdown");
+ if(el) el.textContent="Daily reset in "+h+":"+m+":"+s+" · 12:00 AM WAT";
+}
+updateLagosClock();
+setInterval(updateLagosClock,1000);
+
 let currentPage=1,totalPages=1;
 async function loadPage(page=1){
  const list=$("#member-day-leaderboard"),pager=$("#member-day-pagination");
@@ -24,7 +48,7 @@ async function loadPage(page=1){
   const item=document.createElement("div");item.className="member-day-row";
   const rank=document.createElement("b");rank.className="member-day-rank";rank.textContent=Number(row.rank)+".";
   const name=document.createElement("a");name.className="member-day-name";name.href="profile.html?username="+encodeURIComponent(row.username);name.textContent=row.username;
-  const points=document.createElement("b");points.className="member-day-points";points.textContent="Point: "+Number(row.total_points);
+  const points=document.createElement("b");points.className="member-day-points";points.textContent="Points: "+Number(row.total_points);
   item.append(rank,name,points);list.append(item);
  });
  pager.hidden=false;$("#member-day-page-label").textContent=currentPage+"/"+totalPages;
