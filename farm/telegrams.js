@@ -59,7 +59,6 @@ async function sendTelegram(event){
 async function load(){
  const {data:{session},error:se}=await supabase.auth.getSession();if(se)throw se;if(!session){location.replace("../index.html");return;}
  const {error:expireError}=await supabase.rpc("yarnhub_expire_farm_telegrams");if(expireError)throw expireError;
- await loadSendablePlots(session.user.id);
  const {data:rows,error}=await supabase.from("yarnhub_farm_telegrams").select("id,sender_user_id,recipient_user_id,plot_id,crop_key,fp_amount,status,created_at,expires_at").or("sender_user_id.eq."+session.user.id+",recipient_user_id.eq."+session.user.id).order("created_at",{ascending:false});
  if(error)throw error;
  const ids=[...new Set((rows||[]).flatMap(t=>[t.sender_user_id,t.recipient_user_id]))];
@@ -72,5 +71,4 @@ async function load(){
  incoming.forEach(t=>inbox.append(card(t,byId.get(t.sender_user_id),true)));
  outgoing.forEach(t=>outbox.append(card(t,byId.get(t.recipient_user_id),false)));
 }
-$("#telegram-send-form").addEventListener("submit",sendTelegram);
 load().catch(e=>{say(e.message||"Could not load Telegrams.",true);console.error("Farm Telegrams:",e);});
