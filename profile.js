@@ -228,7 +228,8 @@ async function boot(){
  $("#site-profile-links").hidden=!isOwner;
  if(isOwner){fillEditForm();renderPrivacySettings();}
  $("#guestbook-form").hidden=!viewer||isOwner;
- await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements(),loadWalletPresence()]);\n setInterval(()=>{if(document.visibilityState==="visible")loadWalletPresence();},20000);
+ await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements(),loadWalletPresence()]);
+ setInterval(()=>{if(document.visibilityState==="visible")loadWalletPresence();},20000);
  if(isOwner){await rankHeartbeat();setInterval(()=>{if(document.visibilityState==="visible")rankHeartbeat();},60000);}
  $("#profile-info-list").replaceChildren();
  infoRow("Real Name",details.real_name);infoRow("City",details.city);infoRow("Country",member.country);infoRow("Likes",details.likes_text);infoRow("Dislikes",details.dislikes_text);infoRow("Good Habits",details.good_habits);infoRow("Bad Habits",details.bad_habits);infoRow("Music",details.music);infoRow("Sport",details.sport);infoRow("Profession",details.profession);infoRow("About Me",details.about_me||member.bio);
