@@ -8,12 +8,13 @@
   <style>
     .member-day-page{max-width:620px;margin:14px auto;padding:14px}
     .member-day-page h2{font-size:1.05rem;margin:0 0 10px}
+    .member-day-reset{margin:0 0 12px;padding:10px 12px;border:1px solid #806c3c;border-radius:9px;background:#17271f;color:#f1d58a;font-size:.88rem;font-weight:800;text-align:center}
     .member-day-list{display:grid;gap:5px;margin:8px 0}
-    .member-day-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;border:1px solid #315342;border-radius:8px;background:#0b2118!important;color:#f4f0df!important}\n    .member-day-rank{color:#e8c36e!important}\n    .member-day-name,.member-day-name:visited{color:#fff3d0!important}\n    .member-day-name:hover,.member-day-name:focus{color:#e8c36e!important}\n    .member-day-points{color:#9fe0b3!important;font-weight:700}
-    .member-day-rank{flex:0 0 22px;color:var(--muted);font-size:.84rem}
-    .member-day-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);text-decoration:none;font-weight:800;font-size:1rem}
-    .member-day-name:hover{color:var(--accent);text-decoration:underline}
-    .member-day-points{white-space:nowrap;color:var(--green);font-size:.88rem}
+    .member-day-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;border:1px solid #315342;border-radius:8px;background:#0b2118!important;color:#f4f0df!important}
+    .member-day-rank{flex:0 0 22px;color:#e8c36e!important;font-size:.84rem}
+    .member-day-name,.member-day-name:visited{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff3d0!important;text-decoration:none;font-weight:800;font-size:1rem}
+    .member-day-name:hover,.member-day-name:focus{color:#e8c36e!important;text-decoration:underline}
+    .member-day-points{white-space:nowrap;color:#9fe0b3!important;font-size:.88rem;font-weight:700}
     .member-day-pagination{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}
     .member-day-pagination button,.member-day-jump button{border:1px solid var(--line);border-radius:7px;padding:6px 10px;background:#183328;color:var(--text);font:inherit;cursor:pointer}
     .member-day-pagination button:disabled{opacity:.4;cursor:not-allowed}
@@ -33,7 +34,8 @@
       <nav class="member-nav"><a href="dashboard.html">Home</a></nav>
     </header>
     <section class="hub-section member-day-page">
-      <h2>Member of the day</h2>
+      <h2>Member of the Day</h2>
+      <div id="member-day-reset-countdown" class="member-day-reset">Daily reset in --:--:-- · 12:00 AM WAT</div>
       <div id="member-day-leaderboard" class="member-day-list"><p class="empty-feed">Loading…</p></div>
       <div id="member-day-pagination" class="member-day-pagination" hidden>
         <button id="member-day-prev" type="button" disabled>« Previous</button>
@@ -41,10 +43,10 @@
         <button id="member-day-next" type="button">Next »</button>
       </div>
       <div class="member-day-jump"><label for="member-day-jump-input">Jump to page:</label><input id="member-day-jump-input" type="number" min="1" value="1"><button id="member-day-jump-button" type="button">Go</button></div>
-      <details class="member-day-how"><summary>How to earn points</summary><p>Claim 200 Credits = 3 points.</p><p>Claim 3 Gold Coins = 2 points.</p><p>Successfully sell a crop = 5 points.</p><p>Animal sales do not earn Member of the Day points.</p><p>Credit and Gold Coin claims each have a 30-minute cooldown.</p></details>
+      <details class="member-day-how"><summary>How to earn points</summary><p>Claim 200 Credits = 3 points.</p><p>Claim 3 Gold Coins = 2 points.</p><p>Successfully sell a crop = 5 points.</p><p>Animal sales do not earn Member of the Day points.</p><p>Credit and Gold Coin claims each have a 30-minute cooldown.</p><p>Daily competition resets at midnight Nigeria time (WAT).</p></details>
       <a class="member-day-home" href="dashboard.html">Home</a>
     </section>
   </main>
-  <script type="module" src="member-day.js?v=20261212-leaderboard-3"></script>
+  <script type="module" src="member-day.js?v=20261214-lagos-reset1"></script>
 </body>
 </html>
