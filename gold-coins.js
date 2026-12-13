@@ -39,3 +39,17 @@ document.querySelectorAll(".vip-buy-button").forEach(btn=>btn.addEventListener("
 renewToggle.addEventListener("change",async()=>{renewToggle.disabled=true;try{const {data,error}=await supabase.rpc("yarnhub_set_vip_auto_renew",{p_enabled:renewToggle.checked});if(error)throw error;const r=Array.isArray(data)?data[0]:data;renewMessage.textContent=r?.message||"Renewal preference updated.";await loadVip();}catch(e){renewMessage.textContent=e.message||"Could not update renewal setting.";await loadVip();}});
 $("#vip-gift-button").addEventListener("click",async()=>{const username=$("#vip-gift-user").value.trim(),plan=$("#vip-gift-plan").value,btn=$("#vip-gift-button"),msg=$("#vip-gift-status");if(!username){msg.textContent="Enter the recipient's UserID.";return;}if(!confirm("Send this VIP membership gift to "+username+"? Gold Coins will be deducted from your wallet."))return;btn.disabled=true;msg.textContent="Sending VIP gift…";try{const {data,error}=await supabase.rpc("yarnhub_gift_vip",{p_recipient_username:username,p_plan_code:plan});if(error)throw error;const r=Array.isArray(data)?data[0]:data;msg.textContent=r?.message||"Gift request completed.";if(r?.ok){$("#vip-gift-user").value="";await refreshStatus();await loadHistory();}}catch(e){msg.textContent=e.message||"Could not send the VIP gift.";}finally{btn.disabled=false;}});
 await loadVip();
+
+
+// Gold Coin area: compact internal pages keep each feature easy to find.
+const goldPageTabs=[...document.querySelectorAll("[data-gold-page]")];
+const goldPagePanels=[...document.querySelectorAll(".gold-subpage")];
+function showGoldPage(page,updateHash=true){
+ const allowed=["overview","premium","gifts","activity"];
+ const selected=allowed.includes(page)?page:"overview";
+ goldPageTabs.forEach(tab=>{const active=tab.dataset.goldPage===selected;tab.classList.toggle("is-active",active);tab.setAttribute("aria-selected",String(active));});
+ goldPagePanels.forEach(panel=>{panel.hidden=panel.id!=="gold-page-"+selected;});
+ if(updateHash&&location.hash!=="#"+selected)history.replaceState(null,"","#"+selected);
+}
+goldPageTabs.forEach(tab=>tab.addEventListener("click",()=>showGoldPage(tab.dataset.goldPage)));
+showGoldPage(location.hash.slice(1)||"overview",false);
