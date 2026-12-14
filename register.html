@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1714">
+  <meta name="description" content="Create your YarnHub account and join the community.">
+  <title>Create your YarnHub account</title>
+  <link rel="stylesheet" href="styles.css?v=20261214-dedicated-register">
+  <style>
+    .register-page{min-height:100dvh;display:flex;flex-direction:column}
+    .register-header{width:100%;max-width:980px;margin:0 auto;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+    .register-main{width:min(620px,calc(100% - 28px));margin:34px auto 50px;flex:1}
+    .register-hero{text-align:center;margin:0 auto 24px}
+    .register-hero h1{font-size:clamp(2rem,7vw,3rem);line-height:1.08;letter-spacing:-.05em;margin:0}
+    .register-hero p:last-child{color:var(--muted);margin:10px auto 0;max-width:470px}
+    .register-card{background:linear-gradient(145deg,#172a23,#102019);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,4vw,30px);box-shadow:0 18px 55px #0003}
+    .register-card h2{margin:0 0 5px;font-size:1.35rem}
+    .register-card .form-hint{color:var(--muted);font-size:.84rem;margin:0 0 18px}
+    .register-card form{display:grid;gap:9px}
+    .register-card label:not(.terms-accept){font-size:.88rem;color:#d7e2da;margin-top:5px}
+    .register-card input:not([type=checkbox]),.register-card select{width:100%;min-height:48px;padding:12px 14px;border:1px solid #385348;border-radius:11px;background:#0b1914;color:var(--text);font:inherit}
+    .register-card input:focus,.register-card select:focus{outline:2px solid var(--green);outline-offset:1px}
+    .register-card .terms-accept{display:flex;align-items:flex-start;gap:11px;padding:13px;margin:10px 0 5px;border:1px solid #496b57;border-radius:11px;background:#0b1914;color:#e8f0e8;font-size:.86rem;line-height:1.5;cursor:pointer}
+    .register-card .terms-accept input{appearance:auto;-webkit-appearance:checkbox;flex:0 0 22px;width:22px;height:22px;margin:1px 0 0;accent-color:#e8c36e}
+    .register-card .terms-accept a{color:#e8c36e;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+    .register-card .button{width:100%;min-height:50px;margin-top:5px}
+    .register-login{text-align:center;color:var(--muted);font-size:.9rem;margin:18px 0 0}
+    .register-login a{color:var(--green);font-weight:800;text-decoration:none}
+    .auth-message{min-height:1.4em;margin:12px 0 0}
+    @media(max-width:480px){.register-header{padding:14px}.register-main{margin-top:22px}.register-card{border-radius:15px}}
+  </style>
+</head>
+<body class="register-page">
+  <header class="register-header">
+    <a class="brand" href="index.html" aria-label="YarnHub home"><span class="brand-mark">Y</span><span>Yarn<span class="brand-accent">Hub</span></span></a>
+    <a class="login-return" href="index.html" style="color:var(--green);text-decoration:none;font-weight:750">Already a member? Login</a>
+  </header>
+  <main class="register-main">
+    <section class="register-hero">
+      <p class="eyebrow">JOIN THE COMMUNITY</p>
+      <h1>Create your YarnHub account</h1>
+      <p>Set up your profile and connect with people across Africa.</p>
+    </section>
+    <section class="register-card" aria-labelledby="register-title">
+      <h2 id="register-title">Your account details</h2>
+      <p class="form-hint">Choose your own UserID. Your password must contain at least 6 characters.</p>
+  <form id="register-form">
+    <p class="form-hint">Use lowercase letters, numbers, - and _ only for your UserID and password.</p>
+    <label for="reg-username">Nickname / UserID</label>
+    <input id="reg-username" name="username" autocomplete="username" placeholder="Choose your own UserID" minlength="4" maxlength="20" pattern="[a-z][a-z0-9_-]{3,19}" title="Start with a letter; use lowercase a-z, 0-9, - or _." required>
+    <label for="reg-password">Password</label>
+    <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" pattern="[a-z0-9_-]{6,}" required>
+    <label for="reg-password-again">Password Again</label>
+    <input id="reg-password-again" name="password_again" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="6" pattern="[a-z0-9_-]{6,}" required>
+    <label for="reg-birthday">Birthday (YYYY-MM-DD)</label>
+    <input id="reg-birthday" name="birthday" type="date" required>
+    <label for="reg-sex">Sex</label>
+    <select id="reg-sex" name="sex" required><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Prefer not to say">Prefer not to say</option></select>
+    <label for="reg-country">Country</label>
+    <select id="reg-country" name="country" required>
+      <option value="">Select your African country</option>
+      <option>Algeria</option><option>Angola</option><option>Benin</option><option>Botswana</option><option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cameroon</option><option>Central African Republic</option><option>Chad</option><option>Comoros</option><option>Democratic Republic of the Congo</option><option>Republic of the Congo</option><option>Côte d’Ivoire</option><option>Djibouti</option><option>Egypt</option><option>Equatorial Guinea</option><option>Eritrea</option><option>Eswatini</option><option>Ethiopia</option><option>Gabon</option><option>Gambia</option><option>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option><option>Kenya</option><option>Lesotho</option><option>Liberia</option><option>Libya</option><option>Madagascar</option><option>Malawi</option><option>Mali</option><option>Mauritania</option><option>Mauritius</option><option>Morocco</option><option>Mozambique</option><option>Namibia</option><option>Niger</option><option>Nigeria</option><option>Rwanda</option><option>São Tomé and Príncipe</option><option>Senegal</option><option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option><option>South Africa</option><option>South Sudan</option><option>Sudan</option><option>Tanzania</option><option>Togo</option><option>Tunisia</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option><option>Other African country</option>
+    </select>
+    <label for="reg-location">Location (e.g. Lagos)</label>
+    <input id="reg-location" name="location" placeholder="Your city or town" required maxlength="80">
+    <label for="reg-email">Email</label>
+    <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="Your email address" required>
+    <label for="reg-language">Site Language</label>
+    <select id="reg-language" name="site_language" required><option value="English" selected>English</option></select>
+    <label for="reg-referred">Referred by (if none leave blank)</label>
+    <input id="reg-referred" name="referred_by" placeholder="Referrer's YarnHub Nickname" maxlength="40">
+    <label class="terms-accept" for="reg-terms"><input id="reg-terms" name="terms_accepted" type="checkbox" value="yes" required><span>I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
+    <button class="button primary" type="submit">Create my account</button>
+    <p class="form-hint">Email is for account recovery, not login. Log in with your UserID and password.</p>
+  </form>
+      <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
+      <p class="register-login">Already have an account? <a href="index.html">Sign in</a></p>
+    </section>
+  </main>
+  <footer><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:hello@yarnhub.example">Contact</a><p>© <span id="year"></span> YarnHub. Africa connects here.</p></footer>
+  <script type="module" src="register.js?v=20261214-dedicated-register"></script>
+</body>
+</html>
