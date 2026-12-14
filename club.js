@@ -28,10 +28,10 @@ async function boot(){
  const isOwner=club.owner_id===user.id;
  const leave=$("membership-action");leave.hidden=false;leave.textContent=isOwner?"Club Owner":"Leave Club";leave.className=isOwner?"btn alt":"btn danger";leave.disabled=isOwner;
  if(!isOwner)leave.onclick=async()=>{if(!confirm("Leave this club?"))return;leave.disabled=true;const {error}=await supabase.rpc("yarnhub_club_leave",{p_club_id:clubId});if(error){msg("page-status",error.message,true);leave.disabled=false;return}location.href="yarnhub-clubs.html"};
- await Promise.all([loadTopics(),loadPosts(),loadAnnouncements(),renderMembers(isOwner)]);
+ await Promise.all([loadTopics(),loadPosts(),loadAnnouncements(),renderMembers(isOwner),loadTopicAllowance()]);
  if(isOwner){$("announcement-form").hidden=false;$("announcement-cost").textContent="200 Credits × "+members.length+" active members = "+fmt(members.length*200)+" Credits";}
 }
-function memberName(id){const p=profiles.get(id);return p?.display_name||p?.username||"YarnHub member"}
+async function loadTopicAllowance(){const {data,error}=await supabase.rpc("yarnhub_club_topic_allowance");if(error){$("topic-price").textContent="Topic pricing is checked securely when publishing.";return}const left=data.lower_price_topics_remaining;const cost=data.next_topic_cost;$("topic-price").textContent=left>0?left+" lower-price topic"+(left===1?"":"s")+" left this month · "+fmt(cost)+" Credits each":"Monthly allowance used · next topic costs "+fmt(cost)+" Credits";}\nfunction memberName(id){const p=profiles.get(id);return p?.display_name||p?.username||"YarnHub member"}
 async function loadTopics(){
  const r=await supabase.from("yarnhub_club_topics").select("*").eq("club_id",clubId).order("created_at",{ascending:false}).limit(50);if(r.error)throw r.error;topicRows=r.data||[];
  const ids=topicRows.map(t=>t.author_id);const more=[...new Set(ids.filter(x=>!profiles.has(x)))];
