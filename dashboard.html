@@ -27,7 +27,22 @@ a{color:var(--fresh-gold)}button{font:inherit}
 .fresh-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.fresh-stat{padding:11px;text-align:center;border:1px solid var(--fresh-line);border-radius:10px;background:#0e1d17}.fresh-stat strong{display:block;color:var(--fresh-gold);font-size:1.25rem}.fresh-stat span{font-size:.75rem;color:var(--fresh-muted)}
 .fresh-quote{margin:0;padding:12px;background:#142a21;border:1px solid #365344;border-radius:9px;color:#e3ece5}
 .fresh-footer{padding:12px 10px;text-align:center;background:#103d31;color:#d4e3d8;font-size:.68rem;line-height:1.7}.fresh-footer a,.fresh-footer button{color:var(--fresh-gold);margin:0 4px;font-size:.68rem;text-decoration:none}.fresh-footer button{border:0;background:transparent;cursor:pointer}.fresh-footer a:hover,.fresh-footer button:hover{text-decoration:underline}.fresh-newest-link{color:var(--fresh-gold);text-decoration:none;font-weight:800}
-.fresh-owner{display:none}.fresh-section[aria-busy=true]{opacity:.92}
+.fresh-owner{display:none}
+.fresh-section#fresh-stats-section{padding-bottom:9px}
+.fresh-section#fresh-stats-section h2,.fresh-community h2,.fresh-owner h2{font-size:.88rem;letter-spacing:.01em}
+.fresh-stats{gap:6px}
+.fresh-stat{padding:8px 6px;border-radius:8px}
+.fresh-stat strong{font-size:1.05rem;line-height:1.25}
+.fresh-stat span{font-size:.68rem}
+.fresh-community{padding-top:9px!important;padding-bottom:9px!important}
+.fresh-community-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;color:var(--fresh-muted);font-size:.76rem;line-height:1.4}
+.fresh-community-line strong{color:#dce9df;font-size:.74rem;font-weight:650}
+.fresh-newest-link{font-size:.76rem;font-weight:700}
+.fresh-owner{padding-top:9px!important;padding-bottom:9px!important}
+.fresh-owner-link{display:inline-block;font-size:.78rem;font-weight:750;text-decoration:none}
+.fresh-footer{font-size:.64rem;line-height:1.5;padding:9px 8px}
+.fresh-footer a,.fresh-footer button{font-size:.64rem;margin:0 3px}
+.fresh-section[aria-busy=true]{opacity:.92}
 @media(max-width:560px){.fresh-shell{width:calc(100% - 12px);margin:7px auto 20px;border-radius:12px}.fresh-header{padding:13px}.fresh-nav{gap:5px}.fresh-nav a{font-size:.76rem;padding:6px 7px}.fresh-section{margin:9px;padding:0 9px 11px}.fresh-section h2{margin:0 -9px 9px}.fresh-welcome{margin:9px}.fresh-highlight{margin:9px}.fresh-menu{grid-template-columns:1fr 1fr}.fresh-wallet{gap:7px}.fresh-wallet-card{padding:9px}.fresh-shout-head{align-items:flex-start;flex-direction:column}.fresh-shout time{white-space:normal}}
 </style>
 <style id="fresh-compact-shoutbox">
@@ -84,8 +99,8 @@ a{color:var(--fresh-gold)}button{font:inherit}
  <a class="fresh-stat" href="member-directory.html?type=staff"><strong id="fresh-staff">—</strong><span>Staff</span></a>
  <a class="fresh-stat" href="member-directory.html?type=vip"><strong id="fresh-vip">—</strong><span>VIP</span></a>
 </div></section>
-<section class="fresh-section"><h2>Subscribe Us On YouTube!</h2><p class="fresh-subtle">Newest member: <a class="fresh-newest-link" id="fresh-newest" href="new-members.html">View newest member »</a></p></section>
-<section class="fresh-section fresh-owner" id="fresh-owner"><h2>Owner Control Panel</h2><a href="owner.html">Open Owner Control Panel »</a></section>
+<section class="fresh-section fresh-community"><h2>Community</h2><p class="fresh-community-line"><strong>Newest member</strong><a class="fresh-newest-link" id="fresh-newest" href="new-members.html">View newest member »</a></p></section>
+<section class="fresh-section fresh-owner" id="fresh-owner"><h2>Owner Control Panel</h2><a class="fresh-owner-link" href="owner.html">Open Owner Control Panel »</a></section>
 <footer class="fresh-footer" aria-label="Quick links"><a href="dashboard.html">Home</a><span>·</span><a href="help.html">Help</a><span>·</span><a href="settings.html">Settings</a><span>·</span><a href="stats.html">Stats</a><span>·</span><button id="fresh-logout" type="button">Logout</button></footer>
 </main>
 <script type="module" src="dashboard-fresh.js?v=20261212-shoutbox-authors-actions-2"></script>
