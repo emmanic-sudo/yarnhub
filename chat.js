@@ -3,7 +3,8 @@ import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s);
 const roomSlug=document.body.dataset.room||"jack-n-mate";
 let session,profile,role="member",chatChannel,presenceChannel,roomMessages=[],roundPoll,clockPoll,activeEndsAt=null,lastSettledRound="",presenceHeartbeat,lastActivity=Date.now();
-let knownPresenceIds=null;
+let knownPresenceIds=null,nicknameColors=new Map();
+async function loadNicknameColors(ids){const list=[...new Set((ids||[]).filter(Boolean))];if(!list.length)return;const {data,error}=await supabase.rpc("yarnhub_get_nickname_colors",{p_user_ids:list});if(!error)(data||[]).forEach(x=>nicknameColors.set(x.user_id,x.nickname_color));}
 let lastJackmateStatus=null;
 let lastObservedRoundId=null;
 const fmt=n=>Number(n||0).toLocaleString();
@@ -70,8 +71,8 @@ async function enterRoom(){
  if(error){setStatus("Room unavailable",true);notice(error.message);return;}
  await loadMessages();
  chatChannel=supabase.channel("game-room-messages-"+roomSlug)
-  .on("postgres_changes",{event:"INSERT",schema:"public",table:"game_room_messages",filter:"room_slug=eq."+roomSlug},payload=>{
-   if(new Date(payload.new.expires_at).getTime()>Date.now())appendMessage(payload.new);
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"game_room_messages",filter:"room_slug=eq."+roomSlug},async payload=>{
+   if(new Date(payload.new.expires_at).getTime()>Date.now()){await loadNicknameColors([payload.new.user_id]);appendMessage(payload.new);}
   }).subscribe(status=>setStatus(status==="SUBSCRIBED"?"Live chat":status,status==="CHANNEL_ERROR"));
  presenceChannel=supabase.channel("presence-"+roomSlug,{config:{presence:{key:session.user.id}}});
  presenceChannel.on("presence",{event:"sync"},handlePresenceSync).subscribe(async status=>{
@@ -91,7 +92,7 @@ async function loadMessages(){
   .eq("room_slug",roomSlug).gt("expires_at",new Date().toISOString())
   .order("created_at",{ascending:true}).limit(60);
  if(error){notice("Could not load room messages.");console.warn(error);return;}
- $("#room-messages").replaceChildren();roomMessages=[];(data||[]).forEach(appendMessage);
+ $("#room-messages").replaceChildren();roomMessages=[];await loadNicknameColors((data||[]).map(x=>x.user_id));(data||[]).forEach(appendMessage);
 }
 function appendMessage(m){
  if(m.room_slug!==roomSlug||new Date(m.expires_at).getTime()<=Date.now())return;
@@ -100,7 +101,7 @@ function appendMessage(m){
  const box=$("#room-messages");if(box.querySelector(".jm-empty"))box.replaceChildren();
  const el=document.createElement("article");el.className="jm-message"+(m.is_system?" system":"");
  const head=document.createElement("div");head.className="jm-message-head";
- const name=document.createElement("strong");name.textContent=m.is_system?"*System*":m.author_name||"Member";
+ const name=document.createElement("strong");name.textContent=m.is_system?"*System*":m.author_name||"Member";if(m.user_id&&nicknameColors.has(m.user_id))name.style.color=nicknameColors.get(m.user_id);
  const time=document.createElement("time");time.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
  head.append(name,time);const body=document.createElement("p");body.textContent=m.body||"";
  el.append(head,body);box.append(el);box.scrollTop=box.scrollHeight;
@@ -142,7 +143,7 @@ function renderPresence(){
  $("#room-online-count").textContent=members.length+" online";
  const list=$("#room-members");if(!list)return;list.replaceChildren();
  if(!members.length){list.textContent="No one else is here yet.";return;}
- members.forEach(m=>{const chip=document.createElement("span");chip.className="jm-member-chip";chip.textContent=m.display_name||m.username;list.append(chip);});
+ loadNicknameColors(members.map(m=>m.user_id)).then(()=>{members.forEach(m=>{const chip=document.createElement("span");chip.className="jm-member-chip";chip.textContent=m.display_name||m.username;if(nicknameColors.has(m.user_id))chip.style.color=nicknameColors.get(m.user_id);list.append(chip);});});
 }
 $("#room-chat-form")?.addEventListener("submit",async e=>{
  e.preventDefault();const input=$("#room-chat-input"),body=input.value.trim();if(!body)return;
