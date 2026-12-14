@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
+import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
 const $=s=>document.querySelector(s),params=new URLSearchParams(location.search),requested=(params.get("username")||"").trim().toLowerCase();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ago=value=>{const n=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));if(n<60)return "Just now";if(n<3600)return Math.floor(n/60)+"m ago";if(n<86400)return Math.floor(n/3600)+"h ago";return new Date(value).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"});};
