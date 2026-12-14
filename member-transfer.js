@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
+import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s);
 const params=new URLSearchParams(location.search);
 const target=(params.get("username")||"").trim().toLowerCase();
