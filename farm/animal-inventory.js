@@ -1,4 +1,4 @@
-import { supabase } from "../yarnhub-client.js?v=20261212-farm";
+import { supabase } from "../yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s),fmt=n=>new Intl.NumberFormat("en-NG").format(Number(n||0));
 let state=null,busy=false;
 async function load(){const {data,error}=await supabase.rpc("yarnhub_get_my_animal_farm");if(error)throw error;state=data;render();}
