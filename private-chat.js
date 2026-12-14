@@ -98,6 +98,9 @@ async function boot(){
  const peerId=c.user_one===user.id?c.user_two:c.user_one;
  const {data:p,error:profileError}=await supabase.from("profiles").select("id,username,display_name,avatar_url").eq("id",peerId).maybeSingle();
  if(profileError||!p){$("#chat-messages").innerHTML='<p class="yh-chat-error">Member details are unavailable.</p>';return;}peer=p;
+ window.yarnhubActivityContext={page:"private_chat",conversationId:conversation.id};
+ const {error:activityError}=await supabase.rpc("yarnhub_set_member_activity",{p_page:"private_chat",p_conversation_id:conversation.id});
+ if(activityError)console.warn("YarnHub chat activity:",activityError.message);
  const name=p.display_name||p.username||"YarnHub member";
  $("#peer-name").textContent=name;$("#peer-avatar").textContent=initials(name);document.title=name+" · YarnHub Chat";
  if(p.avatar_url){$("#peer-avatar").style.backgroundImage="url('"+p.avatar_url.replace(/'/g,"%27")+"')";$("#peer-avatar").classList.add("has-photo");}
