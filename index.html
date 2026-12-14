@@ -76,6 +76,7 @@ body.member-page .dashboard{display:block;width:min(760px,calc(100% - 24px));mar
         <select id="reg-language" name="site_language" required><option value="English" selected>English</option></select>
         <label for="reg-referred">Referred by (if none leave blank)</label>
         <input id="reg-referred" name="referred_by" placeholder="Referrer's YarnHub Nickname" maxlength="40">
+        <label class="terms-accept" for="reg-terms"><input id="reg-terms" name="terms_accepted" type="checkbox" value="yes" required><span>I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
         <button class="button primary" type="submit">Create my account</button>
         <p class="form-hint">Email is for account recovery, not login. Log in with your UserID and password.</p>
       </form>
@@ -104,7 +105,7 @@ body.member-page .dashboard{display:block;width:min(760px,calc(100% - 24px));mar
 
   </main>
 
-  <footer><a href="#terms">Terms</a><a href="#privacy">Privacy</a><a href="mailto:hello@yarnhub.example">Contact</a><p>© <span id="year"></span> YarnHub. Africa connects here.</p></footer>
-  <script type="module" src="app.js?v=20261212-shared-client"></script>
+  <footer><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:hello@yarnhub.example">Contact</a><p>© <span id="year"></span> YarnHub. Africa connects here.</p></footer>
+  <script type="module" src="app.js?v=20261214-registration-repair"></script>
 </body>
 </html>
