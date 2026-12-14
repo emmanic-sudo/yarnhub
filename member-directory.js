@@ -1,7 +1,7 @@
 import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
 
 const directoryStatusStyle=document.createElement("style");
-directoryStatusStyle.textContent=".directory-online.is-online{color:#35c879!important}.directory-online.is-online i{background:#35c879!important}.directory-online.is-offline{color:#a0aaa4!important}.directory-online.is-offline i{background:#89938d!important;box-shadow:none!important}";
+directoryStatusStyle.textContent=".directory-online.is-online{color:#35c879!important}.directory-online.is-online i{background:#35c879!important}.directory-online.is-offline{color:#ef4444!important}.directory-online.is-offline i{background:#ef4444!important;box-shadow:none!important}";
 document.head.appendChild(directoryStatusStyle);
 const $=s=>document.querySelector(s);
 const type=["users","staff","vip"].includes(new URLSearchParams(location.search).get("type"))?new URLSearchParams(location.search).get("type"):"users";
@@ -29,7 +29,7 @@ function card(p){
  const avatar=p.avatar_url&&(p.avatar_url.startsWith("https://")||p.avatar_url.startsWith("http://")||p.avatar_url.startsWith("data:image/"))?'<span class="directory-avatar"><img src="'+esc(p.avatar_url)+'" alt="" loading="lazy"></span>':'<span class="directory-avatar">'+esc(name.slice(0,1).toUpperCase())+'</span>';
  const role=type==="staff"?(p.staff_roles||"Staff"):type==="vip"?({month_1:"1 Month VIP",month_3:"3 Months VIP",month_6:"6 Months VIP",year_1:"1 Year VIP",lifetime:"Lifetime VIP"}[p.plan_code]||"VIP Member"):"";
  const isOnline=onlineIds.has(id);
- return '<article class="directory-member">'+avatar+'<span class="directory-member-info"><a href="profile.html?username='+encodeURIComponent(p.username||"")+'"'+(nicknameColors.has(id)?' style="color:'+esc(nicknameColors.get(id))+'"':"")+'>'+esc(name)+'</a><small>@'+esc(p.username||"member")+(p.country?" · "+esc(p.country):"")+'</small></span><span class="directory-online '+(isOnline?"is-online":"is-offline")+'"><i aria-hidden="true"></i>'+(isOnline?"Online":"Offline")+'</span>'+(role?'<span class="directory-role">'+esc(role)+'</span>':"")+'</article>';
+ return '<article class="directory-member">'+avatar+'<span class="directory-member-info"><a href="profile.html?username='+encodeURIComponent(p.username||'')+'"'+(nicknameColors.has(id)?' style="color:'+esc(nicknameColors.get(id))+'"':"")+'>'+esc(name)+'</a><small>@'+esc(p.username||"member")+(p.country?" · "+esc(p.country):"")+'</small></span><span class="directory-online '+(isOnline?"is-online":"is-offline")+'"><i aria-hidden="true"></i>'+(isOnline?"Online":"Offline")+'</span>'+(role?'<span class="directory-role">'+esc(role)+'</span>':"")+'</article>';
 }
 function render(){
  const list=searchTerm?rows.filter(p=>(p.username||"").toLowerCase().includes(searchTerm)||(p.display_name||"").toLowerCase().includes(searchTerm)||(p.country||"").toLowerCase().includes(searchTerm)):rows;
