@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
+import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
 const $=s=>document.querySelector(s),conversationId=new URLSearchParams(location.search).get("id");
 let user,peer,conversation,channel,typingTimer=null,typingActive=false,loading=false,nicknameColors=new Map();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
