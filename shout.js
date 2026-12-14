@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
+import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
 import { attachShoutLike } from "./shout-likes.js?v=20261211-2";
 import { checkShoutTagPermission, updateShoutTagHint, renderShoutTags } from "./shout-tags.js?v=20261211-2";
 
