@@ -16,13 +16,7 @@ function updateClock(){
  $("#member-day-today").textContent=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Lagos",weekday:"long",day:"numeric",month:"long"}).format(now)+" · WAT";
  if(lastLagosDate && today!==lastLagosDate) loadPage(1);
  lastLagosDate=today;
- // Lagos is UTC+1 year-round. Build the next Lagos midnight as a UTC instant.
- const nextMidnightUtc=Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day)+1)-60*60*1000;
- const remaining=Math.max(0,Math.floor((nextMidnightUtc-now.getTime())/1000));
- const h=String(Math.floor(remaining/3600)).padStart(2,"0");
- const m=String(Math.floor((remaining%3600)/60)).padStart(2,"0");
- const s=String(remaining%60).padStart(2,"0");
- $("#member-day-reset-countdown").textContent=h+":"+m+":"+s;
+
 }
 updateClock();
 setInterval(updateClock,1000);
