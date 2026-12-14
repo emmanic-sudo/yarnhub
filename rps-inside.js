@@ -1,4 +1,4 @@
-import {supabase} from "./yarnhub-client.js?v=20261212-shared-client";
+import {supabase} from "./yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s);
 const {data}=await supabase.auth.getSession();const session=data.session;if(!session){location.replace("index.html");throw new Error("Sign in required")}
 const {data:p}=await supabase.from("profiles").select("username,display_name").eq("id",session.user.id).single();const me=p||{username:"Member"};
