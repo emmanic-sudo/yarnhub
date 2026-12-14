@@ -31,3 +31,23 @@ if(colorInput){
   colorStatus.textContent="Your username colour has been saved.";
  });
 }
+
+const latestLock=$("#lock-latest-actions");
+const guestbookLock=$("#lock-guestbook");
+const locksButton=$("#save-profile-locks");
+const locksStatus=$("#profile-locks-status");
+const {data:currentLocks,error:locksLoadError}=await supabase.rpc("yarnhub_get_premium_profile_locks",{p_username:profile.username});
+if(!locksLoadError&&currentLocks){
+ if(latestLock)latestLock.checked=currentLocks.lock_latest_actions===true;
+ if(guestbookLock)guestbookLock.checked=currentLocks.lock_guestbook===true;
+}
+locksButton?.addEventListener("click",async()=>{
+ locksButton.disabled=true;locksButton.textContent="Saving…";locksStatus.textContent="";
+ const {data,error:saveError}=await supabase.rpc("yarnhub_save_premium_profile_locks",{
+  p_lock_latest_actions:latestLock?.checked===true,
+  p_lock_guestbook:guestbookLock?.checked===true
+ });
+ locksButton.disabled=false;locksButton.textContent="Save profile locks";
+ if(saveError){locksStatus.textContent=saveError.message||"Could not save profile locks.";return;}
+ locksStatus.textContent="Your profile lock settings have been saved.";
+});
