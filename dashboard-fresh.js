@@ -35,8 +35,6 @@ async function boot(){
    ["owner","#fresh-owner",loadOwner]
   ];
   for(const [name,selector,fn] of tasks)runSection(name,selector,fn);
-  // Heartbeat is deliberately non-blocking and cannot hold up the member page.
-  import("./rank-heartbeat.js?v=20261212-fresh-heartbeat").catch(err=>console.warn("Rank heartbeat unavailable:",err));
  }catch(err){showSessionProblem(err);}
 }
 async function loadProfile(){
