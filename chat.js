@@ -111,21 +111,26 @@ function handlePresenceSync(){
  if(knownPresenceIds===null){
   knownPresenceIds=ids;
   const self=members.find(m=>m.user_id===session?.user?.id);
-  if(self){const g=roleGreeting(self);appendStickerAnnouncement({name:self.display_name||self.username||"Member",title:g.title,subtitle:"Glad to have you here. Enjoy the game!",kind:g.icon,tail:g.tail});}
+  if(self)maybeWelcome(self);
  }else{
-  members.filter(m=>m.user_id&&!knownPresenceIds.has(m.user_id)).forEach(m=>{
-   const g=roleGreeting(m);
-   appendStickerAnnouncement({name:m.display_name||m.username||"Member",title:g.title,subtitle:"Glad to have you here. Enjoy the game!",kind:g.icon,tail:g.tail});
-  });
+  members.filter(m=>m.user_id&&!knownPresenceIds.has(m.user_id)).forEach(m=>maybeWelcome(m));
   knownPresenceIds=ids;
  }
  renderPresence();
+}
+function maybeWelcome(member){
+ const key="yh-room-welcome:"+roomSlug+":"+member.user_id;
+ const last=Number(localStorage.getItem(key)||0),now=Date.now();
+ if(last&&now-last<3600000)return;
+ localStorage.setItem(key,String(now));
+ const g=roleGreeting(member);
+ appendStickerAnnouncement({name:member.display_name||member.username||"Member",title:g.title,subtitle:"Glad to have you here. Enjoy the game!",kind:g.icon,tail:g.tail});
 }
 function renderPresence(){
  const state=presenceChannel?.presenceState()||{};
  const members=Object.values(state).flat().filter((v,i,a)=>a.findIndex(x=>x.user_id===v.user_id)===i);
  $("#room-online-count").textContent=members.length+" online";
- const list=$("#room-members");list.replaceChildren();
+ const list=$("#room-members");if(!list)return;list.replaceChildren();
  if(!members.length){list.textContent="No one else is here yet.";return;}
  members.forEach(m=>{const chip=document.createElement("span");chip.className="jm-member-chip";chip.textContent=m.display_name||m.username;list.append(chip);});
 }
