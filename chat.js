@@ -99,7 +99,7 @@ function appendMessage(m){
  const box=$("#room-messages");if(box.querySelector(".jm-empty"))box.replaceChildren();
  const el=document.createElement("article");el.className="jm-message"+(m.is_system?" system":"");
  const head=document.createElement("div");head.className="jm-message-head";
- const name=document.createElement("strong");name.textContent=m.is_system?"YarnHub System ✓":m.author_name||"Member";
+ const name=document.createElement("strong");name.textContent=m.is_system?"*System*":m.author_name||"Member";
  const time=document.createElement("time");time.textContent=new Date(m.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
  head.append(name,time);const body=document.createElement("p");body.textContent=m.body||"";
  el.append(head,body);box.append(el);box.scrollTop=box.scrollHeight;
@@ -118,13 +118,19 @@ function handlePresenceSync(){
  }
  renderPresence();
 }
+function appendPlainRoomLine(text,system=false){
+ const box=$("#room-messages");if(!box)return;
+ if(box.querySelector(".jm-empty"))box.replaceChildren();
+ const el=document.createElement("article");el.className="jm-message"+(system?" system":"");
+ const body=document.createElement("p");body.textContent=text;el.append(body);box.append(el);box.scrollTop=box.scrollHeight;
+}
 function maybeWelcome(member){
  const key="yh-room-welcome:"+roomSlug+":"+member.user_id;
  const last=Number(localStorage.getItem(key)||0),now=Date.now();
  if(last&&now-last<3600000)return;
  localStorage.setItem(key,String(now));
- const g=roleGreeting(member);
- appendStickerAnnouncement({name:member.display_name||member.username||"Member",title:g.title,subtitle:"Glad to have you here. Enjoy the game!",kind:g.icon,tail:g.tail});
+ const username=member.username||member.display_name||"Member";
+ appendPlainRoomLine("».hai. "+username+" Welcome to CL Chat room .hug.");
 }
 function renderPresence(){
  const state=presenceChannel?.presenceState()||{};
@@ -251,14 +257,10 @@ async function loadJackmateState(){
   const issued=players.reduce((sum,p)=>sum+Number(p.card_count||0),0);
   const winningCard=state.best_card??winner?.score??"—";
   if(winner){
-   appendStickerAnnouncement({
-    name:winner.display_name||winner.username||"Winner",
-    title:(winner.display_name||winner.username||"Winner")+" wins "+fmt(state.pot)+" Credits!",
-    subtitle:players.length+" players joined · "+issued+" cards issued · Highest winning card: "+winningCard+". Congratulations!",
-    kind:"crown",tail:"🥂",winner:true
-   });
+   const winnerName=winner.username||winner.display_name||"Winner";
+   appendPlainRoomLine("*System* »Totally "+players.length+" Players Joined the Game and "+issued+" Cards issued. Max Valued Wining Card is "+winningCard+" .Winner is "+winnerName+" with "+fmt(state.pot)+" credits .congratz !! .cheers.",true);
   }else{
-   appendStickerAnnouncement({name:"Round complete",title:"Game ended without a winner",subtitle:players.length+" players joined · "+issued+" cards issued.",kind:"star",tail:"🎴",winner:true});
+   appendPlainRoomLine("*System* »Totally "+players.length+" Players Joined the Game and "+issued+" Cards issued. No winning card was recorded .cheers.",true);
   }
   lastJackmateStatus="settled";
  }
