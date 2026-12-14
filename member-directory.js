@@ -23,7 +23,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function loadingMarkup(){return '<p class="directory-note"><span class="yh-spinner" aria-hidden="true"></span> Loading members…</p>';}
 function card(p){
  const id=p.id||p.user_id,name=p.display_name||p.username||"YarnHub member";
- const avatar=p.avatar_url&&/^(https?:\\/\\/|data:image\\/)/i.test(p.avatar_url)?'<span class="directory-avatar"><img src="'+esc(p.avatar_url)+'" alt="" loading="lazy"></span>':'<span class="directory-avatar">'+esc(name.slice(0,1).toUpperCase())+'</span>';
+ const avatar=p.avatar_url&&(p.avatar_url.startsWith("https://")||p.avatar_url.startsWith("http://")||p.avatar_url.startsWith("data:image/"))?'<span class="directory-avatar"><img src="'+esc(p.avatar_url)+'" alt="" loading="lazy"></span>':'<span class="directory-avatar">'+esc(name.slice(0,1).toUpperCase())+'</span>';
  const role=type==="staff"?(p.staff_roles||"Staff"):type==="vip"?({month_1:"1 Month VIP",month_3:"3 Months VIP",month_6:"6 Months VIP",year_1:"1 Year VIP",lifetime:"Lifetime VIP"}[p.plan_code]||"VIP Member"):"";
  const isOnline=onlineIds.has(id);
  return '<article class="directory-member">'+avatar+'<span class="directory-member-info"><a href="profile.html?username='+encodeURIComponent(p.username||"")+'"'+(nicknameColors.has(id)?' style="color:'+esc(nicknameColors.get(id))+'"':"")+'>'+esc(name)+'</a><small>@'+esc(p.username||"member")+(p.country?" · "+esc(p.country):"")+'</small></span><span class="directory-online '+(isOnline?"is-online":"is-offline")+'"><i aria-hidden="true"></i>'+(isOnline?"Online":"Offline")+'</span>'+(role?'<span class="directory-role">'+esc(role)+'</span>':"")+'</article>';
