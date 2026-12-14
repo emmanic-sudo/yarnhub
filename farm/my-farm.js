@@ -1,4 +1,4 @@
-import { supabase } from "../yarnhub-client.js?v=20261212-farm";
+import { supabase } from "../yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s),fmt=v=>new Intl.NumberFormat("en-NG").format(Number(v||0));
 const names={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineapple",apple:"Apple",orange:"Orange",grapes:"Grapes",strawberry:"Strawberry",watermelon:"Watermelon"};
 const icons={chili:"🌶️",beet:"🫜",pumpkin:"🎃",pineapple:"🍍",apple:"🍎",orange:"🍊",grapes:"🍇",strawberry:"🍓",watermelon:"🍉"};
