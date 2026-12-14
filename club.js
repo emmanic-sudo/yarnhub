@@ -31,7 +31,8 @@ async function boot(){
  await Promise.all([loadTopics(),loadPosts(),loadAnnouncements(),renderMembers(isOwner),loadTopicAllowance()]);
  if(isOwner){$("announcement-form").hidden=false;$("announcement-cost").textContent="200 Credits × "+members.length+" active members = "+fmt(members.length*200)+" Credits";}
 }
-async function loadTopicAllowance(){const {data,error}=await supabase.rpc("yarnhub_club_topic_allowance");if(error){$("topic-price").textContent="Topic pricing is checked securely when publishing.";return}const left=data.lower_price_topics_remaining;const cost=data.next_topic_cost;$("topic-price").textContent=left>0?left+" lower-price topic"+(left===1?"":"s")+" left this month · "+fmt(cost)+" Credits each":"Monthly allowance used · next topic costs "+fmt(cost)+" Credits";}\nfunction memberName(id){const p=profiles.get(id);return p?.display_name||p?.username||"YarnHub member"}
+async function loadTopicAllowance(){const {data,error}=await supabase.rpc("yarnhub_club_topic_allowance");if(error){$("topic-price").textContent="Topic pricing is checked securely when publishing.";return}const left=data.lower_price_topics_remaining;const cost=data.next_topic_cost;$("topic-price").textContent=left>0?left+" lower-price topic"+(left===1?"":"s")+" left this month · "+fmt(cost)+" Credits each":"Monthly allowance used · next topic costs "+fmt(cost)+" Credits";}
+function memberName(id){const p=profiles.get(id);return p?.display_name||p?.username||"YarnHub member"}
 async function loadTopics(){
  const r=await supabase.from("yarnhub_club_topics").select("*").eq("club_id",clubId).order("created_at",{ascending:false}).limit(50);if(r.error)throw r.error;topicRows=r.data||[];
  const ids=topicRows.map(t=>t.author_id);const more=[...new Set(ids.filter(x=>!profiles.has(x)))];
