@@ -18,8 +18,14 @@ async function boot(){
  const {data,error}=await supabase.rpc("yarnhub_get_my_profile_interactions");
  if(error){$("#interaction-list").innerHTML='<p class="interaction-empty">Could not load interactions: '+esc(error.message)+'</p>';return;}
  rows=data||[];
- $("#likes-total").textContent=rows.filter(r=>r.interaction_type==="Like"&&r.direction==="Received").length;
- $("#love-total").textContent=rows.filter(r=>r.interaction_type==="Love"&&r.direction==="Received").length;
+ const [likes,loves]=await Promise.all([
+  supabase.from("profile_likes").select("actor_id",{count:"exact",head:true}).eq("profile_user_id",session.user.id),
+  supabase.from("profile_loves").select("actor_id",{count:"exact",head:true}).eq("profile_user_id",session.user.id)
+ ]);
+ $("#likes-total").textContent=likes.count??0;
+ $("#love-total").textContent=loves.count??0;
+ const {data:me}=await supabase.from("profiles").select("username").eq("id",session.user.id).maybeSingle();
+ const myProfile=document.querySelector("#my-profile-link");if(me?.username&&myProfile)myProfile.href="profile.html?username="+encodeURIComponent(me.username);
  render();
 }
 document.querySelectorAll("[data-filter]").forEach(button=>button.addEventListener("click",()=>{
