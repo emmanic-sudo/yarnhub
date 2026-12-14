@@ -43,6 +43,23 @@ async function sendYarnHubRankHeartbeat(sessionOverride = null) {
     if (!session?.user) return;
     const { error } = await supabase.rpc("yarnhub_rank_heartbeat");
     if (error) console.warn("YarnHub active-time tracker:", error.message);
+    const file = location.pathname.split("/").pop().toLowerCase();
+    const page = window.yarnhubActivityContext?.page || (
+      file === "private-chat.html" ? "private_chat" :
+      file === "inbox.html" ? "inbox" :
+      file.includes("club") ? "clubs" :
+      file.includes("forum") ? "forum" :
+      file === "profile.html" ? "profile" :
+      file.includes("game") || file.includes("chat-poker") || file.includes("chat-cricket") ? "games" :
+      file === "settings.html" || file === "premium-features.html" ? "settings" :
+      file.includes("download") ? "downloads" :
+      file === "dashboard.html" ? "dashboard" : "other"
+    );
+    const { error: activityError } = await supabase.rpc("yarnhub_set_member_activity", {
+      p_page: page,
+      p_conversation_id: window.yarnhubActivityContext?.conversationId || null
+    });
+    if (activityError) console.warn("YarnHub activity status:", activityError.message);
   } catch (error) {
     console.warn("YarnHub active-time tracker:", error?.message || error);
   } finally {
