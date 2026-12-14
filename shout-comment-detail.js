@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
+import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s),params=new URLSearchParams(location.search),shoutId=params.get("shout"),PAGE_SIZE=5;
 let session=null,shout=null,comments=[],page=1,parentId=null;
 const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n;};
