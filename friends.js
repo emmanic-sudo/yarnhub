@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
+import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
 
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user,requests=[],memberMap=new Map(),activeTab="friends",nicknameColors=new Map();
