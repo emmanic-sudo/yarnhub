@@ -3,27 +3,46 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#071b13">
   <title>Member of the Day | YarnHub</title>
   <link rel="stylesheet" href="styles.css?v=20261210-deepnavy1">
   <style>
-    .member-day-page{max-width:620px;margin:14px auto;padding:14px}
-    .member-day-page h2{font-size:1.05rem;margin:0 0 10px}
-    .member-day-reset{margin:0 0 12px;padding:10px 12px;border:1px solid #806c3c;border-radius:9px;background:#17271f;color:#f1d58a;font-size:.88rem;font-weight:800;text-align:center}
-    .member-day-list{display:grid;gap:5px;margin:8px 0}
-    .member-day-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 10px;border:1px solid #315342;border-radius:8px;background:#0b2118!important;color:#f4f0df!important}
-    .member-day-rank{flex:0 0 22px;color:#e8c36e!important;font-size:.84rem}
-    .member-day-name,.member-day-name:visited{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff3d0!important;text-decoration:none;font-weight:800;font-size:1rem}
-    .member-day-name:hover,.member-day-name:focus{color:#e8c36e!important;text-decoration:underline}
-    .member-day-points{white-space:nowrap;color:#9fe0b3!important;font-size:.88rem;font-weight:700}
-    .member-day-pagination{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0}
-    .member-day-pagination button,.member-day-jump button{border:1px solid var(--line);border-radius:7px;padding:6px 10px;background:#183328;color:var(--text);font:inherit;cursor:pointer}
-    .member-day-pagination button:disabled{opacity:.4;cursor:not-allowed}
-    .member-day-jump{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.84rem}
-    .member-day-jump input{width:70px;padding:6px;border:1px solid var(--line);border-radius:7px;background:#0e1d17;color:var(--text)}
-    .member-day-how{margin-top:12px;font-size:.84rem}
-    .member-day-how summary{cursor:pointer;color:var(--accent);font-weight:700}
-    .member-day-how p{margin:5px 0;color:var(--muted)}
-    .member-day-home{display:inline-block;margin-top:12px;font-size:.86rem}
+    :root{--md-bg:#071b13;--md-panel:#0d281d;--md-line:#294b39;--md-gold:#e8c36e;--md-muted:#a8b9ad;--md-white:#f6f3e9}
+    .member-day-page{width:min(100% - 22px,760px);margin:16px auto 34px;padding:0}
+    .md-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 14px}
+    .md-heading h1{font-size:1.28rem;line-height:1.2;margin:0;color:var(--md-white)}
+    .md-kicker{font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;color:var(--md-gold);font-weight:800;margin-bottom:5px}
+    .md-date{font-size:.76rem;color:var(--md-muted);white-space:nowrap}
+    .md-hero{padding:17px;border:1px solid #806c3c;border-radius:14px;background:linear-gradient(135deg,#173b2a,#0b2118 72%);box-shadow:0 8px 24px #0003;margin-bottom:14px}
+    .md-hero-label{font-size:.76rem;color:#d9c58d;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+    .md-countdown{font-size:clamp(1.45rem,6vw,2rem);font-weight:900;letter-spacing:.04em;color:#fff0bd;margin:5px 0}
+    .md-reset-note{font-size:.8rem;color:#c4d1c7}
+    .md-section{padding:14px;border:1px solid var(--md-line);border-radius:13px;background:var(--md-panel);margin:12px 0}
+    .md-section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    .md-section h2{font-size:1rem;margin:0;color:var(--md-white)}
+    .md-live{font-size:.72rem;color:#9fe0b3;font-weight:800}
+    .member-day-list{display:grid;gap:7px;margin:0}
+    .member-day-row{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 11px;border:1px solid #294b39;border-radius:9px;background:#091f16!important;color:var(--md-white)!important}
+    .member-day-row.md-first{border-color:#a98a46;background:linear-gradient(90deg,#3b321b,#0b2118)!important}
+    .member-day-row.md-second{border-color:#647b70}
+    .member-day-row.md-third{border-color:#876448}
+    .member-day-rank{flex:0 0 29px;color:var(--md-gold)!important;font-size:.95rem;text-align:center}
+    .member-day-name,.member-day-name:visited{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff3d0!important;text-decoration:none;font-weight:800;font-size:.93rem}
+    .member-day-name:hover,.member-day-name:focus{color:var(--md-gold)!important;text-decoration:underline}
+    .member-day-points{white-space:nowrap;color:#a9e4bb!important;font-size:.82rem;font-weight:800}
+    .md-prize-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+    .md-prize{padding:10px;border:1px solid #365441;border-radius:9px;background:#091f16}
+    .md-prize strong{display:block;color:#f1d58a;font-size:.88rem}
+    .md-prize span{display:block;color:#d3dfd5;font-size:.76rem;margin-top:3px}
+    .member-day-pagination{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 2px}
+    .member-day-pagination button{border:1px solid #45644f;border-radius:8px;padding:8px 12px;background:#183328;color:#f4f0df;font:inherit;font-size:.82rem;cursor:pointer}
+    .member-day-pagination button:disabled{opacity:.38;cursor:not-allowed}
+    .member-day-how{margin-top:12px;border-top:1px solid var(--md-line);padding-top:10px}
+    .member-day-how summary{cursor:pointer;color:var(--md-gold);font-size:.83rem;font-weight:800}
+    .member-day-how p{margin:7px 0 0;color:var(--md-muted);font-size:.78rem;line-height:1.45}
+    .md-empty{padding:18px 12px;text-align:center;color:var(--md-muted);font-size:.86rem;border:1px dashed #365441;border-radius:9px}
+    .md-home{display:inline-block;margin:4px 0 0;color:var(--md-gold);font-size:.84rem}
+    @media(max-width:420px){.md-heading{align-items:flex-start;flex-direction:column}.md-date{white-space:normal}.md-section{padding:11px}.md-prize-grid{grid-template-columns:1fr 1fr}}
   </style>
 </head>
 <body class="member-page">
@@ -33,20 +52,47 @@
       <div class="member-date" id="member-date"></div>
       <nav class="member-nav"><a href="dashboard.html">Home</a></nav>
     </header>
-    <section class="hub-section member-day-page">
-      <h2>Member of the Day</h2>
-      <div id="member-day-reset-countdown" class="member-day-reset">Daily reset in --:--:-- · 12:00 AM WAT</div>
-      <div id="member-day-leaderboard" class="member-day-list"><p class="empty-feed">Loading…</p></div>
-      <div id="member-day-pagination" class="member-day-pagination" hidden>
-        <button id="member-day-prev" type="button" disabled>« Previous</button>
-        <span id="member-day-page-label">1/1</span>
-        <button id="member-day-next" type="button">Next »</button>
+    <section class="member-day-page">
+      <div class="md-heading">
+        <div><div class="md-kicker">Daily community challenge</div><h1>Member of the Day</h1></div>
+        <div class="md-date" id="member-day-today">Today · WAT</div>
       </div>
-      <div class="member-day-jump"><label for="member-day-jump-input">Jump to page:</label><input id="member-day-jump-input" type="number" min="1" value="1"><button id="member-day-jump-button" type="button">Go</button></div>
-      <details class="member-day-how"><summary>How to earn points</summary><p>Claim 200 Credits = 3 points.</p><p>Claim 3 Gold Coins = 2 points.</p><p>Successfully sell a crop = 5 points.</p><p>Animal sales do not earn Member of the Day points.</p><p>Credit and Gold Coin claims each have a 30-minute cooldown.</p><p>Daily competition resets at midnight Nigeria time (WAT).</p></details>
-      <a class="member-day-home" href="dashboard.html">Home</a>
+      <section class="md-hero" aria-label="Daily reset countdown">
+        <div class="md-hero-label">Next daily reset</div>
+        <div id="member-day-reset-countdown" class="md-countdown">--:--:--</div>
+        <div class="md-reset-note">New competition day begins at 12:00 AM Nigeria time (WAT).</div>
+      </section>
+      <section class="md-section">
+        <div class="md-section-head"><h2>Today’s leaderboard</h2><span class="md-live">● LIVE POINTS</span></div>
+        <div id="member-day-leaderboard" class="member-day-list"><div class="md-empty">Loading today’s rankings…</div></div>
+        <div id="member-day-pagination" class="member-day-pagination" hidden>
+          <button id="member-day-prev" type="button" disabled>← Previous</button>
+          <span id="member-day-page-label" class="md-date">Page 1 of 1</span>
+          <button id="member-day-next" type="button">Next →</button>
+        </div>
+        <details class="member-day-how">
+          <summary>How points are earned</summary>
+          <p>Claim 200 Credits: 3 points · Claim 3 Gold Coins: 2 points · Sell a crop: 5 points. Animal sales do not count. Each bonus claim has a 30-minute cooldown.</p>
+        </details>
+      </section>
+      <section class="md-section">
+        <div class="md-section-head"><h2>Daily winner rewards</h2><span class="md-date">Top 10</span></div>
+        <div class="md-prize-grid">
+          <div class="md-prize"><strong>1st · 100,000 Credits</strong><span>+ 50 Gold Coins</span></div>
+          <div class="md-prize"><strong>2nd · 50,000 Credits</strong><span>+ 20 Gold Coins</span></div>
+          <div class="md-prize"><strong>3rd · 25,000 Credits</strong><span>+ 10 Gold Coins</span></div>
+          <div class="md-prize"><strong>4th · 15,000 Credits</strong><span>+ 5 Gold Coins</span></div>
+          <div class="md-prize"><strong>5th · 10,000 Credits</strong><span>+ 3 Gold Coins</span></div>
+          <div class="md-prize"><strong>6th · 7,500 Credits</strong><span>+ 2 Gold Coins</span></div>
+          <div class="md-prize"><strong>7th · 5,000 Credits</strong><span>+ 1 Gold Coin</span></div>
+          <div class="md-prize"><strong>8th · 3,000 Credits</strong><span>Credits only</span></div>
+          <div class="md-prize"><strong>9th · 2,000 Credits</strong><span>Credits only</span></div>
+          <div class="md-prize"><strong>10th · 1,000 Credits</strong><span>Credits only</span></div>
+        </div>
+      </section>
+      <a class="md-home" href="dashboard.html">← Back to Home</a>
     </section>
   </main>
-  <script type="module" src="member-day.js?v=20261214-lagos-reset1"></script>
+  <script type="module" src="member-day.js?v=20261214-professional1"></script>
 </body>
 </html>
