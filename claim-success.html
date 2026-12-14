@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1714">
+<title>Claim Successful | YarnHub</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+body{margin:0;min-height:100vh;background:#0b1714;color:#f4f7f4;font:15px system-ui,sans-serif;display:grid;place-items:center;padding:18px;box-sizing:border-box}
+.success-card{width:min(440px,100%);box-sizing:border-box;text-align:center;padding:28px 22px;border:1px solid #8d7540;border-radius:20px;background:linear-gradient(150deg,#1b382b,#102019);box-shadow:0 16px 45px #0006}
+.success-icon{width:76px;height:76px;margin:0 auto 15px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f4d77f,#b98b37);color:#203324;font-size:38px;font-weight:900;box-shadow:0 5px 20px #0005}
+.eyebrow{margin:0;color:#e8c36e;font-size:11px;font-weight:900;letter-spacing:.16em}
+h1{margin:7px 0 9px;font-size:clamp(24px,7vw,32px);color:#f6d986}
+.reward{font-size:25px;font-weight:900;margin:17px 0 5px;color:#fff}
+.points{display:inline-block;margin:12px 0;padding:8px 13px;border:1px solid #947b42;border-radius:999px;color:#f5d783;font-weight:800}
+.note{color:#c4d4c8;font-size:13px;line-height:1.6}
+.actions{display:grid;gap:10px;margin-top:22px}
+.actions a{display:block;padding:12px;border-radius:10px;text-decoration:none;font-weight:800}
+.primary{background:linear-gradient(135deg,#e8c36e,#c99d46);color:#17261d}
+.secondary{border:1px solid #52705b;color:#f4f7f4}
+</style>
+</head>
+<body>
+<main class="success-card" aria-live="polite">
+<div class="success-icon" aria-hidden="true">✓</div>
+<p class="eyebrow">YARNHUB REWARDS</p>
+<h1 id="success-title">Congratulations!</h1>
+<p id="success-intro">Your reward has been added successfully.</p>
+<div class="reward" id="success-reward">Reward claimed</div>
+<div class="points" id="success-points">Member of the Day points earned</div>
+<p class="note" id="success-note">Your wallet has been updated. Thank you for being active on YarnHub!</p>
+<div class="actions">
+<a class="primary" id="again-link" href="dashboard.html">Continue</a>
+<a class="secondary" href="dashboard.html">Back to Home</a>
+</div>
+</main>
+<script>
+const params=new URLSearchParams(location.search);
+const reward=params.get("reward");
+const configs={
+ gold:{title:"Gold Coin claim successful!",intro:"Congratulations! Your Gold Coins have been added to your wallet.",amount:"3 Gold Coins",points:"+2 Member of the Day points",note:"You can claim Gold Coins again after the 30-minute cooldown.",again:"gold-coins.html",label:"Return to Gold Coins"},
+ bonus:{title:"Bonus Credit claim successful!",intro:"Congratulations! Your Bonus Credits have been added to your wallet.",amount:"200 Bonus Credits",points:"+3 Member of the Day points",note:"You can claim Bonus Credits again after the 30-minute cooldown.",again:"bonus-credits.html",label:"Return to Bonus Credits"}
+};
+const c=configs[reward]||configs.bonus;
+document.title=c.title+" | YarnHub";
+document.querySelector("#success-title").textContent=c.title;
+document.querySelector("#success-intro").textContent=c.intro;
+document.querySelector("#success-reward").textContent=c.amount;
+document.querySelector("#success-points").textContent=c.points;
+document.querySelector("#success-note").textContent=c.note;
+const link=document.querySelector("#again-link");link.href=c.again;link.textContent=c.label;
+</script>
+</body></html>
