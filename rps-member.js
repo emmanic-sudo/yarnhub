@@ -1,4 +1,4 @@
-import {supabase} from "./yarnhub-client.js?v=20261212-shared-client";
+import {supabase} from "./yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s),target=new URLSearchParams(location.search).get("user");
 const {data}=await supabase.auth.getSession();const session=data.session;if(!session){location.replace("index.html");throw new Error("Sign in required")}
 if(!target||target===session.user.id){location.replace("rps-room.html");throw new Error("Choose another member")}
