@@ -1,12 +1,10 @@
 import { supabase, getYarnHubSession } from "./yarnhub-client.js?v=20261213-online-grace";
 const $ = (selector) => document.querySelector(selector);
-const form=$("#cb-form"), body=$("#cb-body"), category=$("#cb-category"), status=$("#cb-form-status");
-const feed=$("#cb-feed"), submit=$("#cb-submit"), staffPanel=$("#cb-staff-panel");
+
+const feed=$("#cb-feed"), staffPanel=$("#cb-staff-panel");
 const escapeTime=(value)=>{const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString([], {dateStyle:"medium",timeStyle:"short"});};
-function setStatus(message,error=false){status.textContent=message;status.classList.toggle("error",error);}
 function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
 function renderEmpty(target,message){target.replaceChildren(node("div","cb-empty",message));}
-body.addEventListener("input",()=>$("#cb-count").textContent=body.value.length+" / 1,200 · Up to 3 submissions per 24 hours");
 async function loadFeed(){
  renderEmpty(feed,"Loading confessions…");
  const {data,error}=await supabase.from("yarnhub_confessions").select("id,body,category,published_at,expires_at").eq("status","approved").gt("expires_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(50);
@@ -46,17 +44,6 @@ async function loadFeed(){
   actions.append(report);card.append(top,text,actions);feed.append(card);
  }
 }
-async function submitConfession(event){
- event.preventDefault();submit.disabled=true;submit.textContent="Sending…";setStatus("");
- try{
-  const {data,error}=await supabase.rpc("yarnhub_submit_confession",{p_body:body.value,p_category:category.value});
-  if(error)throw error;
-  form.reset();$("#cb-count").textContent="0 / 1,200 · Up to 3 submissions per 24 hours";
-  setStatus("Your confession has been submitted anonymously and is awaiting review.");
- }catch(error){setStatus(error.message||"We couldn’t submit your confession. Please try again.",true);}
- finally{submit.disabled=false;submit.textContent="Send anonymously";}
-}
-form.addEventListener("submit",submitConfession);
 $("#cb-refresh").addEventListener("click",loadFeed);
 async function loadStaff(){
  const pending=$("#cb-pending"),reports=$("#cb-reports");
@@ -93,7 +80,7 @@ $("#cb-staff-refresh").addEventListener("click",loadStaff);
 async function init(){
  try{
   const {data,error}=await getYarnHubSession();if(error)throw error;
-  if(!data?.session?.user){setStatus("Please sign in to submit a confession.");form.querySelectorAll("textarea,select,button").forEach(x=>x.disabled=true);return;}
+  if(!data?.session?.user){renderEmpty(feed,"Please sign in to view and interact with community confessions.");return;}
   const {data:isStaff,error:staffError}=await supabase.rpc("yarnhub_is_support_staff");
   if(!staffError&&isStaff){staffPanel.hidden=false;await loadStaff();}
  }catch(error){console.warn("Confession Box session check:",error);}
