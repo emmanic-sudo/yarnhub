@@ -66,7 +66,7 @@ function connectLive(){
   else{const state=channel.presenceState(),online=Object.values(state).flat().some(member=>member.user_id===peer.id);setStatus(online?"Online now":"Offline",online);}
  })
  .on("postgres_changes",{event:"*",schema:"public",table:"messages",filter:"conversation_id=eq."+conversation.id},()=>loadMessages())
- .subscribe(async state=>{if(state==="SUBSCRIBED"){await channel.track({user_id:user.id,online_at:new Date().toISOString()});setStatus("Online now",true);}});
+ .subscribe(async state=>{if(state==="SUBSCRIBED"){await channel.track({user_id:user.id,online_at:new Date().toISOString()});setStatus("Checking…");}});
 }
 async function sendMessage(event){
  event?.preventDefault();
