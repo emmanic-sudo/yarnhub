@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
+import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
 
 let running=false;
 async function beat(sessionOverride=null){
