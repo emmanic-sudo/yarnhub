@@ -82,7 +82,7 @@ body.games-page{margin:0;min-height:100vh;background:radial-gradient(ellipse at 
 .jm-chat-form{display:flex;gap:6px;padding:8px;border-top:1px solid #ffffff17}
 .jm-chat-form input{flex:1;min-width:0;height:37px;border:1px solid #45634d;border-radius:7px;background:#0b1a11;color:#fff;padding:0 9px;font:inherit;font-size:.75rem}
 .jm-chat-form button{min-width:58px}
-.jm-members{padding:8px 10px;border-top:1px solid #ffffff17;color:var(--jm-muted);font-size:.67rem}
+.jm-members-link{padding:9px 10px;border-top:1px solid #ffffff17;text-align:right}.jm-members-link a{color:var(--jm-gold);font-size:.75rem;font-weight:800;text-decoration:none}
 .jm-members strong{display:block;margin-bottom:6px;color:#f0d38a}
 .jm-member-chip{display:inline-block;margin:0 5px 5px 0;padding:4px 7px;border:1px solid #385741;border-radius:20px;color:#e5eee7}
 .jm-footer{text-align:center;padding:14px 4px;color:#91a798;font-size:.66rem}.jm-footer a{color:var(--jm-gold);text-decoration:none}
@@ -159,11 +159,11 @@ body.games-page{margin:0;min-height:100vh;background:radial-gradient(ellipse at 
   <div class="jm-chat-head"><div><h2>Room Chat</h2><small>Chat and automatic game announcements</small></div><span id="chat-connection" class="jm-connection">Connecting…</span></div>
   <div id="room-messages-wrap"><div id="room-messages" class="jm-messages" aria-live="polite"><p class="jm-empty">Loading messages…</p></div></div>
   <form id="room-chat-form" class="jm-chat-form"><input id="room-chat-input" maxlength="500" autocomplete="off" placeholder="Write a message…" required><button type="submit" class="jm-primary">Send</button></form>
-  <div id="room-members-wrap" class="jm-members"><strong>Who's Inside</strong><div id="room-members">Connecting…</div></div>
+  <div class="jm-members-link"><a href="who-inside.html?room=jack-n-mate">Who’s Inside →</a></div>
 </section>
 <footer class="jm-footer"><a href="chat-lobby.html">Games &amp; Chat</a> · <a href="dashboard.html">Home</a> · YarnHub</footer>
 </main>
-<script type="module" src="chat.js?v=20261213-room-sticker-announcements-1"></script>
+<script type="module" src="chat.js?v=20261213-room-presence-page-hour-welcome-2"></script>
 <script type="module" src="rank-heartbeat.js?v=20261212-shared-client"></script>
 </body>
 </html>
