@@ -8,6 +8,7 @@ async function init(){const {data}=await supabase.auth.getSession();session=data
  channel=supabase.channel("presence-"+room,{config:{presence:{key:session.user.id}}});
  channel.on("presence",{event:"sync"},renderMembers).subscribe(async status=>{if(status==="SUBSCRIBED"){await track();setInterval(track,10000)}});
  await Promise.all([loadBalance(),loadFeed(),loadChallenges()]);
+ supabase.channel("rps-room-feed").on("postgres_changes",{event:"INSERT",schema:"public",table:"game_room_messages",filter:"room_slug=eq."+room},()=>loadFeed()).subscribe();
  poll=setInterval(()=>{loadChallenges();loadBalance()},2500);
 }
 async function track(){await channel.track({user_id:session.user.id,username:me.username,display_name:me.display_name||me.username,seen_at:new Date().toISOString()})}
@@ -15,7 +16,7 @@ function renderMembers(){const state=channel?.presenceState()||{},list=Object.va
 async function loadBalance(){const {data,error}=await supabase.rpc("yarnhub_get_bonus_status",{p_user_id:session.user.id});$("#balance").textContent=error?"Unavailable":fmt(data?.[0]?.balance)+" Credits"}
 async function loadFeed(){const {data,error}=await supabase.from("game_room_messages").select("id,author_name,body,is_system,created_at,expires_at").eq("room_slug",room).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:true}).limit(50);if(error){$("#feed").textContent="Chat is temporarily unavailable.";return}$("#feed").innerHTML=(data||[]).map(m=>'<div class="msg '+(m.is_system?"system":"")+'"><strong>'+esc(m.is_system?"System":m.author_name)+'</strong> '+esc(m.body)+'</div>').join("")||'<div class="empty">No messages yet.</div>'}
 async function announce(body){await supabase.from("game_room_messages").insert({room_slug:room,user_id:session.user.id,author_name:"YarnHub System",body,is_system:true,system_kind:"game"})}
-async function loadChallenges(){const {data,error}=await supabase.rpc("yarnhub_rps_state");if(error){$("#challenges").textContent=error.message;return}const arr=data?.challenges||[];$("#challenges").innerHTML=arr.filter(x=>["pending","playing"].includes(x.status)||x.created_at>Date.now()-86400000).map(c=>challengeHtml(c)).join("")||'<div class="empty">No active challenges.</div>';wireChallenges(arr)}
+async function loadChallenges(){const {data,error}=await supabase.rpc("yarnhub_rps_state");if(error){$("#challenges").textContent=error.message;return}const arr=data?.challenges||[];$("#challenges").innerHTML=arr.filter(x=>["pending","playing"].includes(x.status)||new Date(x.created_at).getTime()>Date.now()-86400000).map(c=>challengeHtml(c)).join("")||'<div class="empty">No active challenges.</div>';wireChallenges(arr)}
 function challengeHtml(c){const incoming=!c.is_challenger,opponent=incoming?c.challenger_name:c.opponent_name;let html='<div class="challenge"><strong>'+esc(opponent)+'</strong> · '+fmt(c.bet)+' Credits · <b>'+esc(c.status.toUpperCase())+'</b><p class="sub">'+esc(c.message||"Rock Paper Scissors challenge")+'</p>';
  if(c.status==="pending"&&incoming)html+='<button class="btn" data-accept="'+c.id+'">Accept</button> <button class="btn" data-decline="'+c.id+'">Decline</button>';
  if(c.status==="pending"&&!incoming)html+='<span class="sub">Waiting for acceptance…</span>';
