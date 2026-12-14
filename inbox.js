@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
+import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
 
 const $=s=>document.querySelector(s),list=$("#conversation-list"),search=$("#conversation-search"),chatEmpty=$("#chat-empty"),chatActive=$("#chat-active"),chatMessages=$("#chat-messages"),dialog=$("#new-chat-dialog"),uid=$("#new-chat-user"),newError=$("#new-chat-error"),form=$("#message-form"),textBox=$("#message-text");
 let user,profiles=new Map(),conversations=[],active=null,filter="all",channel=null,presenceByUser=new Map(),presenceTimer=null,nicknameColors=new Map();
