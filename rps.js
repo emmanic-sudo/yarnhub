@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s), room="rock-paper-scissors";let session,me,
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Number(n||0).toLocaleString();
 async function init(){const {data}=await supabase.auth.getSession();session=data.session;if(!session){location.replace("index.html");return}
- const {data:p}=await supabase.from("profiles").select("username,display_name").eq("id",session.user.id).single();me=p||{username:"Member"};
+ const {data:p}=await supabase.from("profiles").select("username,display_name").eq("id",session.user.id).single();me=p||{username:"Member"};const staffCheck=await supabase.rpc("yarnhub_is_support_staff");if(!staffCheck.error&&staffCheck.data){const link=document.querySelector("#staffReportsLink");if(link)link.hidden=false;}
  const {error}=await supabase.rpc("yarnhub_game_enter_room",{p_room_slug:room});if(error){alert(error.message);return}
  channel=supabase.channel("presence-"+room,{config:{presence:{key:session.user.id}}});
  channel.on("presence",{event:"sync"},renderMembers).subscribe(async status=>{if(status==="SUBSCRIBED"){await track();setInterval(track,10000)}});
