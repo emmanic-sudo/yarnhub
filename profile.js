@@ -36,6 +36,13 @@ function paintPresence(){
  box.classList.toggle("is-online",online);
  label.textContent=online?(presenceSnapshot.activity_label?"Online · "+presenceSnapshot.activity_label:"Online now"):lastSeenLabel(presenceSnapshot.last_seen_at);
 }
+async function loadNicknameStyle(){
+ const {data,error}=await supabase.rpc("yarnhub_get_nickname_color",{p_username:member.username});
+ if(error||!/^#[0-9A-Fa-f]{6}$/.test(data||""))return;
+ ["#profile-display-name","#profile-handle","#profile-title"].forEach(selector=>{
+  const node=$(selector);if(node)node.style.color=data;
+ });
+}
 async function loadWalletPresence(){
  const {data,error}=await supabase.rpc("yarnhub_get_profile_wallet_presence",{p_username:member.username});
  if(error||!data){
@@ -294,7 +301,7 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
  $("#site-profile-links").hidden=!isOwner;
  if(isOwner){fillEditForm();renderPrivacySettings();}
  $("#guestbook-form").hidden=!viewer||isOwner;
- await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements(),loadWalletPresence()]);
+ await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements(),loadWalletPresence(),loadNicknameStyle()]);
  setInterval(()=>{if(document.visibilityState==="visible")loadWalletPresence();},20000);
  $("#profile-info-list").replaceChildren();
  infoRow("Real Name",details.real_name);infoRow("City",details.city);infoRow("Country",member.country);infoRow("Likes",details.likes_text);infoRow("Dislikes",details.dislikes_text);infoRow("Good Habits",details.good_habits);infoRow("Bad Habits",details.bad_habits);infoRow("Music",details.music);infoRow("Sport",details.sport);infoRow("Profession",details.profession);infoRow("About Me",details.about_me||member.bio);
