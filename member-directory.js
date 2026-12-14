@@ -1,5 +1,8 @@
 import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
 
+const directoryStatusStyle=document.createElement("style");
+directoryStatusStyle.textContent=".directory-online.is-online{color:#35c879!important}.directory-online.is-online i{background:#35c879!important}.directory-online.is-offline{color:#a0aaa4!important}.directory-online.is-offline i{background:#89938d!important;box-shadow:none!important}";
+document.head.appendChild(directoryStatusStyle);
 const $=s=>document.querySelector(s);
 const type=["users","staff","vip"].includes(new URLSearchParams(location.search).get("type"))?new URLSearchParams(location.search).get("type"):"users";
 const labels={users:["YarnHub Users","Find all YarnHub members, whether online or offline."],staff:["YarnHub Staff","Browse all staff members and see who is online."],vip:["VIP Members","Browse all VIP members and see who is online."]};
