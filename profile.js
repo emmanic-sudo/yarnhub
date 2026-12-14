@@ -207,7 +207,7 @@ async function loadCounts(){
   supabase.from("forum_topics").select("id",{count:"exact",head:true}).eq("author_id",member.id),
   supabase.from("forum_replies").select("id",{count:"exact",head:true}).eq("author_id",member.id),
   supabase.from("friend_requests").select("id",{count:"exact",head:true}).eq("status","accepted").or("requester_id.eq."+member.id+",recipient_id.eq."+member.id),
-  supabase.from("profile_loves").select("actor_id",{count:"exact",head:true}).eq("profile_user_id",member.id),
+  supabase.from("profile_love_events").select("id",{count:"exact",head:true}).eq("profile_user_id",member.id),
   supabase.from("profile_likes").select("actor_id",{count:"exact",head:true}).eq("profile_user_id",member.id),
   viewer?supabase.from("member_profile_views").select("id",{count:"exact",head:true}).eq("profile_user_id",member.id):Promise.resolve({count:null})
  ]);
@@ -280,7 +280,7 @@ function remainingTime(value){
 async function loadReactions(){
  if(!viewer||isOwner){$("#profile-actions").hidden=isOwner;return;}
  const [{data:love},{data:like}]=await Promise.all([
-  supabase.from("profile_loves").select("created_at").eq("profile_user_id",member.id).eq("actor_id",viewer.id).maybeSingle(),
+  supabase.from("profile_love_events").select("created_at").eq("profile_user_id",member.id).eq("actor_id",viewer.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
   supabase.from("profile_likes").select("actor_id").eq("profile_user_id",member.id).eq("actor_id",viewer.id).maybeSingle()
  ]);
  if(love?.created_at){
