@@ -1,4 +1,4 @@
-import { supabase } from "../yarnhub-client.js?v=20261212-farm";
+import { supabase } from "../yarnhub-client.js?v=20261213-online-grace";
 const $ = (selector) => document.querySelector(selector);
 const fmt = (value) => new Intl.NumberFormat("en-NG").format(Number(value || 0));
 const crops = [
