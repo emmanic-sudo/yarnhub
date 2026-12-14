@@ -20,7 +20,7 @@ async function boot(){
  rows=data||[];
  const [likes,loves]=await Promise.all([
   supabase.from("profile_likes").select("actor_id",{count:"exact",head:true}).eq("profile_user_id",session.user.id),
-  supabase.from("profile_loves").select("actor_id",{count:"exact",head:true}).eq("profile_user_id",session.user.id)
+  supabase.from("profile_love_events").select("id",{count:"exact",head:true}).eq("profile_user_id",session.user.id)
  ]);
  $("#likes-total").textContent=likes.count??0;
  $("#love-total").textContent=loves.count??0;
