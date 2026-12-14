@@ -61,16 +61,12 @@ form.addEventListener("submit",submitConfession);
 $("#cb-refresh").addEventListener("click",loadFeed);
 async function loadStaff(){
  const pending=$("#cb-pending"),reports=$("#cb-reports");
- const {data:queue,error}=await supabase.from("yarnhub_confessions").select("id,body,category,author_user_id,created_at").eq("status","pending").order("created_at",{ascending:true}).limit(50);
+ const {data:queue,error}=await supabase.rpc("yarnhub_confession_moderation_queue");
  if(error){renderEmpty(pending,"Could not load the moderation queue.");console.error(error);}else if(!queue?.length)renderEmpty(pending,"No pending confessions.");else{
-  const userIds=[...new Set(queue.map(x=>x.author_user_id))];
-  const profiles=await supabase.from("profiles").select("id,username,display_name").in("id",userIds);
-  const profileMap=new Map((profiles.data||[]).map(x=>[x.id,x]));
   pending.replaceChildren();
   for(const item of queue){
    const box=node("article","cb-admin-item");
-   const p=profileMap.get(item.author_user_id);
-   box.append(node("div","cb-admin-meta",(p?.display_name||p?.username||"Member")+" · "+item.category+" · "+escapeTime(item.created_at)),node("p","",item.body));
+   box.append(node("div","cb-admin-meta",(item.author_display_name||item.author_username||"Member")+" · "+item.category+" · "+escapeTime(item.created_at)),node("p","",item.body));
    const actions=node("div","cb-actions");
    for(const [label,next] of [["Approve","approved"],["Reject","rejected"]]){
     const button=node("button","",label);button.type="button";button.addEventListener("click",async()=>{
