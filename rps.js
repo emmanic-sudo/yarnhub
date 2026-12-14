@@ -1,4 +1,4 @@
-import {supabase} from "./yarnhub-client.js?v=20261212-shared-client";
+import {supabase} from "./yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s), room="rock-paper-scissors";let session,me,channel,poll,heartbeat,idleTicker,lastActivity=Date.now();
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Number(n||0).toLocaleString();
