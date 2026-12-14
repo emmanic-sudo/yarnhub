@@ -1,4 +1,4 @@
-import { supabase, getYarnHubSession, withYarnHubTimeout } from "./yarnhub-client.js?v=20261212-shared-client";
+import { supabase, getYarnHubSession, withYarnHubTimeout } from "./yarnhub-client.js?v=20261213-online-grace";
 import { attachShoutLike } from "./shout-likes.js?v=20261212-resume-fix";
 import { attachShoutComments } from "./shout-comments.js?v=20261212-resume-fix";
 import { attachShoutRepost } from "./shout-reposts.js?v=20261212-resume-fix";
