@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1714">
+<title>Member Actions | YarnHub</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+body{margin:0;background:#0b1714;color:#f4f7f4;font:14px system-ui,sans-serif}
+.member-shell{width:min(560px,calc(100% - 24px));margin:22px auto}
+.member-card{padding:16px;margin-bottom:12px;border:1px solid #365747;border-radius:12px;background:linear-gradient(145deg,#173328,#102119)}
+.gold{color:#e8c36e}.muted{color:#b4c6ba;font-size:.78rem}
+h1{margin:0 0 5px;font-size:1.15rem}p{margin:8px 0}
+.member-actions a{display:block;padding:11px 2px;border-bottom:1px solid #ffffff18;color:#e8c36e;text-decoration:none;font-weight:700}
+.member-actions a:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+<main class="member-shell">
+<section class="member-card">
+ <h1 class="gold">Private to <span id="member-name">Member</span></h1>
+ <p class="muted">Idle: <span id="member-idle">Checking…</span></p>
+</section>
+<section class="member-card member-actions">
+ <h2 class="gold" style="font-size:.9rem;margin:0 0 5px">Member actions</h2>
+ <a id="member-profile" href="#">» View member's Profile</a>
+ <a href="who-inside.html?room=jack-n-mate">» Who's Inside</a>
+ <a href="chat.html">« Back to room</a>
+ <a href="chat-lobby.html">* Chat Menu</a>
+ <a href="dashboard.html">* Home</a>
+</section>
+</main>
+<script type="module" src="jackmate-member.js?v=20261213-actions"></script>
+</body>
+</html>
