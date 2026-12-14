@@ -1,0 +1,119 @@
+import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
+const $=s=>document.querySelector(s),conversationId=new URLSearchParams(location.search).get("id");
+let user,peer,conversation,channel,typingTimer=null,typingActive=false,loading=false;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials=s=>String(s||"Y").trim().slice(0,1).toUpperCase();
+const time=d=>new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit"}).format(new Date(d));
+function setStatus(value,online=false){$("#peer-presence").textContent=value;$("#peer-presence").classList.toggle("is-online",online);}
+function bottom(){const b=$("#chat-messages");b.scrollTop=b.scrollHeight;}
+function render(m){
+ const mine=m.sender_id===user.id,deleted=!!m.deleted_for_everyone_at;
+ const body=esc(m.body||"").replace(/\n/g,"<br>");
+ const photo=m.signedUrl?'<a href="'+esc(m.signedUrl)+'" target="_blank" rel="noopener"><img class="yh-message-photo" src="'+esc(m.signedUrl)+'" alt="Shared photo"></a>':"";
+ const content=deleted?'<em class="yh-deleted">This message was deleted.</em>':photo+(body?'<div>'+body+'</div>':"");
+ const receipt=mine?(m.read_at?"✓✓ Seen":m.delivered_at?"✓✓ Delivered":"✓ Sent"):"";
+ return '<article class="yh-message '+(mine?"is-mine":"is-peer")+'"><div class="yh-bubble">'+content+'</div><div class="yh-message-meta"><time>'+time(m.created_at)+'</time>'+(receipt?'<span class="yh-receipt '+(m.read_at?"is-seen":"")+'">'+receipt+'</span>':"")+'<button type="button" class="yh-message-options" data-options="'+m.id+'" aria-label="Message options">•••</button></div></article>';
+}
+async function loadMessages(){
+ if(loading||!conversation)return;loading=true;
+ const box=$("#chat-messages"),wasBottom=box.scrollHeight-box.scrollTop-box.clientHeight<110;
+ const {data,error}=await supabase.from("messages").select("id,sender_id,body,image_path,created_at,read_at,delivered_at,deleted_for_everyone_at").eq("conversation_id",conversation.id).order("created_at",{ascending:true}).limit(200);
+ if(error){box.innerHTML='<p class="yh-chat-error">Could not load messages. '+esc(error.message)+'</p>';loading=false;return;}
+ const rows=data||[],unread=rows.filter(m=>m.sender_id!==user.id&&!m.read_at);
+ if(unread.length)await supabase.from("messages").update({read_at:new Date().toISOString(),delivered_at:new Date().toISOString()}).in("id",unread.map(m=>m.id));
+ const output=[];
+ for(const m of rows){if(m.image_path){const {data:signed}=await supabase.storage.from("inbox-media").createSignedUrl(m.image_path,3600);m.signedUrl=signed?.signedUrl||"";}output.push(render(m));}
+ box.innerHTML=output.join("")||'<div class="yh-first-message"><span>✦</span><strong>Say hello!</strong><p>This is the beginning of your private conversation.</p></div>';
+ box.querySelectorAll("[data-options]").forEach(b=>b.addEventListener("click",()=>messageOptions(b.dataset.options)));
+ if(wasBottom||!rows.length)bottom();
+ loading=false;
+}
+async function messageOptions(id){
+ const {data:m}=await supabase.from("messages").select("id,sender_id,body,image_path").eq("id",id).maybeSingle();if(!m)return;
+ const choice=prompt(m.sender_id===user.id?"Message options:\n1. Delete for everyone\n2. Report message":"Message options:\n1. Report message");
+ if(!choice)return;
+ if(choice==="1"&&m.sender_id===user.id){
+  if(!confirm("Delete this message for both people?"))return;
+  if(m.image_path)await supabase.storage.from("inbox-media").remove([m.image_path]);
+  const {error}=await supabase.from("messages").update({body:"",image_path:null,deleted_for_everyone_at:new Date().toISOString()}).eq("id",id);
+  if(error)alert(error.message);
+ }else{
+  const reason=prompt("Why are you reporting this message?");if(!reason)return;
+  const {error}=await supabase.from("message_reports").insert({message_id:id,reporter_id:user.id,reason:reason.slice(0,120)});
+  alert(error?"Report failed: "+error.message:"Report sent to YarnHub moderators.");
+ }
+ await loadMessages();
+}
+function typing(active){
+ if(channel&&user)channel.send({type:"broadcast",event:"typing",payload:{user_id:user.id,typing:active}});
+}
+function startTyping(){
+ if(!typingActive){typingActive=true;typing(true);}
+ clearTimeout(typingTimer);
+ typingTimer=setTimeout(()=>{typingActive=false;typing(false);},1800);
+}
+function connectLive(){
+ channel=supabase.channel("yh-private-chat-"+conversation.id,{config:{presence:{key:user.id}}})
+ .on("presence",{event:"sync"},()=>{
+  const state=channel.presenceState();
+  const online=Object.values(state).flat().some(member=>member.user_id===peer.id);
+  setStatus(online?"Online now":"Offline",online);
+ })
+ .on("broadcast",{event:"typing"},({payload})=>{
+  if(payload?.user_id!==peer.id)return;
+  $("#typing-row").hidden=!payload.typing;
+  if(payload.typing){setStatus("Typing…");bottom();}
+  else{const state=channel.presenceState(),online=Object.values(state).flat().some(member=>member.user_id===peer.id);setStatus(online?"Online now":"Offline",online);}
+ })
+ .on("postgres_changes",{event:"*",schema:"public",table:"messages",filter:"conversation_id=eq."+conversation.id},()=>loadMessages())
+ .subscribe(async state=>{if(state==="SUBSCRIBED"){await channel.track({user_id:user.id,online_at:new Date().toISOString()});setStatus("Online now",true);}});
+}
+async function sendMessage(event){
+ event?.preventDefault();
+ const body=$("#chat-input").value.trim(),file=$("#chat-photo").files[0];if(!body&&!file)return;
+ const button=$("#chat-form").querySelector('button[type="submit"]');button.disabled=true;button.textContent="…";
+ try{
+  let image_path=null;
+  if(file){
+   if(!file.type.startsWith("image/")||file.size>5242880)throw new Error("Choose an image under 5 MB.");
+   const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+   image_path=conversation.id+"/"+crypto.randomUUID()+"."+ext;
+   const {error:uploadError}=await supabase.storage.from("inbox-media").upload(image_path,file,{contentType:file.type,upsert:false});
+   if(uploadError)throw uploadError;
+  }
+  const {error}=await supabase.from("messages").insert({conversation_id:conversation.id,sender_id:user.id,body,image_path});
+  if(error)throw error;
+  await supabase.from("conversations").update({last_message_at:new Date().toISOString()}).eq("id",conversation.id);
+  $("#chat-input").value="";$("#chat-photo").value="";$("#chat-input").style.height="auto";
+  typingActive=false;clearTimeout(typingTimer);typing(false);await loadMessages();bottom();
+ }catch(error){alert("Message not sent: "+error.message);}
+ finally{button.disabled=false;button.textContent="➤";$("#chat-input").focus();}
+}
+async function boot(){
+ if(!conversationId){location.replace("inbox.html");return;}
+ const {data:{session}}=await supabase.auth.getSession();if(!session){location.replace("index.html");return;}user=session.user;
+ const {data:c,error}=await supabase.from("conversations").select("id,user_one,user_two").eq("id",conversationId).maybeSingle();
+ if(error||!c){$("#chat-messages").innerHTML='<p class="yh-chat-error">This conversation could not be found.</p>';setStatus("Unavailable");return;}
+ if(c.user_one!==user.id&&c.user_two!==user.id){location.replace("inbox.html");return;}conversation=c;
+ const peerId=c.user_one===user.id?c.user_two:c.user_one;
+ const {data:p,error:profileError}=await supabase.from("profiles").select("id,username,display_name,avatar_url").eq("id",peerId).maybeSingle();
+ if(profileError||!p){$("#chat-messages").innerHTML='<p class="yh-chat-error">Member details are unavailable.</p>';return;}peer=p;
+ const name=p.display_name||p.username||"YarnHub member";
+ $("#peer-name").textContent=name;$("#peer-avatar").textContent=initials(name);document.title=name+" · YarnHub Chat";
+ if(p.avatar_url){$("#peer-avatar").style.backgroundImage="url('"+p.avatar_url.replace(/'/g,"%27")+"')";$("#peer-avatar").classList.add("has-photo");}
+ $("#chat-start-label").textContent="PRIVATE CHAT WITH @"+(p.username||"MEMBER").toUpperCase();
+ await loadMessages();connectLive();
+ $("#chat-form").addEventListener("submit",sendMessage);
+ $("#chat-input").addEventListener("input",()=>{$("#chat-input").style.height="auto";$("#chat-input").style.height=Math.min($("#chat-input").scrollHeight,130)+"px";startTyping();});
+ $("#chat-input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendMessage();}});
+ $("#chat-menu").addEventListener("click",async()=>{
+  const choice=prompt("Conversation options:\n1. View member profile\n2. Block member");
+  if(choice==="1"&&peer.username)location.href="profile.html?username="+encodeURIComponent(peer.username);
+  if(choice==="2"&&confirm("Block @"+(peer.username||"this member")+"?")){
+   const {error}=await supabase.from("user_blocks").insert({blocker_id:user.id,blocked_id:peer.id});
+   alert(error?error.message:"Member blocked.");if(!error)location.href="inbox.html";
+  }
+ });
+ window.addEventListener("pagehide",()=>{clearTimeout(typingTimer);if(channel){typing(false);supabase.removeChannel(channel);}});
+}
+boot();
