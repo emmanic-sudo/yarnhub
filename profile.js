@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s);
 const params=new URLSearchParams(location.search);
 const username=(params.get("username")||"").trim().toLowerCase();
 let viewer=null,member=null,details={},isOwner=false,privacySettings={},profileAccess={};
-let rankData=null,rankDefinitions=[];
+let rankData=null,rankDefinitions=[];\nlet premiumProfileLocks={lock_latest_actions:false,lock_guestbook:false};
 const privacyFields=[
  ["real_name","Real name"],["city","City"],["mood","Mood"],
  ["motto","Profile motto"],["signature","Profile signature"],["likes_text","Likes"],["dislikes_text","Dislikes"],
@@ -35,6 +35,17 @@ function paintPresence(){
  const online=presenceSnapshot.is_online===true;
  box.classList.toggle("is-online",online);
  label.textContent=online?(presenceSnapshot.activity_label?"Online · "+presenceSnapshot.activity_label:"Online now"):lastSeenLabel(presenceSnapshot.last_seen_at);
+}
+async function loadPremiumProfileLocks(){
+ const {data,error}=await supabase.rpc("yarnhub_get_premium_profile_locks",{p_username:member.username});
+ if(error||!data)return;
+ premiumProfileLocks={lock_latest_actions:data.lock_latest_actions===true,lock_guestbook:data.lock_guestbook===true};
+ const lockActions=premiumProfileLocks.lock_latest_actions&&!isOwner;
+ $("#latest-actions").hidden=lockActions;
+ if(lockActions)$("#profile-latest-actions").replaceChildren(el("p","profile-empty","This member has locked their latest actions."));
+ const lockGuestbook=premiumProfileLocks.lock_guestbook&&!isOwner;
+ $("#guestbook-locked-note").hidden=!lockGuestbook;
+ $("#guestbook-form").hidden=!viewer||isOwner||lockGuestbook;
 }
 async function loadNicknameStyle(){
  const {data,error}=await supabase.rpc("yarnhub_get_nickname_color",{p_username:member.username});
@@ -301,7 +312,7 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
  $("#site-profile-links").hidden=!isOwner;
  if(isOwner){fillEditForm();renderPrivacySettings();}
  $("#guestbook-form").hidden=!viewer||isOwner;
- await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements(),loadWalletPresence(),loadNicknameStyle()]);
+ await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements(),loadWalletPresence(),loadNicknameStyle(),loadPremiumProfileLocks()]);
  setInterval(()=>{if(document.visibilityState==="visible")loadWalletPresence();},20000);
  $("#profile-info-list").replaceChildren();
  infoRow("Real Name",details.real_name);infoRow("City",details.city);infoRow("Country",member.country);infoRow("Likes",details.likes_text);infoRow("Dislikes",details.dislikes_text);infoRow("Good Habits",details.good_habits);infoRow("Bad Habits",details.bad_habits);infoRow("Music",details.music);infoRow("Sport",details.sport);infoRow("Profession",details.profession);infoRow("About Me",details.about_me||member.bio);
