@@ -1,4 +1,4 @@
-import { supabase } from "../yarnhub-client.js?v=20261212-farm";
+import { supabase } from "../yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s);
 const crops={
  chili:{name:"Chili",level:1,icon:"🌶️"},beet:{name:"Beet",level:3,icon:"🫜"},
