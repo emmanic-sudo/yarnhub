@@ -2,7 +2,6 @@ import { supabase, getYarnHubSession } from "./yarnhub-client.js?v=20261213-onli
 const $ = (selector) => document.querySelector(selector);
 const form=$("#cb-form"), body=$("#cb-body"), category=$("#cb-category"), status=$("#cb-form-status");
 const feed=$("#cb-feed"), submit=$("#cb-submit"), staffPanel=$("#cb-staff-panel");
-const safeText=(value)=>String(value??"");
 const escapeTime=(value)=>{const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString([], {dateStyle:"medium",timeStyle:"short"});};
 function setStatus(message,error=false){status.textContent=message;status.classList.toggle("error",error);}
 function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
