@@ -4,7 +4,8 @@ const $=s=>document.querySelector(s);
 const params=new URLSearchParams(location.search);
 const username=(params.get("username")||"").trim().toLowerCase();
 let viewer=null,member=null,details={},isOwner=false,privacySettings={},profileAccess={};
-let rankData=null,rankDefinitions=[];\nlet premiumProfileLocks={lock_latest_actions:false,lock_guestbook:false};
+let rankData=null,rankDefinitions=[];
+let premiumProfileLocks={lock_latest_actions:false,lock_guestbook:false};
 const privacyFields=[
  ["real_name","Real name"],["city","City"],["mood","Mood"],
  ["motto","Profile motto"],["signature","Profile signature"],["likes_text","Likes"],["dislikes_text","Dislikes"],
