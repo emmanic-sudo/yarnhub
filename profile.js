@@ -34,7 +34,7 @@ function paintPresence(){
  const box=$("#profile-presence"),label=$("#profile-presence-label");if(!box||!label||!presenceSnapshot)return;
  const online=presenceSnapshot.is_online===true;
  box.classList.toggle("is-online",online);
- label.textContent=online?"Online now":lastSeenLabel(presenceSnapshot.last_seen_at);
+ label.textContent=online?(presenceSnapshot.activity_label?"Online · "+presenceSnapshot.activity_label:"Online now"):lastSeenLabel(presenceSnapshot.last_seen_at);
 }
 async function loadWalletPresence(){
  const {data,error}=await supabase.rpc("yarnhub_get_profile_wallet_presence",{p_username:member.username});
@@ -44,7 +44,7 @@ async function loadWalletPresence(){
  }
  $("#profile-credits").textContent=Number(data.credits||0).toLocaleString("en-NG");
  $("#profile-gold").textContent=Number(data.gold_coins||0).toLocaleString("en-NG");
- presenceSnapshot={is_online:data.is_online===true,last_seen_at:data.last_seen_at||null};
+ presenceSnapshot={is_online:data.is_online===true,last_seen_at:data.last_seen_at||null,activity_label:data.activity_label||null};
  paintPresence();
 }
 
