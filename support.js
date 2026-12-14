@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
+import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=s=>new Date(s).toLocaleString();
 async function signedIn(){const {data:{session}}=await supabase.auth.getSession();if(!session){location.replace("index.html");throw new Error("Please sign in.");}return session.user;}
