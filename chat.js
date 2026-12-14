@@ -157,6 +157,7 @@ $("#room-toggle-members")?.addEventListener("click",()=>{
  $("#room-toggle-members").textContent=wrap.hidden?"Show who's inside":"Hide who's inside";
 });
 async function loadCreditBalance(){
+ if(!$("#game-credit-balance"))return;
  const {data,error}=await supabase.rpc("yarnhub_get_bonus_status",{p_user_id:session.user.id});
  if(error){$("#game-credit-balance").textContent="Unavailable";return;}
  $("#game-credit-balance").textContent=fmt(data?.[0]?.balance)+" Credits";
@@ -237,6 +238,7 @@ async function loadJackmateState(){
   $("#jackmate-my-cards").textContent="";
   return;
  }
+ const players=state.players||[];
  const isOpen=state.status==="open";
  if(lastObservedRoundId!==state.round_id){lastObservedRoundId=state.round_id;lastJackmateStatus=isOpen?"open":"settled";}
  else if(lastJackmateStatus==="open"&&!isOpen){
@@ -260,7 +262,6 @@ async function loadJackmateState(){
  $("#jackmate-active-controls").hidden=!isOpen;
  activeEndsAt=isOpen?new Date(state.ends_at).getTime():null;
  const remaining=remainingSeconds();
- const players=state.players||[];
  const mine=players.find(p=>p.username===profile.username);
  const joined=isOpen&&!!mine;
  const starter=players[0]?.display_name||players[0]?.username||"A member";
