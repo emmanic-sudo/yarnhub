@@ -19,7 +19,7 @@ async function compressImage(file){
  return new File([blob],"moment.webp",{type:"image/webp",lastModified:Date.now()});
 }
 async function cleanExpired(){
- const {data,error}=await supabase.from("yarnhub_member_moments").select("id,image_path").eq("status","expired").limit(100);
+ const {data,error}=await supabase.from("yarnhub_member_moments").select("id,image_path").eq("status","expired").eq("user_id",user.id).limit(100);
  if(error||!data?.length)return;
  const paths=data.map(x=>x.image_path).filter(Boolean);
  if(paths.length){const {error:removeError}=await supabase.storage.from(BUCKET).remove(paths);if(removeError){console.warn("Expired moment image cleanup pending",removeError);return;}}
