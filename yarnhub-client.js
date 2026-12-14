@@ -16,6 +16,52 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   }
 });
 
+/* Apply active Premium nickname colours to profile links across YarnHub. */
+const nicknameColorApplied = new WeakSet();
+let nicknameScanQueued = false;
+async function applyPremiumNicknameColors() {
+  nicknameScanQueued = false;
+  const links = [...document.querySelectorAll('a[href*="profile.html?username="]')]
+    .filter(link => !nicknameColorApplied.has(link));
+  if (!links.length) return;
+  const targets = links.map(link => {
+    try {
+      const url = new URL(link.href, location.href);
+      return { link, username: (url.searchParams.get("username") || "").trim().toLowerCase() };
+    } catch { return { link, username: "" }; }
+  }).filter(item => item.username);
+  if (!targets.length) return;
+  const usernames = [...new Set(targets.map(item => item.username))];
+  const { data: profiles } = await supabase.from("profiles").select("id,username").in("username", usernames);
+  const ids = profiles || [];
+  if (!ids.length) return;
+  const { data: colors, error } = await supabase.rpc("yarnhub_get_nickname_colors", {
+    p_user_ids: ids.map(profile => profile.id)
+  });
+  if (error) return;
+  const colorByUsername = new Map();
+  const usernameById = new Map(ids.map(profile => [profile.id, profile.username]));
+  (colors || []).forEach(item => colorByUsername.set(usernameById.get(item.user_id), item.nickname_color));
+  targets.forEach(({ link, username }) => {
+    nicknameColorApplied.add(link);
+    const color = colorByUsername.get(username);
+    if (color && /^#[0-9a-f]{6}$/i.test(color)) link.style.color = color;
+  });
+}
+function queuePremiumNicknameColorScan() {
+  if (nicknameScanQueued) return;
+  nicknameScanQueued = true;
+  window.setTimeout(() => void applyPremiumNicknameColors(), 80);
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", queuePremiumNicknameColorScan, { once: true });
+} else {
+  queuePremiumNicknameColorScan();
+}
+if (typeof MutationObserver !== "undefined" && document.body) {
+  new MutationObserver(queuePremiumNicknameColorScan).observe(document.body, { childList: true, subtree: true });
+}
+
 export function withYarnHubTimeout(promise, label = "YarnHub request", timeoutMs = 12000) {
   let timeoutId;
   const timeout = new Promise((_, reject) => {
