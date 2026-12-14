@@ -59,11 +59,11 @@ textarea{min-height:150px;resize:vertical}
 <form id="ticket-form">
 <div class="field">
 <label for="ticket-subject">Subject:</label>
-<input id="ticket-subject" name="subject" type="text" maxlength="120" placeholder="Briefly describe your issue" required>
+<input id="ticket-subject" name="subject" type="text" minlength="4" maxlength="120" placeholder="Briefly describe your issue" required>
 </div>
 <div class="field">
 <label for="ticket-message">Message:</label>
-<textarea id="ticket-message" name="message" maxlength="5000" placeholder="Explain your question or issue clearly..." required></textarea>
+<textarea id="ticket-message" name="message" minlength="10" maxlength="5000" placeholder="Explain your question or issue clearly..." required></textarea>
 </div>
 <p class="note">Please do not include your password or other private login details.</p>
 <div style="height:12px"></div>
