@@ -17,7 +17,11 @@ begin
  insert into public.yarnhub_member_rank_progress(user_id) values(uid) on conflict(user_id) do nothing;
  select * into p from public.yarnhub_member_rank_progress where user_id=uid for update;
  if p.last_heartbeat_at is not null then
-  added := least(1800,greatest(0,floor(extract(epoch from (v_now-p.last_heartbeat_at)))::integer));
+  if extract(epoch from (v_now-p.last_heartbeat_at)) <= 1800 then
+   added := greatest(0,floor(extract(epoch from (v_now-p.last_heartbeat_at)))::integer);
+  else
+   added := 0;
+  end if;
  end if;
  update public.yarnhub_member_rank_progress set active_seconds=active_seconds+added,last_heartbeat_at=v_now,updated_at=v_now where user_id=uid;
  perform app_private.yarnhub_refresh_member_rank(uid);
