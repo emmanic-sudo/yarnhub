@@ -1,4 +1,4 @@
-import { supabase } from "../yarnhub-client.js?v=20261212-farm";
+import { supabase } from "../yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s);
 let posts=[],clock=null,busy=false;
 const labels={announcement:"ANNOUNCEMENT",update:"FARM UPDATE",warning:"IMPORTANT WARNING",event:"EVENT / COMPETITION"};
