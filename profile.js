@@ -143,7 +143,7 @@ async function loadRank(){
  const current=rankDefinitions.find(x=>x.level===rankData.current_rank)||rankDefinitions[0];const next=rankDefinitions.find(x=>x.level===rankData.current_rank+1);
  $("#profile-rank").textContent="✦ "+(current?.rank_name||"Pending")+" ✦";$("#profile-rank").dataset.level=String(current?.level||1);
  $("#profile-rank-detail").textContent="Rank "+(current?.level||1)+" of 10 · "+rankData.lifetime_points+" lifetime reputation points";
- $("#rank-active-time").textContent="Verified active time: "+formatActive(rankData.active_seconds);
+ $("#rank-active-time").textContent=viewer?.id===member.id?"Verified active time: "+formatActive(rankData.active_seconds):"Active time is tracked privately for rank progress.";
  $("#rank-points").textContent="Lifetime points: "+rankData.lifetime_points+" · Contributions: "+rankData.forum_contributions;
  if(!next){$("#rank-progress-label").textContent="Maximum rank achieved.";$("#rank-progress-fill").style.width="100%";$("#rank-next-step").textContent="You have reached YarnHub Immortal.";}else{
  const ratios=[rankData.active_seconds/Math.max(1,next.active_seconds_required),rankData.lifetime_points/Math.max(1,next.lifetime_points_required),rankData.forum_contributions/Math.max(1,next.contributions_required)];const pct=Math.max(0,Math.min(100,Math.floor(Math.min(...ratios)*100)));
@@ -165,7 +165,6 @@ async function loadFarmAchievements(){
   box.append(badge);
  });
 }
-async function rankHeartbeat(){if(!viewer||!isOwner)return;const {error}=await supabase.rpc("yarnhub_rank_heartbeat");if(!error)await loadRank();}
 async function loadCounts(){
  const [topics,replies,friends,loves,views]=await Promise.all([
   supabase.from("forum_topics").select("id",{count:"exact",head:true}).eq("author_id",member.id),
@@ -279,7 +278,6 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
  $("#guestbook-form").hidden=!viewer||isOwner;
  await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements(),loadWalletPresence()]);
  setInterval(()=>{if(document.visibilityState==="visible")loadWalletPresence();},20000);
- if(isOwner){await rankHeartbeat();setInterval(()=>{if(document.visibilityState==="visible")rankHeartbeat();},60000);}
  $("#profile-info-list").replaceChildren();
  infoRow("Real Name",details.real_name);infoRow("City",details.city);infoRow("Country",member.country);infoRow("Likes",details.likes_text);infoRow("Dislikes",details.dislikes_text);infoRow("Good Habits",details.good_habits);infoRow("Bad Habits",details.bad_habits);infoRow("Music",details.music);infoRow("Sport",details.sport);infoRow("Profession",details.profession);infoRow("About Me",details.about_me||member.bio);
  if(!$("#profile-info-list").children.length)$("#profile-info-list").append(el("p","profile-empty","This member has not added personal information yet."));
