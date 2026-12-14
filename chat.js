@@ -1,18 +1,67 @@
 import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
 
 const $=s=>document.querySelector(s);
-const roomSlug="jack-n-mate";
+const roomSlug=document.body.dataset.room||"jack-n-mate";
 let session,profile,role="member",chatChannel,presenceChannel,roomMessages=[],roundPoll,clockPoll,activeEndsAt=null,lastSettledRound="";
+let knownPresenceIds=null;
+let lastJackmateStatus=null;
+let lastObservedRoundId=null;
 const fmt=n=>Number(n||0).toLocaleString();
 const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function setStatus(text,error=false){const el=$("#chat-connection");el.textContent=text;el.classList.toggle("is-error",error);}
+function setStatus(text,error=false){const el=$("#chat-connection");if(!el)return;el.textContent=text;el.classList.toggle("is-error",error);}
+function ensureStickerStyles(){
+ if(document.getElementById("yh-sticker-styles"))return;
+ const style=document.createElement("style");style.id="yh-sticker-styles";
+ style.textContent=`.yh-sticker-announcement{display:flex;align-items:center;gap:10px;padding:11px 10px;border:1px solid #55734c;border-radius:12px;background:linear-gradient(115deg,#183b2a,#10251b 72%);box-shadow:inset 0 0 0 1px #e8c36e22;animation:yhStickerIn .35s ease-out}
+.yh-sticker-art{width:52px;height:52px;flex:0 0 52px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#e8c36e,#a77b2e);border:2px solid #f7dfa0;box-shadow:0 3px 10px #0004}
+.yh-sticker-art svg{width:42px;height:42px;display:block}
+.yh-sticker-copy{min-width:0;flex:1}.yh-sticker-kicker{display:block;color:#e8c36e;font-size:9px;font-weight:950;letter-spacing:.13em;text-transform:uppercase}
+.yh-sticker-title{display:block;margin-top:2px;color:#fff;font-size:14px;font-weight:950;line-height:1.2;overflow-wrap:anywhere}
+.yh-sticker-sub{display:block;margin-top:3px;color:#d5e3d7;font-size:11px;line-height:1.35}
+.yh-sticker-tail{font-size:22px;flex:0 0 auto}
+.yh-sticker-announcement.winner{border-color:#c6a34f;background:linear-gradient(115deg,#3a321a,#172a1e 72%)}
+.yh-sticker-announcement.winner .yh-sticker-art{background:linear-gradient(145deg,#f4d77f,#bb8c36)}
+@keyframes yhStickerIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.yh-sticker-announcement{animation:none}}`;
+ document.head.append(style);
+}
+function roleGreeting(member){
+ const r=String(member.role||"member").toLowerCase();
+ if(r.includes("owner"))return {label:"OWNER",title:"Welcome, Owner!",icon:"crown",tail:"👑"};
+ if(r.includes("admin"))return {label:"ADMIN",title:"Welcome, Admin!",icon:"shield",tail:"🛡️"};
+ if(r.includes("moderator")||r==="mod")return {label:"MODERATOR",title:"Welcome, Moderator!",icon:"star",tail:"⭐"};
+ return {label:"NEW ARRIVAL",title:"Welcome to the room!",icon:"wave",tail:"🎉"};
+}
+function stickerSvg(kind){
+ const paths={
+ crown:'<path d="M8 17h32l-3-19-9 9-6-13-6 13-9-9z" fill="#fff2b8" stroke="#755018" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 21h26v5H11z" fill="#fff" stroke="#755018" stroke-width="2"/>',
+ shield:'<path d="M24 4 40 10v12c0 10-7 16-16 21C15 38 8 32 8 22V10z" fill="#f5f8ed" stroke="#28543b" stroke-width="3"/><path d="m16 24 5 5 11-12" fill="none" stroke="#b58a35" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+ star:'<path d="m24 3 6 14 15 1-11 10 3 15-13-8-13 8 3-15L3 18l15-1z" fill="#fff3b9" stroke="#79591e" stroke-width="2.5" stroke-linejoin="round"/>',
+ wave:'<circle cx="24" cy="24" r="19" fill="#fff4c6" stroke="#79591e" stroke-width="2.5"/><path d="M14 26q5 8 10 0t10 0" fill="none" stroke="#39734a" stroke-width="3.5" stroke-linecap="round"/><circle cx="17" cy="17" r="2" fill="#513d1d"/><circle cx="31" cy="17" r="2" fill="#513d1d"/>'
+ };
+ return '<svg viewBox="0 0 48 48" role="img" aria-label="YarnHub welcome sticker">'+(paths[kind]||paths.wave)+'</svg>';
+}
+function appendStickerAnnouncement({name,title,subtitle="",kind="wave",tail="🎉",winner=false}){
+ ensureStickerStyles();
+ const box=$("#room-messages");if(!box)return;
+ if(box.querySelector(".jm-empty"))box.replaceChildren();
+ const card=document.createElement("article");card.className="yh-sticker-announcement"+(winner?" winner":"");
+ const art=document.createElement("div");art.className="yh-sticker-art";art.innerHTML=stickerSvg(kind);
+ const copy=document.createElement("div");copy.className="yh-sticker-copy";
+ const kicker=document.createElement("span");kicker.className="yh-sticker-kicker";kicker.textContent=winner?"GAME RESULT":"YARNHUB ROOM";
+ const heading=document.createElement("strong");heading.className="yh-sticker-title";heading.textContent=winner?title:(name+" — "+title);
+ const sub=document.createElement("span");sub.className="yh-sticker-sub";sub.textContent=subtitle;
+ copy.append(kicker,heading);if(subtitle)copy.append(sub);
+ const badge=document.createElement("span");badge.className="yh-sticker-tail";badge.textContent=tail;
+ card.append(art,copy,badge);box.append(card);box.scrollTop=box.scrollHeight;
+}
 function notice(text){const p=document.createElement("p");p.className="jm-empty";p.textContent=text;$("#room-messages").replaceChildren(p);}
 async function init(){
  const {data,error}=await supabase.auth.getSession();session=data?.session;
  if(error||!session){location.replace("index.html");return;}
  const {data:me}=await supabase.from("profiles").select("username,display_name").eq("id",session.user.id).single();
  profile=me||{username:"member",display_name:"Member"};
- const {data:myRole}=await supabase.rpc("yarnhub_get_my_chat_role");role=myRole||"member";
+ const {data:myRole}=await supabase.rpc("yarnhub_get_my_chat_role");role=typeof myRole==="string"?myRole:(myRole?.role||"member");
  await enterRoom();
 }
 async function enterRoom(){
@@ -25,7 +74,7 @@ async function enterRoom(){
    if(new Date(payload.new.expires_at).getTime()>Date.now())appendMessage(payload.new);
   }).subscribe(status=>setStatus(status==="SUBSCRIBED"?"Live chat":status,status==="CHANNEL_ERROR"));
  presenceChannel=supabase.channel("presence-"+roomSlug,{config:{presence:{key:session.user.id}}});
- presenceChannel.on("presence",{event:"sync"},renderPresence).subscribe(async status=>{
+ presenceChannel.on("presence",{event:"sync"},handlePresenceSync).subscribe(async status=>{
   if(status==="SUBSCRIBED"){
    await presenceChannel.track({user_id:session.user.id,username:profile.username,display_name:profile.display_name,role});
    renderPresence();
@@ -55,6 +104,23 @@ function appendMessage(m){
  head.append(name,time);const body=document.createElement("p");body.textContent=m.body||"";
  el.append(head,body);box.append(el);box.scrollTop=box.scrollHeight;
 }
+function handlePresenceSync(){
+ const state=presenceChannel?.presenceState()||{};
+ const members=Object.values(state).flat().filter((v,i,a)=>a.findIndex(x=>x.user_id===v.user_id)===i);
+ const ids=new Set(members.map(m=>m.user_id).filter(Boolean));
+ if(knownPresenceIds===null){
+  knownPresenceIds=ids;
+  const self=members.find(m=>m.user_id===session?.user?.id);
+  if(self){const g=roleGreeting(self);appendStickerAnnouncement({name:self.display_name||self.username||"Member",title:g.title,subtitle:"Glad to have you here. Enjoy the game!",kind:g.icon,tail:g.tail});}
+ }else{
+  members.filter(m=>m.user_id&&!knownPresenceIds.has(m.user_id)).forEach(m=>{
+   const g=roleGreeting(m);
+   appendStickerAnnouncement({name:m.display_name||m.username||"Member",title:g.title,subtitle:"Glad to have you here. Enjoy the game!",kind:g.icon,tail:g.tail});
+  });
+  knownPresenceIds=ids;
+ }
+ renderPresence();
+}
 function renderPresence(){
  const state=presenceChannel?.presenceState()||{};
  const members=Object.values(state).flat().filter((v,i,a)=>a.findIndex(x=>x.user_id===v.user_id)===i);
@@ -63,7 +129,7 @@ function renderPresence(){
  if(!members.length){list.textContent="No one else is here yet.";return;}
  members.forEach(m=>{const chip=document.createElement("span");chip.className="jm-member-chip";chip.textContent=m.display_name||m.username;list.append(chip);});
 }
-$("#room-chat-form").addEventListener("submit",async e=>{
+$("#room-chat-form")?.addEventListener("submit",async e=>{
  e.preventDefault();const input=$("#room-chat-input"),body=input.value.trim();if(!body)return;
  const btn=e.submitter;btn.disabled=true;
  const {error}=await supabase.from("game_room_messages").insert({
@@ -72,21 +138,21 @@ $("#room-chat-form").addEventListener("submit",async e=>{
  if(error)setStatus(error.message,true);else input.value="";
  btn.disabled=false;input.focus();
 });
-$("#room-write").addEventListener("click",()=>{$("#room-chat-input").focus();$("#room-chat-input").scrollIntoView({behavior:"smooth",block:"center"});});
-$("#room-refresh").addEventListener("click",async()=>{
+$("#room-write")?.addEventListener("click",()=>{$("#room-chat-input").focus();$("#room-chat-input").scrollIntoView({behavior:"smooth",block:"center"});});
+$("#room-refresh")?.addEventListener("click",async()=>{
  const btn=$("#room-refresh");btn.disabled=true;
  await Promise.all([loadMessages(),loadCreditBalance(),loadJackmateState()]);
  btn.disabled=false;
 });
-$("#room-options-toggle").addEventListener("click",()=>{
+$("#room-options-toggle")?.addEventListener("click",()=>{
  const panel=$("#room-chat-options"),open=panel.hidden;panel.hidden=!open;
  $("#room-options-toggle").setAttribute("aria-expanded",String(open));
 });
-$("#room-toggle-feed").addEventListener("click",()=>{
+$("#room-toggle-feed")?.addEventListener("click",()=>{
  const wrap=$("#room-messages-wrap");wrap.hidden=!wrap.hidden;
  $("#room-toggle-feed").textContent=wrap.hidden?"Show messages":"Hide messages";
 });
-$("#room-toggle-members").addEventListener("click",()=>{
+$("#room-toggle-members")?.addEventListener("click",()=>{
  const wrap=$("#room-members-wrap");wrap.hidden=!wrap.hidden;
  $("#room-toggle-members").textContent=wrap.hidden?"Show who's inside":"Hide who's inside";
 });
@@ -99,6 +165,7 @@ async function jackmateAction(fn,args={}){
  const {data,error}=await supabase.rpc(fn,args);if(error)throw error;return data;
 }
 function startJackmatePolling(){
+ if(!$("#jackmate-status"))return;
  stopJackmatePolling();
  roundPoll=setInterval(()=>loadJackmateState().catch(console.warn),1800);
  clockPoll=setInterval(renderClock,200);
@@ -138,9 +205,9 @@ async function joinJackmate(){
  }catch(e){alert(e.message||"Could not start or join this game.");}
  finally{await loadJackmateState();}
 }
-$("#jackmate-join").addEventListener("click",joinJackmate);
-$("#jackmate-active-join").addEventListener("click",joinJackmate);
-$("#jackmate-pick").addEventListener("click",async()=>{
+$("#jackmate-join")?.addEventListener("click",joinJackmate);
+$("#jackmate-active-join")?.addEventListener("click",joinJackmate);
+$("#jackmate-pick")?.addEventListener("click",async()=>{
  const btn=$("#jackmate-pick");btn.disabled=true;
  try{
   const result=await jackmateAction("yarnhub_jackmate_pick");
@@ -150,6 +217,7 @@ $("#jackmate-pick").addEventListener("click",async()=>{
  finally{await loadJackmateState();}
 });
 async function loadJackmateState(){
+ if(!$("#jackmate-status"))return;
  let state;try{state=await jackmateAction("yarnhub_jackmate_state");}catch(e){console.warn(e);return;}
  const hasRound=!!state?.round_id;
  if(!hasRound){
@@ -170,6 +238,23 @@ async function loadJackmateState(){
   return;
  }
  const isOpen=state.status==="open";
+ if(lastObservedRoundId!==state.round_id){lastObservedRoundId=state.round_id;lastJackmateStatus=isOpen?"open":"settled";}
+ else if(lastJackmateStatus==="open"&&!isOpen){
+  const winner=players.find(p=>p.is_winner);
+  const issued=players.reduce((sum,p)=>sum+Number(p.card_count||0),0);
+  const winningCard=state.best_card??winner?.score??"—";
+  if(winner){
+   appendStickerAnnouncement({
+    name:winner.display_name||winner.username||"Winner",
+    title:(winner.display_name||winner.username||"Winner")+" wins "+fmt(state.pot)+" Credits!",
+    subtitle:players.length+" players joined · "+issued+" cards issued · Highest winning card: "+winningCard+". Congratulations!",
+    kind:"crown",tail:"🥂",winner:true
+   });
+  }else{
+   appendStickerAnnouncement({name:"Round complete",title:"Game ended without a winner",subtitle:players.length+" players joined · "+issued+" cards issued.",kind:"star",tail:"🎴",winner:true});
+  }
+  lastJackmateStatus="settled";
+ }
  $("#jackmate-start-controls").hidden=isOpen;
  $("#jackmate-system-option").hidden=isOpen;
  $("#jackmate-active-controls").hidden=!isOpen;
