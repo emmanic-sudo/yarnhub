@@ -58,7 +58,7 @@ body.member-page .dashboard{display:block;width:min(760px,calc(100% - 24px));mar
         <label for="reg-password">Password</label>
         <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" pattern="[a-z0-9_-]{6,}" required>
         <label for="reg-password-again">Password Again</label>
-        <input id="reg-password-again" name="password_again" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="6" required>
+        <input id="reg-password-again" name="password_again" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="6" pattern="[a-z0-9_-]{6,}" required>
         <label for="reg-birthday">Birthday (YYYY-MM-DD)</label>
         <input id="reg-birthday" name="birthday" type="date" required>
         <label for="reg-sex">Sex</label>
@@ -106,6 +106,6 @@ body.member-page .dashboard{display:block;width:min(760px,calc(100% - 24px));mar
   </main>
 
   <footer><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:hello@yarnhub.example">Contact</a><p>© <span id="year"></span> YarnHub. Africa connects here.</p></footer>
-  <script type="module" src="app.js?v=20261214-registration-repair"></script>
+  <script type="module" src="app.js?v=20261214-password-six"></script>
 </body>
 </html>
