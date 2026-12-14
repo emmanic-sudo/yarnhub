@@ -203,14 +203,15 @@ async function loadFarmAchievements(){
  });
 }
 async function loadCounts(){
- const [topics,replies,friends,loves,views]=await Promise.all([
+ const [topics,replies,friends,loves,likes,views]=await Promise.all([
   supabase.from("forum_topics").select("id",{count:"exact",head:true}).eq("author_id",member.id),
   supabase.from("forum_replies").select("id",{count:"exact",head:true}).eq("author_id",member.id),
   supabase.from("friend_requests").select("id",{count:"exact",head:true}).eq("status","accepted").or("requester_id.eq."+member.id+",recipient_id.eq."+member.id),
   supabase.from("profile_loves").select("actor_id",{count:"exact",head:true}).eq("profile_user_id",member.id),
+  supabase.from("profile_likes").select("actor_id",{count:"exact",head:true}).eq("profile_user_id",member.id),
   viewer?supabase.from("member_profile_views").select("id",{count:"exact",head:true}).eq("profile_user_id",member.id):Promise.resolve({count:null})
  ]);
- $("#stat-topics").textContent=topics.count??"—";$("#stat-replies").textContent=replies.count??"—";$("#stat-friends").textContent=friends.count??"—";$("#stat-likes").textContent=loves.count??0;$("#stat-love").textContent=loves.count??0;$("#stat-views").textContent=views.count??"Sign in to view";
+ $("#stat-topics").textContent=topics.count??"—";$("#stat-replies").textContent=replies.count??"—";$("#stat-friends").textContent=friends.count??"—";$("#stat-likes").textContent=likes.count??0;$("#stat-love").textContent=loves.count??0;$("#stat-views").textContent=views.count??"Sign in to view";
 }
 let guestbookPage=0,activityPage=0;
 const PROFILE_PAGE_SIZE=10;
@@ -271,11 +272,27 @@ async function loadActions(){
  const pager=renderPager("activity-pagination",activityPage,hasMore,next=>{activityPage=Math.max(0,next);loadActions();});
  box.after(pager);
 }
+function remainingTime(value){
+ const ms=Math.max(0,new Date(value).getTime()-Date.now());
+ const hours=Math.floor(ms/3600000),minutes=Math.ceil((ms%3600000)/60000);
+ return hours?hours+"h "+minutes+"m":Math.max(1,minutes)+"m";
+}
 async function loadReactions(){
  if(!viewer||isOwner){$("#profile-actions").hidden=isOwner;return;}
- const {data}=await supabase.from("profile_loves").select("actor_id").eq("profile_user_id",member.id).eq("actor_id",viewer.id).maybeSingle();
- $("#profile-love").textContent=data?"🧡 Love sent · Remove":"🧡 Give Love";
- for(const type of ["poke","hug"]){const {data:r}=await supabase.from("profile_reactions").select("reaction").eq("profile_user_id",member.id).eq("actor_id",viewer.id).eq("reaction",type).maybeSingle();$("#profile-"+type).textContent=type==="poke"?(r?"👉 Poked":"👉 Poke"):(r?"🤍 Hug sent":"🤍 Hug");}
+ const [{data:love},{data:like}]=await Promise.all([
+  supabase.from("profile_loves").select("created_at").eq("profile_user_id",member.id).eq("actor_id",viewer.id).maybeSingle(),
+  supabase.from("profile_likes").select("actor_id").eq("profile_user_id",member.id).eq("actor_id",viewer.id).maybeSingle()
+ ]);
+ if(love?.created_at){
+  const next=new Date(new Date(love.created_at).getTime()+86400000);
+  const cooling=next.getTime()>Date.now();
+  $("#profile-love").disabled=cooling;
+  $("#profile-love").textContent=cooling?"🧡 Love sent · "+remainingTime(next.toISOString()):"🧡 Give Love";
+  $("#profile-love").title=cooling?"You can give Love again after "+next.toLocaleString():"Give this member Love";
+ }else{$("#profile-love").disabled=false;$("#profile-love").textContent="🧡 Give Love";}
+ $("#profile-like").disabled=!!like;
+ $("#profile-like").textContent=like?"♥ Liked · One-time":"♥ Like";
+ $("#profile-like").title=like?"You have already liked this member. Likes cannot be repeated or withdrawn.":"Like this member once";
 }
 async function boot(){
  if(!username){$("#profile-display-name").textContent="Member not found";$("#profile-status").textContent="No UserID was provided.";return;}
@@ -383,14 +400,21 @@ $("#guestbook-form").addEventListener("submit",async e=>{
  btn.disabled=false;if(error){$("#guestbook-status").textContent=error.message;return;}$("#guestbook-message").value="";$("#guestbook-status").textContent="Guestbook message added.";await loadGuestbook();
 });
 $("#profile-love").addEventListener("click",async()=>{
- if(!viewer){showStatus("Sign in to give love.");return;}const {data}=await supabase.from("profile_loves").select("actor_id").eq("profile_user_id",member.id).eq("actor_id",viewer.id).maybeSingle();
- const result=data?await supabase.from("profile_loves").delete().eq("profile_user_id",member.id).eq("actor_id",viewer.id):await supabase.from("profile_loves").insert({profile_user_id:member.id,actor_id:viewer.id});
- if(result.error)showStatus(result.error.message);else{await loadCounts();await loadReactions();showStatus(data?"Love removed.":"You gave love.");}
+ if(!viewer){showStatus("Sign in to give Love.");return;}
+ const button=$("#profile-love");button.disabled=true;showStatus("Sending Love…");
+ const {data,error}=await supabase.rpc("yarnhub_give_profile_love",{p_profile_user_id:member.id});
+ if(error){showStatus(error.message);button.disabled=false;return;}
+ if(data?.success){showStatus("Love sent successfully. You can give Love again in 24 hours.");}
+ else{showStatus("You have already given Love. Available again "+new Date(data.next_available_at).toLocaleString()+".");}
+ await Promise.all([loadCounts(),loadReactions()]);
 });
-for(const type of ["poke","hug"])$("#profile-"+type).addEventListener("click",async()=>{
- if(!viewer){showStatus("Sign in to send a "+type+".");return;}const {data}=await supabase.from("profile_reactions").select("reaction").eq("profile_user_id",member.id).eq("actor_id",viewer.id).eq("reaction",type).maybeSingle();
- const result=data?await supabase.from("profile_reactions").delete().eq("profile_user_id",member.id).eq("actor_id",viewer.id).eq("reaction",type):await supabase.from("profile_reactions").insert({profile_user_id:member.id,actor_id:viewer.id,reaction:type});
- if(result.error)showStatus(result.error.message);else{await loadReactions();showStatus(type==="poke"?"Poke sent!":"Hug sent!");}
+$("#profile-like").addEventListener("click",async()=>{
+ if(!viewer){showStatus("Sign in to Like this profile.");return;}
+ const button=$("#profile-like");button.disabled=true;showStatus("Saving Like…");
+ const {data,error}=await supabase.rpc("yarnhub_like_profile",{p_profile_user_id:member.id});
+ if(error){showStatus(error.message);button.disabled=false;return;}
+ showStatus(data?.already_liked?"You have already liked this member.":"You liked this member. This Like is permanent.");
+ await Promise.all([loadCounts(),loadReactions()]);
 });
 function initProfileTabs(){
  const tabs=[...document.querySelectorAll("[data-profile-tab]")];
