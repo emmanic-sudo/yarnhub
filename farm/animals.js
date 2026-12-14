@@ -1,4 +1,4 @@
-import { supabase } from "../yarnhub-client.js?v=20261212-farm";
+import { supabase } from "../yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s),fmt=n=>new Intl.NumberFormat("en-NG").format(Number(n||0));
 let state=null,clock=null,busy=false;
 const escText=(el,v)=>{el.textContent=v??"";};
