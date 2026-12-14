@@ -2,7 +2,7 @@ import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
 
 const $=s=>document.querySelector(s);
 const roomSlug=document.body.dataset.room||"jack-n-mate";
-let session,profile,role="member",chatChannel,presenceChannel,roomMessages=[],roundPoll,clockPoll,activeEndsAt=null,lastSettledRound="";
+let session,profile,role="member",chatChannel,presenceChannel,roomMessages=[],roundPoll,clockPoll,activeEndsAt=null,lastSettledRound="",presenceHeartbeat,lastActivity=Date.now();
 let knownPresenceIds=null;
 let lastJackmateStatus=null;
 let lastObservedRoundId=null;
@@ -76,7 +76,8 @@ async function enterRoom(){
  presenceChannel=supabase.channel("presence-"+roomSlug,{config:{presence:{key:session.user.id}}});
  presenceChannel.on("presence",{event:"sync"},handlePresenceSync).subscribe(async status=>{
   if(status==="SUBSCRIBED"){
-   await presenceChannel.track({user_id:session.user.id,username:profile.username,display_name:profile.display_name,role});
+   await presenceChannel.track({user_id:session.user.id,username:profile.username,display_name:profile.display_name,role,last_activity:new Date(lastActivity).toISOString(),seen_at:new Date().toISOString()});
+   presenceHeartbeat=setInterval(()=>presenceChannel.track({user_id:session.user.id,username:profile.username,display_name:profile.display_name,role,last_activity:new Date(lastActivity).toISOString(),seen_at:new Date().toISOString()}),10000);
    renderPresence();
   }
  });
@@ -132,6 +133,9 @@ function maybeWelcome(member){
  const username=member.username||member.display_name||"Member";
  appendPlainRoomLine("».hai. "+username+" Welcome to CL Chat room .hug.");
 }
+function markRoomActivity(){lastActivity=Date.now();}
+["pointerdown","keydown","touchstart","click"].forEach(eventName=>document.addEventListener(eventName,markRoomActivity,{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){markRoomActivity();if(presenceChannel)presenceChannel.track({user_id:session.user.id,username:profile.username,display_name:profile.display_name,role,last_activity:new Date(lastActivity).toISOString(),seen_at:new Date().toISOString()});}});
 function renderPresence(){
  const state=presenceChannel?.presenceState()||{};
  const members=Object.values(state).flat().filter((v,i,a)=>a.findIndex(x=>x.user_id===v.user_id)===i);
@@ -320,4 +324,5 @@ async function loadJackmateState(){
  }
  renderClock();
 }
+window.addEventListener("pagehide",()=>{if(presenceHeartbeat)clearInterval(presenceHeartbeat);if(presenceChannel)supabase.removeChannel(presenceChannel);if(chatChannel)supabase.removeChannel(chatChannel);stopJackmatePolling();});
 init().catch(error=>{console.error(error);setStatus("Unable to load",true);});
