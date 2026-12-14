@@ -213,7 +213,7 @@ async function loadCounts(){
  ]);
  $("#stat-topics").textContent=topics.count??"—";$("#stat-replies").textContent=replies.count??"—";$("#stat-friends").textContent=friends.count??"—";$("#stat-likes").textContent=likes.count??0;$("#stat-love").textContent=loves.count??0;$("#stat-views").textContent=views.count??"Sign in to view";
 }
-let guestbookPage=0,activityPage=0;
+let activityPage=0;
 const PROFILE_PAGE_SIZE=10;
 function renderPager(boxId,page,hasMore,onPage){
  let pager=document.getElementById(boxId);
@@ -227,29 +227,29 @@ function renderPager(boxId,page,hasMore,onPage){
  pager.append(prev,label,next);return pager;
 }
 async function loadGuestbook(){
- const box=$("#guestbook-entries"),offset=guestbookPage*PROFILE_PAGE_SIZE;
- const {data,error}=await supabase.from("profile_guestbook").select("id,author_id,message,created_at").eq("profile_user_id",member.id).order("created_at",{ascending:false}).range(offset,offset+PROFILE_PAGE_SIZE);
+ const box=$("#guestbook-entries");
+ const more=$("#guestbook-see-more");
+ if(more)more.href="profile-guestbook.html?username="+encodeURIComponent(member.username);
+ const {data,error}=await supabase.from("profile_guestbook").select("id,author_id,message,created_at").eq("profile_user_id",member.id).order("created_at",{ascending:false}).limit(1);
  box.replaceChildren();
  if(error){box.append(el("p","profile-empty","Guestbook is unavailable right now."));return;}
- const rows=data||[],hasMore=rows.length>PROFILE_PAGE_SIZE,visible=rows.slice(0,PROFILE_PAGE_SIZE);
- if(!visible.length){box.append(el("p","profile-empty",guestbookPage?"No older guestbook messages.":"No guestbook messages yet."));}
- const ids=[...new Set(visible.map(x=>x.author_id))];
- const {data:authors}=ids.length?await supabase.from("profiles").select("id,username,display_name").in("id",ids):{data:[]};
- const map=new Map((authors||[]).map(x=>[x.id,x]));
- visible.forEach(row=>{
-  const article=el("article","guestbook-entry"),author=map.get(row.author_id),p=el("p","");
-  const a=el("a","profile-text-link",author?.display_name||author?.username||"YarnHub member");
-  if(author?.username){a.href="profile.html?username="+encodeURIComponent(author.username);}else{a.removeAttribute("href");}
-  p.append(a,document.createTextNode(": "+row.message));article.append(p,el("small","",relativeDate(row.created_at)));
-  if(viewer?.id===member.id||viewer?.id===row.author_id){
-   const del=el("button","guestbook-delete","Delete");del.type="button";
-   del.addEventListener("click",async()=>{del.disabled=true;const {error}=await supabase.from("profile_guestbook").delete().eq("id",row.id);if(error){del.disabled=false;alert(error.message);}else{await loadGuestbook();}});
-   article.append(del);
-  }
-  box.append(article);
- });
- const pager=renderPager("guestbook-pagination",guestbookPage,hasMore,next=>{guestbookPage=Math.max(0,next);loadGuestbook();});
- box.after(pager);
+ const row=data?.[0];
+ if(!row){box.append(el("p","profile-empty","No guestbook messages yet. Be the first to leave a message."));return;}
+ const [{data:author},{data:reply}]=await Promise.all([
+  supabase.from("profiles").select("id,username,display_name").eq("id",row.author_id).maybeSingle(),
+  supabase.from("profile_guestbook_replies").select("message,created_at").eq("guestbook_entry_id",row.id).maybeSingle()
+ ]);
+ const article=el("article","guestbook-entry"),p=el("p","");
+ const a=el("a","profile-text-link",author?.display_name||author?.username||"YarnHub member");
+ if(author?.username)a.href="profile.html?username="+encodeURIComponent(author.username);
+ p.append(a,document.createTextNode(": "+row.message));
+ article.append(p,el("small","",relativeDate(row.created_at)));
+ if(reply?.message){
+  const response=el("div","guestbook-owner-reply");
+  response.append(el("strong","","Owner's reply"),el("p","",reply.message),el("small","",relativeDate(reply.created_at)));
+  article.append(response);
+ }
+ box.append(article);
 }
 async function loadActions(){
  const box=$("#profile-latest-actions"),offset=activityPage*PROFILE_PAGE_SIZE,fetchCount=offset+PROFILE_PAGE_SIZE+1;
@@ -396,8 +396,8 @@ $("#profile-edit-form").addEventListener("submit",async e=>{
 });
 $("#guestbook-form").addEventListener("submit",async e=>{
  e.preventDefault();const msg=$("#guestbook-message").value.trim();if(!msg)return;const btn=e.currentTarget.querySelector("button");btn.disabled=true;
- const {error}=await supabase.from("profile_guestbook").insert({profile_user_id:member.id,author_id:viewer.id,message:msg});
- btn.disabled=false;if(error){$("#guestbook-status").textContent=error.message;return;}$("#guestbook-message").value="";$("#guestbook-status").textContent="Guestbook message added.";await loadGuestbook();
+ const {data,error}=await supabase.rpc("yarnhub_sign_guestbook",{p_profile_user_id:member.id,p_message:msg});
+ btn.disabled=false;if(error){$("#guestbook-status").textContent=error.message;return;}if(!data?.success){$("#guestbook-status").textContent=data?.message||"You have already signed this guestbook today.";return;}$("#guestbook-message").value="";$("#guestbook-status").textContent="Guestbook message added. You can sign again tomorrow.";await loadGuestbook();
 });
 $("#profile-love").addEventListener("click",async()=>{
  if(!viewer){showStatus("Sign in to give Love.");return;}
