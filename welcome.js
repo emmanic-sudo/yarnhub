@@ -1,2 +1,2 @@
-import { supabase } from "./yarnhub-client.js?v=20261212-shared-client";
+import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
 const {data:{session}}=await supabase.auth.getSession();if(!session){window.location.replace("index.html");}else{const {data,error}=await supabase.from("profiles").select("username,country").eq("id",session.user.id).single();document.querySelector("#new-member-id").textContent=error?"Your account is ready.":"Your UserID: @"+data.username+(data.country?" · "+data.country:"");}
