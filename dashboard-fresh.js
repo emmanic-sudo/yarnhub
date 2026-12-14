@@ -14,7 +14,7 @@ function showSignedOut(){text("#fresh-session-status","Your session has ended. P
 function showSessionProblem(err){text("#fresh-session-status","We couldn't verify your session. Check your connection and try again.");console.warn("YarnHub session:",err);retryButton($("#fresh-session-status"),()=>location.reload());}
 async function boot(){
  try{
-  const mod=await timeout(import("./yarnhub-client.js?v=20261212-fresh-client-1"),"YarnHub connection",12000);
+  const mod=await timeout(import("./yarnhub-client.js?v=20261213-online-grace"),"YarnHub connection",12000);
   client=mod.supabase;
   const result=await timeout(client.auth.getSession(),"Sign-in check",12000);
   if(result.error)throw result.error;
