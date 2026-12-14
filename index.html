@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1714">
   <meta name="description" content="YarnHub — Africa connects here. Meet people and start conversations.">
   <title>YarnHub — Africa connects here</title>
-  <link rel="stylesheet" href="styles.css?v=20261214-registration-repair">
+  <link rel="stylesheet" href="styles.css?v=20261214-dedicated-register">
 <style id="yarnhub-critical">
 :root{color-scheme:dark;background:#0b1714}
 html{min-height:100%;background:#0b1714}
@@ -37,10 +37,6 @@ body.member-page .dashboard{display:block;width:min(760px,calc(100% - 24px));mar
     <section class="panel login-panel" aria-labelledby="account-title">
       <p class="eyebrow">YOUR COMMUNITY STARTS HERE</p>
       <h2 id="account-title">Welcome to YarnHub</h2>
-      <div class="auth-tabs" role="tablist" aria-label="Account options">
-        <button class="auth-tab active" id="show-login" type="button" role="tab" aria-selected="true">Login</button>
-        <button class="auth-tab" id="show-register" type="button" role="tab" aria-selected="false">Create account</button>
-      </div>
 
       <form id="login-form">
         <label for="login-username">UserID</label>
@@ -49,37 +45,9 @@ body.member-page .dashboard{display:block;width:min(760px,calc(100% - 24px));mar
         <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
         <button class="button primary" type="submit">Login to YarnHub</button>
         <button class="text-button" id="forgot-button" type="button">Forgot password?</button>
+        <p class="form-hint">New to YarnHub? <a href="register.html">Create your account</a></p>
       </form>
 
-      <form id="register-form" hidden>
-        <p class="form-hint">Use lowercase letters, numbers, - and _ only for your UserID and password.</p>
-        <label for="reg-username">Nickname / UserID</label>
-        <input id="reg-username" name="username" autocomplete="username" placeholder="Choose your own UserID" minlength="4" maxlength="20" pattern="[a-z][a-z0-9_-]{3,19}" title="Start with a letter; use lowercase a-z, 0-9, - or _." required>
-        <label for="reg-password">Password</label>
-        <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" pattern="[a-z0-9_-]{6,}" required>
-        <label for="reg-password-again">Password Again</label>
-        <input id="reg-password-again" name="password_again" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="6" pattern="[a-z0-9_-]{6,}" required>
-        <label for="reg-birthday">Birthday (YYYY-MM-DD)</label>
-        <input id="reg-birthday" name="birthday" type="date" required>
-        <label for="reg-sex">Sex</label>
-        <select id="reg-sex" name="sex" required><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Prefer not to say">Prefer not to say</option></select>
-        <label for="reg-country">Country</label>
-        <select id="reg-country" name="country" required>
-          <option value="">Select your African country</option>
-          <option>Algeria</option><option>Angola</option><option>Benin</option><option>Botswana</option><option>Burkina Faso</option><option>Burundi</option><option>Cabo Verde</option><option>Cameroon</option><option>Central African Republic</option><option>Chad</option><option>Comoros</option><option>Democratic Republic of the Congo</option><option>Republic of the Congo</option><option>Côte d’Ivoire</option><option>Djibouti</option><option>Egypt</option><option>Equatorial Guinea</option><option>Eritrea</option><option>Eswatini</option><option>Ethiopia</option><option>Gabon</option><option>Gambia</option><option>Ghana</option><option>Guinea</option><option>Guinea-Bissau</option><option>Kenya</option><option>Lesotho</option><option>Liberia</option><option>Libya</option><option>Madagascar</option><option>Malawi</option><option>Mali</option><option>Mauritania</option><option>Mauritius</option><option>Morocco</option><option>Mozambique</option><option>Namibia</option><option>Niger</option><option>Nigeria</option><option>Rwanda</option><option>São Tomé and Príncipe</option><option>Senegal</option><option>Seychelles</option><option>Sierra Leone</option><option>Somalia</option><option>South Africa</option><option>South Sudan</option><option>Sudan</option><option>Tanzania</option><option>Togo</option><option>Tunisia</option><option>Uganda</option><option>Zambia</option><option>Zimbabwe</option><option>Other African country</option>
-        </select>
-        <label for="reg-location">Location (e.g. Lagos)</label>
-        <input id="reg-location" name="location" placeholder="Your city or town" required maxlength="80">
-        <label for="reg-email">Email</label>
-        <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="Your email address" required>
-        <label for="reg-language">Site Language</label>
-        <select id="reg-language" name="site_language" required><option value="English" selected>English</option></select>
-        <label for="reg-referred">Referred by (if none leave blank)</label>
-        <input id="reg-referred" name="referred_by" placeholder="Referrer's YarnHub Nickname" maxlength="40">
-        <label class="terms-accept" for="reg-terms"><input id="reg-terms" name="terms_accepted" type="checkbox" value="yes" required><span>I have read and agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
-        <button class="button primary" type="submit">Create my account</button>
-        <p class="form-hint">Email is for account recovery, not login. Log in with your UserID and password.</p>
-      </form>
 
       <p id="auth-message" class="auth-message" role="status" aria-live="polite"></p>
     </section>
@@ -106,6 +74,6 @@ body.member-page .dashboard{display:block;width:min(760px,calc(100% - 24px));mar
   </main>
 
   <footer><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="mailto:hello@yarnhub.example">Contact</a><p>© <span id="year"></span> YarnHub. Africa connects here.</p></footer>
-  <script type="module" src="app.js?v=20261214-password-six"></script>
+  <script type="module" src="app.js?v=20261214-dedicated-register"></script>
 </body>
 </html>
