@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1714">
+<meta name="robots" content="noindex,nofollow">
+<title>YarnHub — Submit a Support Ticket</title>
+<link rel="stylesheet" href="styles.css?v=20261212-fresh">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#214936 0,transparent 48%),#0b1714;color:#f4f7f4;font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.page{width:min(720px,calc(100% - 24px));margin:18px auto 36px}
+.head,.guidelines,.ticket-form{padding:17px;border:1px solid #365344;border-radius:13px;background:#142a21;margin-bottom:11px}
+.head{background:linear-gradient(135deg,#174533,#10251d)}
+.back{color:#e8c36e;text-decoration:none;font-size:.82rem}
+h1{margin:9px 0 2px;color:#f0cf83;font-size:1.3rem}
+.subtitle{margin:0;color:#c4d5ca;font-size:.88rem}
+h2{margin:0 0 10px;color:#e8c36e;font-size:1rem}
+.guidelines ol{margin:0;padding-left:21px}
+.guidelines li{padding:0 0 10px 3px;color:#dce8df;font-size:.86rem;line-height:1.5}
+.guidelines li:last-child{padding-bottom:0}
+.guidelines li strong{display:block;color:#f0cf83;font-size:.88rem;margin-bottom:2px}
+.important{margin-top:13px;padding:10px 11px;border-left:3px solid #e8c36e;border-radius:5px;background:#0e1e17;color:#f0dcae;font-size:.84rem}
+.field{margin:0 0 13px}
+label{display:block;margin-bottom:6px;color:#e8c36e;font-size:.86rem;font-weight:750}
+input,textarea{display:block;width:100%;border:1px solid #496b56;border-radius:8px;background:#0d1e17;color:#f4f7f4;padding:11px 12px;font:inherit;font-size:.9rem;outline:none}
+input:focus,textarea:focus{border-color:#e8c36e;box-shadow:0 0 0 2px #e8c36e25}
+textarea{min-height:150px;resize:vertical}
+.note{margin:0;color:#aebfb3;font-size:.76rem}
+.submit{width:100%;border:1px solid #b58b45;border-radius:8px;padding:11px;background:#e8c36e;color:#18251d;font:inherit;font-weight:850;cursor:pointer}
+.submit:disabled{opacity:.65;cursor:not-allowed}
+.foot{text-align:center;padding:12px;color:#aebfb3;font-size:.72rem}
+.foot a{color:#e8c36e;text-decoration:none}
+@media(max-width:520px){.page{width:calc(100% - 14px);margin:9px auto 24px}.head,.guidelines,.ticket-form{padding:13px}.guidelines li{font-size:.83rem}}
+</style>
+</head>
+<body class="member-page">
+<main class="page">
+<header class="head">
+<a class="back" href="help.html">← Back to YarnHub Help Centre</a>
+<h1>YarnHub Help Centre</h1>
+<p class="subtitle">Submit a Support Ticket Here</p>
+</header>
+<section class="guidelines">
+<h2>Please Read Before Submitting a Help Ticket</h2>
+<ol>
+<li><strong>Do not submit the same ticket more than once.</strong>Duplicate tickets about the same issue may be closed or deleted.</li>
+<li><strong>Do not create tickets requesting Credits or Gold Coins.</strong>Requests for Credits, Gold Coins, or similar rewards will not be handled through the Help Ticket system.</li>
+<li><strong>Only submit tickets related to YarnHub.</strong>Tickets about unrelated websites, services, or other topics may be deleted.</li>
+<li><strong>Do not create tickets requesting Staff positions or posts.</strong>Staff positions are not requested or assigned through the Help Ticket system.</li>
+<li><strong>Close your ticket when your problem has been resolved.</strong>If your issue has been fixed or your question has been answered, close the ticket instead of leaving it open.</li>
+<li><strong>Clearly explain your issue.</strong>Provide enough information so our staff can understand the problem and assist you properly.</li>
+<li><strong>Please be patient.</strong>Do not submit another ticket or repeatedly contact staff about the same issue while waiting for a response.</li>
+</ol>
+<div class="important"><strong>Important:</strong> Tickets that do not follow these guidelines may be deleted without a response.</div>
+</section>
+<section class="ticket-form">
+<form id="ticket-form">
+<div class="field">
+<label for="ticket-subject">Subject:</label>
+<input id="ticket-subject" name="subject" type="text" maxlength="120" placeholder="Briefly describe your issue" required>
+</div>
+<div class="field">
+<label for="ticket-message">Message:</label>
+<textarea id="ticket-message" name="message" maxlength="5000" placeholder="Explain your question or issue clearly..." required></textarea>
+</div>
+<p class="note">Please do not include your password or other private login details.</p>
+<div style="height:12px"></div>
+<button class="submit" type="button" id="ticket-submit" disabled>Ticket submission setup pending</button>
+</form>
+</section>
+<footer class="foot"><a href="help.html">« Back To YarnHub Help Centre</a><p>100% coded by Emmanic.</p></footer>
+</main>
+</body>
+</html>
