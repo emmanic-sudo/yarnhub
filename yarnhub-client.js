@@ -26,6 +26,68 @@ export function withYarnHubTimeout(promise, label = "YarnHub request", timeoutMs
   return Promise.race([promise, timeout]).finally(() => window.clearTimeout(timeoutId));
 }
 
+
+/*
+ * Site-wide active-time tracker. A 30-minute gap is treated as a grace
+ * period and credited as online time when the member returns. The database
+ * caps each gap at 1,800 seconds and keeps the exact tracking internal.
+ */
+let rankHeartbeatTimer = null;
+let rankHeartbeatBusy = false;
+
+async function sendYarnHubRankHeartbeat(sessionOverride = null) {
+  if (rankHeartbeatBusy || document.visibilityState !== "visible") return;
+  rankHeartbeatBusy = true;
+  try {
+    const session = sessionOverride || (await supabase.auth.getSession()).data?.session;
+    if (!session?.user) return;
+    const { error } = await supabase.rpc("yarnhub_rank_heartbeat");
+    if (error) console.warn("YarnHub active-time tracker:", error.message);
+  } catch (error) {
+    console.warn("YarnHub active-time tracker:", error?.message || error);
+  } finally {
+    rankHeartbeatBusy = false;
+  }
+}
+
+function startYarnHubRankHeartbeat(session) {
+  if (!session?.user) return;
+  if (!rankHeartbeatTimer) {
+    rankHeartbeatTimer = window.setInterval(() => sendYarnHubRankHeartbeat(), 60000);
+  }
+  void sendYarnHubRankHeartbeat(session);
+}
+
+function stopYarnHubRankHeartbeat() {
+  if (rankHeartbeatTimer) window.clearInterval(rankHeartbeatTimer);
+  rankHeartbeatTimer = null;
+}
+
+supabase.auth.onAuthStateChange((_event, session) => {
+  if (session?.user) {
+    // Defer the RPC until the auth callback has returned.
+    window.setTimeout(() => startYarnHubRankHeartbeat(session), 0);
+  } else {
+    stopYarnHubRankHeartbeat();
+  }
+});
+
+supabase.auth.getSession().then(({ data, error }) => {
+  if (!error && data?.session) startYarnHubRankHeartbeat(data.session);
+}).catch(error => console.warn("YarnHub active-time tracker:", error?.message || error));
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") void sendYarnHubRankHeartbeat();
+});
+window.addEventListener("pagehide", stopYarnHubRankHeartbeat);
+window.addEventListener("pageshow", () => {
+  if (document.visibilityState === "visible") {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data?.session) startYarnHubRankHeartbeat(data.session);
+    }).catch(() => {});
+  }
+});
+
 export function getYarnHubSession(timeoutMs = 15000) {
   return withYarnHubTimeout(supabase.auth.getSession(), "Sign-in check", timeoutMs);
 }
