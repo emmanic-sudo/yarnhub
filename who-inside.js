@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
+import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
 const $=s=>document.querySelector(s);
 const params=new URLSearchParams(location.search);
 const room=params.get("room");
