@@ -1,0 +1,7 @@
+import { supabase, getYarnHubSession } from "./yarnhub-client.js?v=20261213-online-grace";
+const form=document.querySelector("#create-form"),body=document.querySelector("#body"),category=document.querySelector("#category"),submit=document.querySelector("#submit"),status=document.querySelector("#status");
+body.addEventListener("input",()=>document.querySelector("#count").textContent=body.value.length+" / 1,200 · Up to 3 submissions per 24 hours");
+function message(text,error=false){status.textContent=text;status.classList.toggle("error",error);}
+async function init(){try{const {data,error}=await getYarnHubSession();if(error)throw error;if(!data?.session?.user){message("Please sign in to create a confession.",true);form.querySelectorAll("textarea,select,button").forEach(x=>x.disabled=true);}}catch(e){message("Please sign in to create a confession.",true);form.querySelectorAll("textarea,select,button").forEach(x=>x.disabled=true);}}
+form.addEventListener("submit",async event=>{event.preventDefault();submit.disabled=true;submit.textContent="Sending…";message("");try{const {error}=await supabase.rpc("yarnhub_submit_confession",{p_body:body.value,p_category:category.value});if(error)throw error;form.reset();document.querySelector("#count").textContent="0 / 1,200 · Up to 3 submissions per 24 hours";message("Your confession has been submitted anonymously and is awaiting staff review.");}catch(e){message(e.message||"We couldn’t submit your confession. Please try again.",true);}finally{submit.disabled=false;submit.textContent="Send anonymously";}});
+init();
