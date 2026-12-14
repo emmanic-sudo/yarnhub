@@ -9,7 +9,7 @@ function renderEmpty(target,message){target.replaceChildren(node("div","cb-empty
 body.addEventListener("input",()=>$("#cb-count").textContent=body.value.length+" / 1,200 · Up to 3 submissions per 24 hours");
 async function loadFeed(){
  renderEmpty(feed,"Loading confessions…");
- const {data,error}=await supabase.from("yarnhub_confessions").select("id,body,category,created_at").eq("status","approved").order("created_at",{ascending:false}).limit(50);
+ const {data,error}=await supabase.from("yarnhub_confessions").select("id,body,category,published_at,expires_at").eq("status","approved").gt("expires_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(50);
  if(error){renderEmpty(feed,"We couldn’t load confessions. Please refresh.");console.error(error);return;}
  if(!data?.length){renderEmpty(feed,"No confessions have been published yet. Be the first to share something.");return;}
  const ids=data.map(x=>x.id);
@@ -20,7 +20,7 @@ async function loadFeed(){
   const counts=summaries.get(confession.id)||{};
   const card=node("article","cb-card");
   const top=node("div","cb-card-top");
-  top.append(node("span","cb-category",confession.category||"General"),node("time","cb-time",escapeTime(confession.created_at)));
+  top.append(node("span","cb-category",confession.category||"General"),node("time","cb-time",escapeTime(confession.published_at)));
   const text=node("p","cb-body",confession.body);
   const actions=node("div","cb-actions");
   const options=[["heart","❤️","heart_count"],["hug","🤗","hug_count"],["relatable","💚","relatable_count"]];
