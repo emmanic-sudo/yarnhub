@@ -1,4 +1,4 @@
-import { supabase, getYarnHubSession, withYarnHubTimeout } from "./yarnhub-client.js?v=20261212-shared-client";
+import { supabase, getYarnHubSession, withYarnHubTimeout } from "./yarnhub-client.js?v=20261213-online-grace";
 
 const $=s=>document.querySelector(s);
 const setText=(selector,value)=>{const el=$(selector);if(el)el.textContent=value;};
