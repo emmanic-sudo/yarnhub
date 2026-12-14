@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
+import { supabase, withYarnHubTimeout } from "./yarnhub-client.js?v=20261214-nickname-colors";
 
 const $=s=>document.querySelector(s),list=$("#conversation-list"),search=$("#conversation-search"),chatEmpty=$("#chat-empty"),chatActive=$("#chat-active"),chatMessages=$("#chat-messages"),dialog=$("#new-chat-dialog"),uid=$("#new-chat-user"),newError=$("#new-chat-error"),form=$("#message-form"),textBox=$("#message-text");
 let user,profiles=new Map(),conversations=[],active=null,filter="all",channel=null,presenceByUser=new Map(),presenceTimer=null,nicknameColors=new Map();
@@ -62,6 +62,21 @@ $("#new-chat-form").addEventListener("submit",async e=>{e.preventDefault();const
  }catch(err){newError.textContent=err.message||"Could not start conversation.";}finally{btn.disabled=false;}});
 $("#block-user").addEventListener("click",async()=>{if(!active)return;const p=profiles.get(active.otherId)||{};if(!confirm("Block "+(p.username||"this member")+"? They will not be able to send you messages."))return;const {error}=await supabase.from("user_blocks").insert({blocker_id:user.id,blocked_id:active.otherId});if(error)alert(error.message);else alert("Member blocked.");});
 search.addEventListener("input",renderList);$("#back-to-inbox").addEventListener("click",()=>{document.body.classList.remove("conversation-open");active=null;chatActive.hidden=true;chatEmpty.hidden=false;renderList();});$("#chat-more").addEventListener("click",()=>$("#block-user").click());document.querySelectorAll(".inbox-tabs button").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;document.querySelectorAll(".inbox-tabs button").forEach(x=>x.classList.toggle("active",x===b));renderList();}));
-const {data:{session}}=await supabase.auth.getSession();if(!session){location.replace("index.html");throw new Error("Login required");}user=session.user;await loadConversations();presenceTimer=window.setInterval(()=>{if(document.visibilityState==="visible")refreshPresence([...new Set(conversations.map(c=>c.otherId))]);},15000);window.addEventListener("pagehide",()=>window.clearInterval(presenceTimer));const prefillUser=new URLSearchParams(location.search).get("to");if(prefillUser&&/^[a-z][a-z0-9_-]{3,19}$/i.test(prefillUser)){uid.value=prefillUser;$("#new-chat-form").requestSubmit();}
+async function bootInbox(){
+ const sessionResult=await withYarnHubTimeout(supabase.auth.getSession(),"Inbox sign-in check",15000);
+ const session=sessionResult?.data?.session;
+ if(!session){location.replace("index.html");return;}
+ user=session.user;
+ await withYarnHubTimeout(loadConversations(),"Inbox conversations",20000);
+ presenceTimer=window.setInterval(()=>{if(document.visibilityState==="visible")refreshPresence([...new Set(conversations.map(c=>c.otherId))]);},15000);
+ window.addEventListener("pagehide",()=>window.clearInterval(presenceTimer));
+ const prefillUser=new URLSearchParams(location.search).get("to");
+ if(prefillUser&&/^[a-z][a-z0-9_-]{3,19}$/i.test(prefillUser)){uid.value=prefillUser;$("#new-chat-form").requestSubmit();}
+}
+bootInbox().catch(error=>{
+ console.error("YarnHub inbox failed to start:",error);
+ list.innerHTML='<div class="inbox-empty"><p>Inbox could not connect: '+esc(error?.message||"Please try again.")+'</p><button type="button" class="button secondary" id="inbox-retry">Try again</button></div>';
+ $("#inbox-retry")?.addEventListener("click",()=>{list.innerHTML='<p class="muted inbox-empty">Checking your inbox…</p>';bootInbox().catch(err=>{list.innerHTML='<p class="inbox-empty">Still unable to load: '+esc(err?.message||"Please try again.")+'</p>';});});
+});
 $("#enable-notifications").addEventListener("click",async()=>{if(!("Notification" in window)){alert("This browser does not support notifications. You can still see unread counts inside YarnHub.");return;}const permission=await Notification.requestPermission();alert(permission==="granted"?"Browser notifications enabled while YarnHub is open.":"Notifications were not enabled. You can still see unread messages inside YarnHub.");});
 const liveChannel=supabase.channel("yarnhub-inbox-alerts").on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},payload=>{const m=payload.new;if(m.sender_id!==user.id){loadConversations();if(active?.id!==m.conversation_id&&"Notification" in window&&Notification.permission==="granted")new Notification("New YarnHub message",{body:"You have a new private message."});}}).subscribe();
