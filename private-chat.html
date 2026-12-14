@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1714">
+<meta name="robots" content="noindex,nofollow">
+<title>Private Chat — YarnHub</title>
+<link rel="stylesheet" href="styles.css?v=20261213-chatpage">
+</head>
+<body class="member-page yh-chat-page">
+<header class="yh-chat-header">
+<a class="yh-chat-back" href="inbox.html" aria-label="Back to inbox">←</a>
+<div class="yh-chat-identity"><div class="yh-chat-avatar" id="peer-avatar">Y</div><div class="yh-chat-person"><strong id="peer-name">Loading conversation…</strong><span id="peer-presence" class="yh-presence">Connecting</span></div></div>
+<button class="yh-chat-menu" id="chat-menu" type="button" aria-label="Conversation options">•••</button>
+</header>
+<main class="yh-chat-main">
+<div class="yh-chat-date" id="chat-start-label">PRIVATE CONVERSATION</div>
+<section class="yh-chat-messages" id="chat-messages" aria-live="polite" aria-label="Messages"><p class="yh-chat-loading">Loading your conversation…</p></section>
+<div class="yh-typing-row" id="typing-row" hidden><span class="yh-typing-dots"><i></i><i></i><i></i></span><span>Typing…</span></div>
+</main>
+<form class="yh-chat-composer" id="chat-form">
+<input id="chat-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+<label class="yh-attach" for="chat-photo" aria-label="Attach a photo">＋</label>
+<textarea id="chat-input" rows="1" maxlength="5000" placeholder="Write a message…" autocomplete="off"></textarea>
+<button class="yh-send" type="submit" aria-label="Send message">➤</button>
+<div class="yh-composer-note">Enter to send · Shift + Enter for a new line</div>
+</form>
+<script type="module" src="private-chat.js?v=20261213-live-typing"></script>
+<script type="module" src="rank-heartbeat.js?v=20261212-shared-client"></script>
+</body></html>
