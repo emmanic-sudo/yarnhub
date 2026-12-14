@@ -1394,3 +1394,10 @@ body.member-page{background:#edf4ee;color:#10231c}
  .yh-attach,.yh-send{width:38px;height:40px}
  .yh-composer-note{font-size:.58rem}
 }
+
+/* Clear, tappable registration consent controls */
+.login-panel .terms-accept{display:flex;align-items:flex-start;gap:11px;padding:12px 13px;margin:8px 0 4px;border:1px solid #496b57;border-radius:11px;background:#0b1914;color:#e8f0e8;font-size:.86rem;line-height:1.5;cursor:pointer}
+.login-panel .terms-accept input[type="checkbox"]{appearance:auto;-webkit-appearance:checkbox;display:block;flex:0 0 22px;width:22px;height:22px;min-height:22px;margin:1px 0 0;accent-color:#e8c36e;cursor:pointer}
+.login-panel .terms-accept span{display:block;min-width:0}
+.login-panel .terms-accept a{color:#e8c36e;text-decoration:underline;text-underline-offset:3px;font-weight:800}
+.login-panel .terms-accept:focus-within{outline:2px solid #e8c36e;outline-offset:2px}
