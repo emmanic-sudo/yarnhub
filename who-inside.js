@@ -27,7 +27,7 @@ function render(){
  members.forEach(m=>{
   const row=document.createElement("div");row.className="inside-person";
   const avatar=document.createElement("div");avatar.className="inside-avatar";avatar.textContent=(m.display_name||m.username||"M").trim().charAt(0).toUpperCase();
-  const info=document.createElement("div");const name=document.createElement("div");name.className="inside-name";name.textContent=m.display_name||m.username||"Member";
+  const info=document.createElement("div");const name=document.createElement("a");name.className="inside-name";name.textContent=m.display_name||m.username||"Member";name.style.color="#e8c36e";name.style.textDecoration="none";if(room==="jack-n-mate")name.href="jackmate-member.html?user="+encodeURIComponent(m.user_id);
   const role=document.createElement("div");role.className="inside-role";role.textContent=String(m.role||"member").toUpperCase();
   info.append(name,role);row.append(avatar,info);list.append(row);
  });
