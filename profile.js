@@ -331,7 +331,7 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
  if(isOwner){fillEditForm();renderPrivacySettings();}
  $("#guestbook-form").hidden=!viewer||isOwner;
  await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements(),loadWalletPresence(),loadNicknameStyle(),loadPremiumProfileLocks()]);
- setInterval(()=>{if(document.visibilityState==="visible")loadWalletPresence();},20000);
+ setInterval(()=>{if(document.visibilityState==="visible"){loadWalletPresence();loadReactions();}},60000);
  $("#profile-info-list").replaceChildren();
  infoRow("Real Name",details.real_name);infoRow("City",details.city);infoRow("Country",member.country);infoRow("Likes",details.likes_text);infoRow("Dislikes",details.dislikes_text);infoRow("Good Habits",details.good_habits);infoRow("Bad Habits",details.bad_habits);infoRow("Music",details.music);infoRow("Sport",details.sport);infoRow("Profession",details.profession);infoRow("About Me",details.about_me||member.bio);
  if(!$("#profile-info-list").children.length)$("#profile-info-list").append(el("p","profile-empty","This member has not added personal information yet."));
