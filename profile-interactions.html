@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10251f">
+<title>Profile Interactions | YarnHub</title>
+<link rel="stylesheet" href="styles.css?v=20261213-profile-rebuild1">
+<style>
+.interactions-page{min-height:100vh;background:#0d1d16;color:#eaf1e9;padding:12px}
+.interactions-shell{max-width:760px;margin:0 auto;background:#10251d;border:1px solid #45664c;border-radius:14px;overflow:hidden}
+.interactions-head{padding:16px;background:#142d21;border-bottom:2px solid #b9954b}
+.interactions-head h1{margin:0;color:#f0d58f;font-size:1.3rem}.interactions-head p{margin:6px 0 0;color:#bdcdbf;font-size:.88rem}
+.interactions-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.interactions-nav a{color:#f0d58f;text-decoration:none;border:1px solid #58724e;background:#1a3a2b;padding:7px 10px;border-radius:7px;font-size:.82rem}
+.interactions-content{padding:14px}.interaction-summary{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+.interaction-total{background:#0b1a13;border:1px solid #806a40;border-radius:9px;padding:12px}.interaction-total small{display:block;color:#b9cbbd}.interaction-total strong{display:block;color:#f0d58f;font-size:1.35rem;margin-top:3px}
+.interaction-filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.interaction-filter{background:#193729;color:#e8d49b;border:1px solid #526d50;border-radius:7px;padding:8px 13px;font-weight:700}.interaction-filter.active{background:#d7b45e;color:#17251d;border-color:#f2d992}
+.interaction-list{display:grid;gap:8px}.interaction-row{display:flex;align-items:center;gap:11px;padding:12px;background:#142c21;border:1px solid #3e6047;border-radius:9px}
+.interaction-avatar{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:#254532;color:#f0d58f;font-weight:800}
+.interaction-copy{min-width:0;flex:1}.interaction-copy strong{display:block;color:#f0d58f}.interaction-copy p{margin:3px 0 0;color:#d5e1d7;font-size:.85rem}.interaction-copy time{display:block;color:#9fb5a4;font-size:.75rem;margin-top:4px}
+.interaction-kind{font-size:.76rem;font-weight:800;padding:5px 8px;border-radius:999px;background:#263d2d;border:1px solid #8d7543;color:#f0d58f}
+.interaction-empty{padding:24px 12px;text-align:center;color:#b8cbbd;background:#0b1a13;border:1px dashed #58724e;border-radius:9px}
+@media(max-width:420px){.interactions-page{padding:0}.interactions-shell{border-radius:0;min-height:100vh}.interaction-row{padding:10px}.interaction-kind{font-size:.7rem}}
+</style>
+</head>
+<body class="interactions-page">
+<main class="interactions-shell">
+<header class="interactions-head">
+<h1>Profile Interactions</h1><p>Your received and sent Likes and Love, all in one place.</p>
+<nav class="interactions-nav"><a href="dashboard.html">Home</a><a href="inbox.html">Inbox</a><a href="friends.html">Friends</a><a href="profile.html">My Profile</a></nav>
+</header>
+<section class="interactions-content">
+<div class="interaction-summary">
+<div class="interaction-total"><small>Likes received</small><strong id="likes-total">—</strong></div>
+<div class="interaction-total"><small>Love received</small><strong id="love-total">—</strong></div>
+</div>
+<div class="interaction-filters" role="group" aria-label="Filter interactions">
+<button class="interaction-filter active" type="button" data-filter="all">All</button>
+<button class="interaction-filter" type="button" data-filter="received">Received</button>
+<button class="interaction-filter" type="button" data-filter="sent">Sent</button>
+</div>
+<div id="interaction-list" class="interaction-list" aria-live="polite"><p class="interaction-empty">Loading your interactions…</p></div>
+</section>
+</main>
+<script type="module" src="profile-interactions.js?v=20261214-interactions1"></script>
+</body></html>
