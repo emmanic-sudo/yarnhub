@@ -479,7 +479,7 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
  if(!$("#profile-info-list").children.length)$("#profile-info-list").append(el("p","profile-empty","This member has not added personal information yet."));
 }
 function fillEditForm(){
- const f=$("#profile-edit-form");const vals={country:member.country,...details};
+ const f=$("#profile-edit-form");const vals={country:member.country,bio:member.bio,...details};
  Object.entries(vals).forEach(([k,v])=>{if(f.elements[k])f.elements[k].value=v||"";});
 }
 function renderPrivacySettings(){
@@ -529,7 +529,7 @@ $("#profile-privacy-form")?.addEventListener("submit",async e=>{
 });
 $("#profile-edit-form")?.addEventListener("submit",async e=>{
  e.preventDefault();const f=e.currentTarget,btn=f.querySelector("button");btn.disabled=true;$("#profile-edit-status").textContent="Saving…";
- const fd=new FormData(f),profileUpdate={country:String(fd.get("country")).trim()};
+ const fd=new FormData(f),profileUpdate={country:String(fd.get("country")).trim(),bio:String(fd.get("bio")||"").trim()||null};
  const detailFields=["real_name","city","mood","motto","signature","likes_text","dislikes_text","good_habits","bad_habits","music","sport","profession","about_me"];
  const detailUpdate={user_id:member.id};detailFields.forEach(k=>detailUpdate[k]=String(fd.get(k)||"").trim()||null);
  const [p,d]=await Promise.all([supabase.from("profiles").update(profileUpdate).eq("id",member.id),supabase.from("member_profile_details").upsert(detailUpdate,{onConflict:"user_id"})]);
