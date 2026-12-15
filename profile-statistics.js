@@ -21,8 +21,15 @@ const ctx=await loadProfile();if(ctx){
   supabase.from("profile_love_events").select("id",{count:"exact",head:true}).eq("profile_user_id",m.id),
   supabase.rpc("yarnhub_get_profile_view_count",{p_username:m.username})
  ]);
- const values=[["Friends",p.friend_count],["Followers",p.follower_count],["Following",p.following_count],["Forum topics",topics.count],["Forum replies",replies.count],["Profile likes",likes.count],["Love received",loves.count],["Profile views",views.error?null:views.data]];
- const grid='<div class="stat-grid">'+values.map(([k,v])=>'<article class="stat-item"><strong>'+esc(v??"—")+'</strong><span>'+esc(k)+'</span></article>').join("")+'</div><p class="muted" style="margin-top:14px">Member since '+new Date(m.created_at).toLocaleDateString()+' · '+esc(m.country||"Country not set")+'</p>';
+ const metrics=[
+  ["Friends",p.friend_count,null],["Followers",p.follower_count,null],["Following",p.following_count,null],
+  ["Forum topics",topics.count,topics.error],["Forum replies",replies.count,replies.error],
+  ["Profile likes",likes.count,likes.error],["Love received",loves.count,loves.error],
+  ["Profile views",views.data,views.error]
+ ];
+ const errors=metrics.filter(x=>x[2]).map(x=>x[0]);
+ if(errors.length)$("#page-status").textContent="Some statistics are temporarily unavailable: "+errors.join(", ")+".";
+ const grid='<div class="stat-grid">'+metrics.map(([k,v,error])=>'<article class="stat-item"><strong>'+esc(error?"—":(v??"—"))+'</strong><span>'+esc(k)+'</span></article>').join("")+'</div><p class="muted" style="margin-top:14px">Member since '+(m.created_at?new Date(m.created_at).toLocaleDateString():"—")+' · '+esc(m.country||"Country not set")+'</p>';
  const visitors=p.is_owner?'<p style="margin-top:14px"><a href="profile-visitors.html" style="color:#e4c16d">View my profile visitors →</a></p>':"";
  $("#page-content").innerHTML=grid+visitors;
 }
