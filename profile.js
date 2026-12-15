@@ -267,18 +267,17 @@ async function loadFarmAchievements(){
  });
 }
 async function loadCounts(){
- const [topics,replies,loves,likes,views]=await Promise.all([
+ const [topics,replies,interactions,views]=await Promise.all([
   supabase.from("forum_topics").select("id",{count:"exact",head:true}).eq("author_id",member.id),
   supabase.from("forum_replies").select("id",{count:"exact",head:true}).eq("author_id",member.id),
-  supabase.from("profile_love_events").select("id",{count:"exact",head:true}).eq("profile_user_id",member.id),
-  supabase.from("profile_likes").select("actor_id",{count:"exact",head:true}).eq("profile_user_id",member.id),
+  supabase.rpc("yarnhub_get_profile_interaction_counts",{p_username:member.username}),
   supabase.rpc("yarnhub_get_profile_view_count",{p_username:member.username})
  ]);
  $("#stat-topics").textContent=topics.count??"—";
  $("#stat-replies").textContent=replies.count??"—";
  $("#stat-friends").textContent=profileAccess.friend_count??0;
- $("#stat-likes").textContent=likes.count??0;
- $("#stat-love").textContent=loves.count??0;
+ $("#stat-likes").textContent=interactions.error?"—":(interactions.data?.likes??0);
+ $("#stat-love").textContent=interactions.error?"—":(interactions.data?.love??0);
  $("#stat-views").textContent=views.error?"—":(views.data??0);
  $("#profile-friends-count").textContent=profileAccess.friend_count??0;
  $("#profile-followers-count").textContent=profileAccess.follower_count??0;
