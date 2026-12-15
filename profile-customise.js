@@ -1,7 +1,7 @@
 import { supabase } from "./yarnhub-client.js?v=20261215-profile-core1";
 const $=s=>document.querySelector(s);
 const bucket="yarnhub-profile-customization",maxBytes=5*1024*1024;
-const defaults=()=>({background_preset:"emerald",background_asset_id:null,cover_asset_id:null,accent_color:"#d7b45e",layout:"classic",frame_id:null,effect_ids:[]});
+const defaults=()=>({background_preset:"emerald",background_asset_id:null,cover_asset_id:null,cover_position:"center",accent_color:"#d7b45e",layout:"classic",frame_id:null,effect_ids:[]});
 let user,username,premium=false,designs=[],activeId=null,selectedId=null,frames=[],effects=[],frameOwnership=new Map(),effectOwnership=new Map(),compatibility=[],assetCache=new Map(),config=defaults(),dirty=false,previewName="YarnHub Member",previewRank="Newbie",earnedBadges=[];
 const say=t=>$("#custom-status").textContent=t||"";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -17,7 +17,7 @@ function isCompatible(ids){
  return "";
 }
 function setControlsEnabled(enabled){
- ["background-preset","background-upload","accent-color","cover-upload","profile-layout","frame-select","save-draft","activate-design","reset-design"].forEach(id=>$("#"+id).disabled=!enabled);
+ ["background-preset","background-upload","accent-color","cover-upload","cover-position","profile-layout","frame-select","save-draft","activate-design","delete-draft","reset-design"].forEach(id=>$("#"+id).disabled=!enabled);
  document.querySelectorAll("#effect-options input").forEach(x=>x.disabled=!enabled||x.dataset.locked==="true");
 }
 function renderFrames(){
@@ -57,7 +57,7 @@ async function updatePreview(){
  if(backgroundUrl)stage.style.backgroundImage="linear-gradient(#10251d55,#10251d55),url('"+backgroundUrl+"')";
  const coverUrl=await signedAsset(config.cover_asset_id);
  $("#preview-cover").style.backgroundImage=coverUrl?"linear-gradient(#10251d22,#10251d22),url('"+coverUrl+"')":presets[config.background_preset]||presets.emerald;
- $("#preview-cover").style.backgroundSize="cover";
+ $("#preview-cover").style.backgroundSize="cover";$("#preview-cover").style.backgroundPosition=config.cover_position||"center";
  const frame=frames.find(x=>x.id===config.frame_id),frameImg=$("#preview-frame");
  const frameUrl=frame?await signedCatalog(frame.storage_bucket,frame.storage_path):null;
  if(frameUrl){frameImg.src=frameUrl;frameImg.hidden=false;}else{frameImg.hidden=true;frameImg.removeAttribute("src");}
@@ -106,7 +106,7 @@ async function loadDesign(id){
  $("#design-name").value=d?.design_name||"";
  $("#background-preset").value=config.background_preset||"emerald";
  $("#accent-color").value=config.accent_color||"#d7b45e";
- $("#profile-layout").value=config.layout||"classic";
+ $("#profile-layout").value=config.layout||"classic";$("#cover-position").value=config.cover_position||"center";
  renderFrames();renderEffects();dirty=false;say("");
  await updatePreview();
 }
@@ -146,12 +146,14 @@ async function loadData(){
  await loadDesign(selectedId);
  setControlsEnabled(premium);
  $("#activate-design").disabled=!premium||!selectedId;
+ $("#delete-draft").disabled=!premium||!selectedId||selectedId===activeId;
  $("#reset-design").disabled=!premium||!activeId;
 }
-$("#saved-design-select").addEventListener("change",e=>loadDesign(e.target.value));
+$("#saved-design-select").addEventListener("change",async e=>{if(dirty&&!confirm("Discard your unsaved changes and open another design?")){e.target.value=selectedId||"";return;}await loadDesign(e.target.value);$("#delete-draft").disabled=!premium||!selectedId||selectedId===activeId;});
 $("#background-preset").addEventListener("change",e=>{config.background_preset=e.target.value;config.background_asset_id=null;markDirty();updatePreview();});
 $("#accent-color").addEventListener("input",e=>{config.accent_color=e.target.value;markDirty();updatePreview();});
 $("#profile-layout").addEventListener("change",e=>{config.layout=e.target.value;markDirty();updatePreview();});
+$("#cover-position").addEventListener("change",e=>{config.cover_position=e.target.value;markDirty();updatePreview();});
 $("#frame-select").addEventListener("change",e=>{config.frame_id=e.target.value||null;markDirty();updatePreview();});
 $("#background-upload").addEventListener("change",e=>uploadAsset("background",e.target.files?.[0]));
 $("#cover-upload").addEventListener("change",e=>uploadAsset("cover",e.target.files?.[0]));
@@ -160,6 +162,7 @@ $("#preview-desktop").addEventListener("click",()=>{$("#preview-stage").classLis
 $("#save-draft").addEventListener("click",async()=>{
  if(!premium){say("An active CL Premium membership is required.");return;}
  const name=$("#design-name").value.trim();if(!name){say("Give this saved design a name first.");return;}
+ if((!selectedId||selectedId===activeId)&&designs.length>=5){say("You have reached the five-design limit. Delete an unused draft before saving another.");return;}
  const next={...config,effect_ids:[...(config.effect_ids||[])]};
  const isActive=selectedId&&selectedId===activeId;
  const payload={user_id:user.id,design_name:name,design_config:next};
@@ -170,6 +173,7 @@ $("#save-draft").addEventListener("click",async()=>{
  const idx=designs.findIndex(x=>x.id===result.data.id);if(idx>=0)designs[idx]=result.data;else designs.unshift(result.data);
  selectedId=result.data.id;dirty=false;renderDesigns();$("#saved-design-select").value=selectedId;say("Draft saved privately. Your public profile has not changed.");
  $("#activate-design").disabled=!premium||!selectedId;
+ $("#delete-draft").disabled=!premium||selectedId===activeId;
 });
 $("#activate-design").addEventListener("click",async()=>{
  if(!premium||!selectedId)return;
@@ -179,6 +183,14 @@ $("#activate-design").addEventListener("click",async()=>{
  const {data,error}=await supabase.rpc("yarnhub_activate_profile_design",{p_design_id:selectedId});
  if(error){say(error.message);return;}
  say("Design activated. Recovery backup saved.");location.reload();
+});
+$("#delete-draft").addEventListener("click",async()=>{
+ if(!premium||!selectedId||selectedId===activeId)return;
+ const design=designs.find(x=>x.id===selectedId);
+ if(!confirm("Delete the saved draft '"+(design?.design_name||"")+" '? This does not delete uploaded artwork or recovery backups."))return;
+ const {error}=await supabase.from("profile_customization_designs").delete().eq("id",selectedId).eq("user_id",user.id);
+ if(error){say(error.message);return;}
+ designs=designs.filter(x=>x.id!==selectedId);selectedId=null;config=defaults();renderDesigns();await loadDesign(null);say("Draft deleted. Uploaded artwork and recovery backups were preserved.");
 });
 $("#reset-design").addEventListener("click",async()=>{
  if(!premium||!activeId)return;
