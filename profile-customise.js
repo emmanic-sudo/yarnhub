@@ -5,7 +5,14 @@ const defaults=()=>({background_preset:"emerald",background_asset_id:null,cover_
 let user,username,premium=false,designs=[],activeId=null,selectedId=null,frames=[],effects=[],frameOwnership=new Map(),effectOwnership=new Map(),compatibility=[],assetCache=new Map(),previewRequest=0,config=defaults(),dirty=false,previewName="YarnHub Member",previewRank="Newbie",earnedBadges=[];
 const say=t=>$("#custom-status").textContent=t||"";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function markDirty(){dirty=true;$("#custom-status").textContent="You have unsaved changes. Save a draft manually before leaving.";}
+function markDirty(){dirty=true;$("#custom-status").textContent="You have unsaved changes. Save a draft manually before leaving.";syncDesignActions();}
+function syncDesignActions(){
+ const active=!!selectedId&&selectedId===activeId;
+ $("#activate-design").disabled=!premium||!selectedId||active||dirty;
+ $("#delete-draft").disabled=!premium||!selectedId||active;
+ $("#reset-design").disabled=!premium||!activeId;
+ $("#save-draft").disabled=!premium||((!selectedId||active)&&designs.length>=5);
+}
 function canUseFrame(f){return f.category==="starter"&&f.publication_status==="published"||frameOwnership.get(f.id)==="owned";}
 function canUseEffect(e){return e.award_class==="starter"&&e.publication_status==="published"||effectOwnership.get(e.id)==="owned";}
 function isCompatible(ids){
@@ -30,7 +37,7 @@ function renderEffects(){
  effects.forEach(e=>{
   const row=document.createElement("label");row.className="custom-effect"+(canUseEffect(e)?"":" custom-locked");
   const input=document.createElement("input");input.type="checkbox";input.value=e.id;input.checked=(config.effect_ids||[]).includes(e.id);input.disabled=!premium||!canUseEffect(e);input.dataset.locked=String(!canUseEffect(e));
-  input.addEventListener("change",()=>{const next=[...box.querySelectorAll("input:checked")].map(x=>x.value);const error=isCompatible(next);if(error){input.checked=false;$("#effect-validation").textContent=error;return;}config.effect_ids=next;$("#effect-validation").textContent="";markDirty();updatePreview();});
+  input.addEventListener("change",()=>{const next=[...box.querySelectorAll("input:checked")].map(x=>x.value);if(next.length>5){input.checked=false;$("#effect-validation").textContent="You can select up to five profile effects.";return;}const error=isCompatible(next);if(error){input.checked=false;$("#effect-validation").textContent=error;return;}config.effect_ids=next;$("#effect-validation").textContent="";markDirty();updatePreview();});
   const text=document.createElement("span");text.innerHTML="<strong>"+esc(e.effect_name)+"</strong><small>"+esc(e.category.replaceAll("_"," "))+(canUseEffect(e)?"":" · Locked")+"</small>";
   row.append(input,text);box.append(row);
  });
@@ -112,7 +119,7 @@ async function loadDesign(id){
  $("#background-preset").value=config.background_preset||"emerald";
  $("#accent-color").value=config.accent_color||"#d7b45e";
  $("#profile-layout").value=config.layout||"classic";$("#cover-position").value=config.cover_position||"center";
- renderFrames();renderEffects();dirty=false;say("");
+ renderFrames();renderEffects();dirty=false;say("");syncDesignActions();
  await updatePreview();
 }
 async function loadData(){
@@ -150,11 +157,9 @@ async function loadData(){
  selectedId=activeId||null;
  await loadDesign(selectedId);
  setControlsEnabled(premium);
- $("#activate-design").disabled=!premium||!selectedId;
- $("#delete-draft").disabled=!premium||!selectedId||selectedId===activeId;
- $("#reset-design").disabled=!premium||!activeId;
+ syncDesignActions();
 }
-$("#saved-design-select").addEventListener("change",async e=>{if(dirty&&!confirm("Discard your unsaved changes and open another design?")){e.target.value=selectedId||"";return;}await loadDesign(e.target.value);$("#delete-draft").disabled=!premium||!selectedId||selectedId===activeId;});
+$("#saved-design-select").addEventListener("change",async e=>{if(dirty&&!confirm("Discard your unsaved changes and open another design?")){e.target.value=selectedId||"";return;}await loadDesign(e.target.value);syncDesignActions();});
 $("#background-preset").addEventListener("change",e=>{config.background_preset=e.target.value;config.background_asset_id=null;markDirty();updatePreview();});
 $("#accent-color").addEventListener("input",e=>{config.accent_color=e.target.value;markDirty();updatePreview();});
 $("#profile-layout").addEventListener("change",e=>{config.layout=e.target.value;markDirty();updatePreview();});
@@ -177,8 +182,7 @@ $("#save-draft").addEventListener("click",async()=>{
  if(result.error){say(result.error.message);return;}
  const idx=designs.findIndex(x=>x.id===result.data.id);if(idx>=0)designs[idx]=result.data;else designs.unshift(result.data);
  selectedId=result.data.id;dirty=false;renderDesigns();$("#saved-design-select").value=selectedId;say("Draft saved privately. Your public profile has not changed.");
- $("#activate-design").disabled=!premium||!selectedId;
- $("#delete-draft").disabled=!premium||selectedId===activeId;
+ syncDesignActions();
 });
 $("#activate-design").addEventListener("click",async()=>{
  if(!premium||!selectedId)return;
@@ -195,7 +199,7 @@ $("#delete-draft").addEventListener("click",async()=>{
  if(!confirm("Delete the saved draft '"+(design?.design_name||"")+" '? This does not delete uploaded artwork or recovery backups."))return;
  const {error}=await supabase.from("profile_customization_designs").delete().eq("id",selectedId).eq("user_id",user.id);
  if(error){say(error.message);return;}
- designs=designs.filter(x=>x.id!==selectedId);selectedId=null;config=defaults();renderDesigns();await loadDesign(null);say("Draft deleted. Uploaded artwork and recovery backups were preserved.");
+ designs=designs.filter(x=>x.id!==selectedId);selectedId=null;config=defaults();renderDesigns();await loadDesign(null);syncDesignActions();say("Draft deleted. Uploaded artwork and recovery backups were preserved.");
 });
 $("#reset-design").addEventListener("click",async()=>{
  if(!premium||!activeId)return;
