@@ -1,7 +1,7 @@
 import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
 
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let user,requests=[],memberMap=new Map(),activeTab="friends",nicknameColors=new Map();
+let user,requests=[],memberMap=new Map(),activeTab="friends",nicknameColors=new Map(),blockedIds=new Set();
 async function loadNicknameColors(ids){if(!ids?.length)return;const {data,error}=await supabase.rpc("yarnhub_get_nickname_colors",{p_user_ids:ids});if(!error)(data||[]).forEach(x=>nicknameColors.set(x.user_id,x.nickname_color));}
 let directoryOffset=0,directoryLoading=false,directoryDone=false,directoryLoaded=false;
 const say=t=>$("#friend-message").textContent=t||"";
@@ -9,8 +9,17 @@ const initials=s=>String(s||"?").trim().slice(0,1).toUpperCase();
 const memberName=p=>p?.display_name||p?.username||"YarnHub member";
 async function load(){
  const {data:{session}}=await supabase.auth.getSession();if(!session){location.replace("index.html");return;}user=session.user;
- const {data:rows,error}=await supabase.from("friend_requests").select("id,requester_id,recipient_id,status,created_at").or("requester_id.eq."+user.id+",recipient_id.eq."+user.id).order("created_at",{ascending:false});
- if(error){say("Could not load Friends: "+error.message);return;}requests=rows||[];
+ const [requestResult,blockResult]=await Promise.all([
+  supabase.from("friend_requests").select("id,requester_id,recipient_id,status,created_at").or("requester_id.eq."+user.id+",recipient_id.eq."+user.id).order("created_at",{ascending:false}),
+  supabase.from("user_blocks").select("blocker_id,blocked_id").or("blocker_id.eq."+user.id+",blocked_id.eq."+user.id)
+ ]);
+ if(requestResult.error){say("Could not load Friends: "+requestResult.error.message);return;}
+ if(blockResult.error){say("Could not verify blocked relationships: "+blockResult.error.message);return;}
+ blockedIds=new Set((blockResult.data||[]).map(b=>b.blocker_id===user.id?b.blocked_id:b.blocker_id));
+ requests=(requestResult.data||[]).filter(r=>{
+  const other=r.requester_id===user.id?r.recipient_id:r.requester_id;
+  return !blockedIds.has(other);
+ });
  const ids=[...new Set(requests.map(r=>r.requester_id===user.id?r.recipient_id:r.requester_id))];
  if(ids.length){const {data:ps}=await supabase.from("profiles").select("id,username,display_name,country,avatar_url").in("id",ids);(ps||[]).forEach(p=>memberMap.set(p.id,p));await loadNicknameColors(ids);}
  const {count}=await supabase.from("profiles").select("id",{count:"exact",head:true});
@@ -30,6 +39,7 @@ function relationFor(id){
  return found;
 }
 function memberAction(p){
+ if(blockedIds.has(p.id))return '<button disabled>Blocked</button>';
  const r=relationFor(p.id);
  if(r?.status==="accepted")return '<button disabled>Already friends</button>';
  if(r?.status==="pending")return r.requester_id===user.id?'<button disabled>Request sent</button>':'<button disabled>They requested you</button>';
