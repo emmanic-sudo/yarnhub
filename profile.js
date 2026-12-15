@@ -228,28 +228,38 @@ async function loadActiveProfileDesign(){
  cover.style.backgroundPosition=["center","top","bottom"].includes(config.cover_position)?config.cover_position:"center";
  const oldFrame=avatarWrap.querySelector(".profile-custom-frame");
  if(oldFrame)oldFrame.remove();
+ const frameMetadata=data.frame_metadata||{};
+ avatarWrap.dataset.customFrame=frameMetadata.visual_style||"";
  if(urls.frame){
   const frame=document.createElement("img");frame.className="profile-custom-frame";frame.src=urls.frame;frame.alt="Selected profile frame";frame.setAttribute("aria-hidden","true");avatarWrap.append(frame);
+ }else if(frameMetadata.visual_style){
+  const frame=document.createElement("span");frame.className="profile-custom-frame profile-custom-frame-css";frame.dataset.style=frameMetadata.visual_style;frame.setAttribute("aria-hidden","true");avatarWrap.append(frame);
  }
  avatarWrap.querySelectorAll(".profile-custom-effect").forEach(node=>node.remove());
  const effectIds=Array.isArray(config.effect_ids)?config.effect_ids:[];
  const effectMetadata=data.effect_metadata||{};
  for(const effectId of effectIds){
   const effect=effectMetadata[effectId],url=urls.effects?.[effectId];
-  if(!effect||!url)continue;
-  if(effect.category==="name_effects"){
+  if(!effect)continue;
+  if(effect.category==="name_effect"){
    name?.classList.add("profile-name-effect");
    name?.style.setProperty("--member-profile-accent",intro.style.getPropertyValue("--member-profile-accent"));
    continue;
   }
-  const image=document.createElement("img");
-  image.className="profile-custom-effect profile-effect-"+String(effect.category||"").replace(/[^a-z0-9_-]/gi,"");
-  image.src=url;image.alt="";image.setAttribute("aria-hidden","true");
-  avatarWrap.append(image);
+  if(url){
+   const image=document.createElement("img");
+   image.className="profile-custom-effect profile-effect-"+String(effect.category||"").replace(/[^a-z0-9_-]/gi,"");
+   image.src=url;image.alt="";image.setAttribute("aria-hidden","true");
+   avatarWrap.append(image);
+  }else{
+   const visual=document.createElement("span");
+   visual.className="profile-custom-effect profile-effect-"+String(effect.category||"").replace(/[^a-z0-9_-]/gi,"")+" profile-effect-css";
+   visual.setAttribute("aria-hidden","true");avatarWrap.append(visual);
+  }
  }
  intro.querySelectorAll(".profile-custom-layout-style").forEach(node=>node.remove());
  const style=document.createElement("style");style.className="profile-custom-layout-style";
- style.textContent=".profile-intro{border-color:var(--member-profile-accent,#d7b45e)!important}.profile-intro .profile-avatar-wrap{border-color:var(--member-profile-accent,#d7b45e)!important}.profile-custom-frame{position:absolute;inset:-13px;width:138px;height:138px;object-fit:contain;pointer-events:none;z-index:4}.profile-custom-effect{position:absolute;inset:-17px;width:146px;height:146px;object-fit:contain;pointer-events:none;z-index:3}.profile-effect-premium_crown{inset:-35px 0 auto;width:74px;height:74px;margin:auto}.profile-effect-golden_particles{inset:-20px;width:152px;height:152px;z-index:5}.profile-effect-avatar_glow{filter:drop-shadow(0 0 10px var(--member-profile-accent,#d7b45e))}.profile-effect-animated_border{inset:-18px;width:148px;height:148px}.profile-name-effect{text-shadow:0 0 10px var(--member-profile-accent,#d7b45e),0 0 18px var(--member-profile-accent,#d7b45e)}.profile-intro[data-custom-layout=compact] .profile-wallet,.profile-intro[data-custom-layout=compact] .profile-bio{font-size:.9em}.profile-intro[data-custom-layout=expanded] .profile-bio{max-width:850px;margin-left:auto;margin-right:auto}";
+ style.textContent=".profile-intro{border-color:var(--member-profile-accent,#d7b45e)!important}.profile-intro .profile-avatar-wrap{border-color:var(--member-profile-accent,#d7b45e)!important}.profile-custom-frame{position:absolute;inset:-13px;width:calc(100% + 26px);height:calc(100% + 26px);object-fit:fill;pointer-events:none;z-index:4}.profile-custom-frame-css{position:absolute;inset:-8px;border:4px double #d7b45e;border-radius:14px;pointer-events:none;z-index:4}.profile-custom-frame-css[data-style=royal_gold]{border:5px solid #d7b45e;box-shadow:0 0 0 7px #7b5b25}.profile-custom-frame-css[data-style=neon_aura]{border:3px solid #66f4ff;box-shadow:0 0 18px #66f4ff,0 0 28px #a45cff}.profile-custom-frame-css[data-style=crimson_royal]{border:4px double #c63848;box-shadow:0 0 0 7px #651c2c}.profile-custom-effect{position:absolute;inset:-17px;width:calc(100% + 34px);height:calc(100% + 34px);object-fit:contain;pointer-events:none;z-index:3}.profile-effect-css{display:block}.profile-effect-premium_crown{inset:-35px 0 auto;width:74px;height:74px;margin:auto}.profile-effect-premium_crown.profile-effect-css:before{content:'♛';position:absolute;top:-22px;left:0;right:0;color:#f2cf70;font-size:38px;text-align:center;text-shadow:0 0 9px #f2cf70}.profile-effect-golden_particles.profile-effect-css:before{content:'✦ · ✧';position:absolute;inset:-10px;color:#f4d47c;font-size:22px;text-shadow:0 0 8px #e8c66c}.profile-effect-avatar_glow{filter:drop-shadow(0 0 10px var(--member-profile-accent,#d7b45e))}.profile-effect-animated_border{inset:-18px;width:calc(100% + 36px);height:calc(100% + 36px)}.profile-effect-animated_border.profile-effect-css{border:3px solid #e8c66c;border-radius:15px;animation:yh-profile-effect-border 3s linear infinite}@keyframes yh-profile-effect-border{to{filter:hue-rotate(360deg)}}.profile-name-effect{text-shadow:0 0 10px var(--member-profile-accent,#d7b45e),0 0 18px var(--member-profile-accent,#d7b45e)}@media(prefers-reduced-motion:reduce){.profile-effect-animated_border.profile-effect-css{animation:none;border-color:var(--member-profile-accent,#d7b45e)}}.profile-intro[data-custom-layout=compact] .profile-wallet,.profile-intro[data-custom-layout=compact] .profile-bio{font-size:.9em}.profile-intro[data-custom-layout=expanded] .profile-bio{max-width:850px;margin-left:auto;margin-right:auto}";
  intro.append(style);
 }
 async function loadVipBadge(){const badge=$("#profile-vip-badge");if(!viewer){badge.hidden=true;return;}const {data,error}=await supabase.rpc("yarnhub_get_member_vip_badge",{p_username:member.username});badge.hidden=!!error||data!==true;}
