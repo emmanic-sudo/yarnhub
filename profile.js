@@ -1,4 +1,4 @@
-import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
+import { supabase } from "./yarnhub-client.js?v=20261215-avatar-square";
 
 const $=s=>document.querySelector(s);
 const params=new URLSearchParams(location.search);
@@ -115,11 +115,24 @@ function renderAvatarPicker(){
   });grid.append(button);
  });
 }
+async function readAvatarDimensions(file){
+ const objectUrl=URL.createObjectURL(file);
+ try{
+  const image=new Image();
+  await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=objectUrl;});
+  return {width:image.naturalWidth,height:image.naturalHeight};
+ }finally{URL.revokeObjectURL(objectUrl);}
+}
 async function uploadProfileAvatar(file){
  if(!file)return;
  const allowed=["image/jpeg","image/png","image/webp"];
  if(!allowed.includes(file.type)){ $("#avatar-manager-status").textContent="Choose a JPG, PNG or WebP image.";return; }
  if(file.size>2*1024*1024){$("#avatar-manager-status").textContent="That image is larger than 2 MB. Choose a smaller picture.";return;}
+ $("#avatar-manager-status").textContent="Checking image dimensions…";
+ let dimensions;
+ try{dimensions=await readAvatarDimensions(file);}catch{$("#avatar-manager-status").textContent="This picture could not be opened. Choose another JPG, PNG or WebP image.";return;}
+ if(dimensions.width<200||dimensions.height<200){$("#avatar-manager-status").textContent="Your picture must be at least 200 × 200 pixels. Recommended: 400 × 400 or 500 × 500.";return;}
+ if(dimensions.width!==dimensions.height){$("#avatar-manager-status").textContent="Please upload a square 1:1 picture. Recommended: 400 × 400 or 500 × 500 pixels.";return;}
  const input=$("#profile-avatar-file");input.disabled=true;$("#avatar-manager-status").textContent="Uploading your picture…";
  const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
  const path=viewer.id+"/"+crypto.randomUUID()+"."+ext;
