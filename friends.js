@@ -3,6 +3,7 @@ import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let user,requests=[],memberMap=new Map(),activeTab="friends",nicknameColors=new Map(),blockedIds=new Set();
 async function loadNicknameColors(ids){if(!ids?.length)return;const {data,error}=await supabase.rpc("yarnhub_get_nickname_colors",{p_user_ids:ids});if(!error)(data||[]).forEach(x=>nicknameColors.set(x.user_id,x.nickname_color));}
+async function loadPublicCards(ids){if(!ids?.length)return;const {data,error}=await supabase.rpc("yarnhub_get_member_public_cards",{p_user_ids:ids});if(!error)(data||[]).forEach(p=>memberMap.set(p.id,p));}
 let directoryOffset=0,directoryLoading=false,directoryDone=false,directoryLoaded=false;
 const say=t=>$("#friend-message").textContent=t||"";
 const initials=s=>String(s||"?").trim().slice(0,1).toUpperCase();
@@ -21,7 +22,7 @@ async function load(){
   return !blockedIds.has(other);
  });
  const ids=[...new Set(requests.map(r=>r.requester_id===user.id?r.recipient_id:r.requester_id))];
- if(ids.length){const {data:ps}=await supabase.from("profiles").select("id,username,display_name,country,avatar_url").in("id",ids);(ps||[]).forEach(p=>memberMap.set(p.id,p));await loadNicknameColors(ids);}
+ if(ids.length){await Promise.all([loadPublicCards(ids),loadNicknameColors(ids)]);}
  const {count}=await supabase.from("profiles").select("id",{count:"exact",head:true});
  const friends=requests.filter(r=>r.status==="accepted"),incoming=requests.filter(r=>r.status==="pending"&&r.recipient_id===user.id);
  $("#stat-friends").textContent=friends.length;$("#stat-incoming").textContent=incoming.length;$("#stat-members").textContent=count??"—";$("#incoming-tab-count").textContent=incoming.length?"("+incoming.length+")":"";
@@ -31,7 +32,10 @@ function card(p,actions=""){
  const name=memberName(p),country=p?.country?" · "+p.country:"";
  const avatar=p?.avatar_url&&/^(https?:\/\/|data:image\/)/i.test(p.avatar_url)?'<img class="friend-avatar friend-photo" src="'+esc(p.avatar_url)+'" alt="" loading="lazy">':'<span class="friend-avatar">'+esc(initials(name))+'</span>';
  const profileUrl="profile.html?username="+encodeURIComponent(p?.username||""),nameColor=nicknameColors.get(p?.id);
- return '<article class="friend-card">'+avatar+'<span class="friend-info"><a class="friend-member-link" href="'+profileUrl+'"><strong'+(nameColor?' style="color:'+esc(nameColor)+'"':'')+'>'+esc(name)+'</strong></a><small>@'+esc(p?.username||"member")+esc(country)+'</small></span><span class="friend-actions">'+actions+'</span></article>';
+ const immortal=p?.is_immortal===true,bucket=immortal?p?.immortal_badge_bucket:p?.rank_badge_bucket,path=immortal?p?.immortal_badge_path:p?.rank_badge_path;
+ const badge=bucket==="yarnhub-official-badges"&&path?supabase.storage.from(bucket).getPublicUrl(path).data?.publicUrl:"";
+ const rank=immortal?"Immortal":(p?.rank_name||"Newbie");
+ return '<article class="friend-card">'+avatar+'<span class="friend-info"><a class="friend-member-link" href="'+profileUrl+'"><strong'+(nameColor?' style="color:'+esc(nameColor)+'"':'')+'>'+esc(name)+'</strong></a><small>@'+esc(p?.username||"member")+esc(country)+'</small><small class="friend-rank">'+(badge?'<img src="'+esc(badge)+'" alt="">':"")+esc(rank)+'</small></span><span class="friend-actions">'+actions+'</span></article>';
 }
 function relationFor(id){
  let found=null;
@@ -57,8 +61,8 @@ async function loadDirectory(reset=true){
   const from=directoryOffset,to=from+19;
   const {data,error}=await supabase.from("profiles").select("id,username,display_name,country,avatar_url,created_at").neq("id",user.id).order("created_at",{ascending:false}).range(from,to);
   if(error)throw error;
-  const rows=data||[];await loadNicknameColors(rows.map(p=>p.id));
-  const html=rows.map(p=>card(p,memberAction(p))).join("");
+  const rows=data||[];await Promise.all([loadPublicCards(rows.map(p=>p.id)),loadNicknameColors(rows.map(p=>p.id))]);
+  const html=rows.map(p=>card(memberMap.get(p.id)||p,memberAction(p))).join("");
   if(reset)$("#search-results").innerHTML=html||'<p class="friend-empty">No other members have joined yet.</p>';
   else if(html)$("#search-results").insertAdjacentHTML("beforeend",html);
   directoryOffset+=rows.length;directoryDone=rows.length<20;
@@ -105,7 +109,8 @@ $("#member-search").addEventListener("submit",async e=>{
   ]);
   if(byUser.error)throw byUser.error;if(byName.error)throw byName.error;
   const found=[...(byUser.data||[]),...(byName.data||[])].filter((p,i,a)=>p.id!==user.id&&a.findIndex(x=>x.id===p.id)===i);
-  $("#search-results").innerHTML=found.length?found.map(p=>card(p,memberAction(p))).join(""):'<p class="friend-empty">No members found. Try another name or UserID.</p>';
+  await Promise.all([loadPublicCards(found.map(p=>p.id)),loadNicknameColors(found.map(p=>p.id))]);
+  $("#search-results").innerHTML=found.length?found.map(p=>card(memberMap.get(p.id)||p,memberAction(p))).join(""):'<p class="friend-empty">No members found. Try another name or UserID.</p>';
   $("#directory-more").hidden=true;wireAddButtons($("#search-results"));
  }catch(err){$("#search-results").innerHTML='<p class="friend-empty">Search failed: '+esc(err.message)+'</p>';}
 });
