@@ -25,6 +25,7 @@ async function boot(){
  username=profile.username;$("#back-profile").href="profile.html?username="+encodeURIComponent(username);
  const {data,error:loadError}=await supabase.rpc("yarnhub_get_member_profile",{p_username:username});
  if(loadError||!data?.is_owner){$("#privacy-status").textContent=loadError?.message||"You can only manage your own privacy settings.";return;}
+ $("#appearance-section").hidden=false;$("#privacy-form").hidden=false;
  settings={...defaults,...(data.privacy_settings||{})};access=data;render();$("#appearance-access-note").textContent=access.is_vip?"CL Premium is active. You can customise, save and apply profile designs.": "Your saved designs remain preserved. Customisation and applying designs require active CL Premium; Preview Studio remains available.";
 }
 $("#privacy-form").addEventListener("submit",async event=>{
