@@ -66,6 +66,49 @@
 .profile-more-menu button{margin-top:6px}
 @media(max-width:420px){.profile-page-nav{margin:8px 5px;padding:7px}.profile-page-nav a{padding:8px 10px;font-size:.78rem}.profile-relationship-stats{gap:5px}.profile-relationship-stats a{padding:8px 3px}}
 
+
+/* YarnHub profile overview: clean, focused, and separated from global navigation. */
+.profile-page .profile-shell{max-width:980px;width:min(100% - 28px,980px);margin:22px auto 40px;border:1px solid #294b38;border-radius:18px;overflow:hidden;background:#0e2118;box-shadow:0 18px 55px #0003}
+.profile-page .member-top,.profile-page .profile-titlebar,.profile-page .member-footer{display:none!important}
+.profile-page .profile-intro{padding:0 24px 24px;background:linear-gradient(180deg,#122b1e 0%,#0e2118 100%);border:0;text-align:center}
+.profile-page .profile-cover{height:210px;margin:0 -24px;background:linear-gradient(115deg,#123c2b 0%,#1d5940 48%,#b18b42 100%);border:0;position:relative}
+.profile-page .profile-cover:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,#d7b45e,transparent)}
+.profile-page .profile-avatar-wrap{width:142px;height:142px;margin:-72px auto 14px;border:4px solid #d7b45e;box-shadow:0 8px 28px #0007}
+.profile-page .profile-signature{max-width:560px;margin:0 auto 14px;padding:10px 16px;border:1px solid #355844;border-radius:12px;background:#142e22;color:#dcebe0;font-size:.96rem}
+.profile-page .profile-avatar-manager,.profile-page .profile-wallet,.profile-page .profile-member-number,.profile-page .profile-rank-detail,.profile-page .profile-interactions-link,.profile-page #profile-actions{display:none!important}
+.profile-page .profile-rank{width:max-content;max-width:100%;margin:10px auto;padding:7px 14px;border:1px solid #b9954b;background:#183b2b;color:#f4dda0;font-size:.88rem;font-weight:800}
+.profile-page .profile-vip-badge{display:inline-flex;margin:5px auto;padding:6px 12px;border:1px solid #c5a04f;border-radius:999px;background:#332b19;color:#f4d98b;font-size:.75rem;letter-spacing:.08em}
+.profile-page .profile-owner-title{max-width:420px;margin:12px auto;padding:12px 16px;border:1px solid #b9954b;border-radius:12px;background:#172f25;color:#e7d39b}
+.profile-page .profile-owner-title strong,.profile-page .profile-owner-title span{display:block}
+.profile-page .profile-owner-title span{margin-top:4px;color:#a9d4b1;font-size:.9rem}
+.profile-page .profile-intro h2{margin:12px 0 3px;color:#f5f7f2;font-size:clamp(1.65rem,4vw,2.15rem);font-weight:800;letter-spacing:-.025em}
+.profile-page .profile-handle{margin:0;color:#d8c17f;font-size:1rem}
+.profile-page .profile-presence{margin:12px 0;color:#c8d9cd;font-size:.88rem}
+.profile-page .profile-mood{margin:8px auto;color:#c4d9ca}
+.profile-page .profile-bio{max-width:650px;margin:10px auto 0;color:#d7e5da;line-height:1.65}
+.profile-page .profile-relationship-stats{max-width:560px;margin:20px auto 4px;gap:10px}
+.profile-page .profile-relationship-stats a{min-height:76px;background:#12271d;border:1px solid #345641;border-radius:12px;transition:background .2s,border-color .2s}
+.profile-page .profile-relationship-stats a:hover{background:#193729;border-color:#b9954b}
+.profile-page .profile-relationship-stats strong{font-size:1.35rem;color:#f0d58f}
+.profile-page .profile-relationship-stats span{font-size:.78rem;color:#c4d5c8}
+.profile-page .profile-relationship-actions{margin:18px auto 0}
+.profile-page .profile-relationship-actions .profile-action{min-width:120px;padding:11px 16px;border-radius:9px}
+.profile-page .profile-page-nav{position:sticky;top:0;z-index:20;margin:0;padding:12px 16px;border:0;border-top:1px solid #294b38;border-bottom:1px solid #294b38;border-radius:0;background:#0b1a13;box-shadow:0 8px 20px #0002;scrollbar-width:none}
+.profile-page .profile-page-nav::-webkit-scrollbar{display:none}
+.profile-page .profile-page-nav a{padding:10px 14px;border-radius:8px;background:#142e22;border-color:#345641;color:#dce8d9;font-size:.84rem}
+.profile-page .profile-page-nav a[aria-current=page]{background:#d7b45e;border-color:#f0d58f;color:#17251d}
+.profile-page .profile-tab-panel{display:none!important}
+@media(max-width:600px){
+ .profile-page .profile-shell{width:100%;margin:0 auto 24px;border:0;border-radius:0}
+ .profile-page .profile-intro{padding:0 16px 22px}
+ .profile-page .profile-cover{height:155px;margin:0 -16px}
+ .profile-page .profile-avatar-wrap{width:116px;height:116px;margin-top:-59px}
+ .profile-page .profile-relationship-stats{gap:7px}
+ .profile-page .profile-relationship-stats a{min-height:68px;padding:8px 3px}
+ .profile-page .profile-page-nav{padding:10px 12px}
+ .profile-page .profile-page-nav a{padding:9px 12px}
+}
+
 </style>
 </head>
 <body class="member-page profile-page">
@@ -127,9 +170,13 @@
 <a href="profile-guestbook.html" data-profile-page-link="guestbook">Guestbook</a>
 <a href="activities.html" data-profile-page-link="activities">Activities</a>
 <a href="photos.html" data-profile-page-link="photos">Photos</a>
+<a href="followers.html" data-profile-page-link="followers">Followers</a>
+<a href="following.html" data-profile-page-link="following">Following</a>
 <a href="achievements.html" data-profile-page-link="achievements">Achievements</a>
 <a href="statistics.html" data-profile-page-link="statistics">Statistics</a>
 <a href="profile-privacy.html" id="profile-settings-link" data-profile-page-link="settings" hidden>Settings</a>
+<a href="profile-customise.html" id="profile-customise-link" data-profile-page-link="customise" hidden>Customise</a>
+<a href="profile-preview-studio.html" id="profile-preview-link" data-profile-page-link="preview" hidden>Preview Studio</a>
 </nav>
 <div class="profile-tab-panel" id="panel-basic" role="tabpanel" aria-labelledby="tab-basic" data-profile-panel="basic">
 <section class="profile-card profile-motto" id="motto-section" hidden><h2 id="profile-motto-title"></h2><p id="profile-motto"></p></section>
@@ -152,7 +199,7 @@
 </div>
 <footer class="member-footer"><a href="dashboard.html">⌂ Home</a> · <a href="friends.html">Friends</a> · <a href="forum.html">Forum</a></footer>
 </main>
-<script type="module" src="profile.js?v=20261215-profile-core1"></script>
+<script type="module" src="profile.js?v=20261215-profile-clean1"></script>
 <script type="module" src="rank-heartbeat.js?v=20261214-nickname-colors"></script>
 </body>
 </html>
