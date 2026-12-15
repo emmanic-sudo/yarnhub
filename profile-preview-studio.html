@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10251f"><meta name="robots" content="noindex,nofollow">
+<title>Profile Preview Studio | YarnHub</title>
+<link rel="stylesheet" href="styles.css?v=20261215-profile-core1">
+<style>
+.studio{max-width:1080px;margin:18px auto;padding:18px;background:#10251d;border:1px solid #476b50;border-radius:14px;color:#eaf1e9}
+.studio-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.studio a{color:#e4c16d;text-decoration:none}
+.studio-note{padding:11px 13px;background:#0b1a13;border-left:3px solid #d7b45e;border-radius:6px;color:#c8d8cb;margin:12px 0}
+.studio-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.7fr);gap:14px;margin-top:14px}
+.studio-panel{min-width:0;padding:14px;background:#0b1a13;border:1px solid #45634e;border-radius:10px}
+.studio-panel h2{font-size:1rem;color:#f0d58f;margin:0 0 12px}
+.studio-controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.studio button,.studio select{padding:10px 12px;border:1px solid #806a40;border-radius:8px;background:#1b3b2b;color:#f0d58f;font:inherit;font-weight:700}
+.studio select{width:100%;background:#10251d}
+.studio button.primary{background:#d7b45e;color:#17251d}.studio button:disabled{opacity:.45;cursor:not-allowed}
+.studio-stage{width:100%;max-width:620px;margin:auto;border:1px solid #806a40;border-radius:12px;overflow:hidden;background:#142c21;color:#eef5ed;--studio-accent:#d7b45e}
+.studio-stage.mobile{max-width:310px}
+.studio-cover{height:130px;background:linear-gradient(120deg,#173d2c,#315a3d 55%,#80622e);background-size:cover;background-position:center}
+.studio-body{padding:0 16px 20px;text-align:center}
+.studio-avatar{position:relative;width:108px;height:108px;margin:-52px auto 10px;border-radius:50%;border:3px solid var(--studio-accent);background:#0b1712;display:grid;place-items:center;color:#f0d58f;font-size:2.6rem;overflow:visible}
+.studio-avatar img.avatar{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.studio-avatar img.frame{position:absolute;inset:-14px;width:136px;height:136px;object-fit:contain;pointer-events:none;z-index:3}
+.studio-avatar img.effect{position:absolute;inset:-17px;width:142px;height:142px;object-fit:contain;pointer-events:none;z-index:4}
+.studio-avatar img.effect.premium_crown{inset:-36px 0 auto;width:78px;height:78px;margin:auto}
+.studio-name{font-size:1.25rem;font-weight:850;color:#f0d58f}.studio-rank{font-size:.82rem;color:#d9c68e;margin:8px}
+.studio-badges{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:12px}
+.studio-badges span{font-size:.72rem;background:#1b3b2b;border:1px solid #45634e;border-radius:999px;padding:5px 8px;color:#d9e6d9}
+.studio-meta{color:#aebfb1;font-size:.84rem}.studio-status{min-height:1.4em;color:#b8d6bd}
+@media(max-width:760px){.studio{margin:0;border-radius:0}.studio-grid{grid-template-columns:1fr}.studio-head{align-items:flex-start}.studio-stage.mobile{max-width:min(100%,310px)}}
+</style>
+</head>
+<body class="member-page">
+<main class="studio">
+<header class="studio-head"><a id="studio-back" href="profile-customise.html">← Back to Customise Profile</a><a id="studio-profile" href="profile.html">View Public Profile →</a></header>
+<p class="eyebrow">CL PREMIUM · PRIVATE WORKSPACE</p>
+<h1>Profile Preview Studio</h1>
+<p class="muted">Preview your saved designs before applying one. Nothing changes on your public profile until you confirm Apply.</p>
+<p id="studio-note" class="studio-note" role="status">Checking your account…</p>
+<div class="studio-grid">
+<section class="studio-panel">
+<h2>Design Preview</h2>
+<label for="studio-design-select" class="muted">Your private saved designs</label>
+<select id="studio-design-select"><option value="">Loading saved designs…</option></select>
+<div class="studio-controls"><button type="button" id="studio-mobile">Mobile preview</button><button type="button" id="studio-desktop" class="primary">Desktop preview</button></div>
+<div id="studio-stage" class="studio-stage">
+<div id="studio-cover" class="studio-cover"></div>
+<div class="studio-body">
+<div id="studio-avatar" class="studio-avatar"><span id="studio-avatar-letter">Y</span><img id="studio-avatar-image" class="avatar" hidden alt=""><img id="studio-frame" class="frame" hidden alt=""><div id="studio-effects"></div></div>
+<div id="studio-name" class="studio-name">Your YarnHub Name</div>
+<div id="studio-rank" class="studio-rank">✦ Newbie ✦</div>
+<div id="studio-badges" class="studio-badges"></div>
+</div></div>
+<p id="studio-design-meta" class="studio-meta">Select a saved design to preview it.</p>
+</section>
+<aside class="studio-panel">
+<h2>Apply Design</h2>
+<p class="muted">Choose a saved design, inspect it on both screen sizes, then confirm before switching your public profile.</p>
+<div class="studio-controls"><button id="studio-apply" type="button" class="primary" disabled>Confirm &amp; Apply</button><a class="custom-button" id="studio-edit" href="profile-customise.html">Edit / Save Draft</a></div>
+<p id="studio-status" class="studio-status" role="status"></p>
+<h2 style="margin-top:20px">Preview Includes</h2>
+<ul class="muted"><li>Background and cover appearance</li><li>Accent colour and profile layout</li><li>Owned profile frame and effects</li><li>Official rank and earned badges</li><li>Your current display name and avatar</li></ul>
+<p class="studio-note">Saved designs remain private. Previewing does not spend Credits or activate a design.</p>
+</aside>
+</div>
+</main>
+<script type="module" src="profile-preview-studio.js?v=20261215-studio1"></script>
+</body></html>
