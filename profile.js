@@ -570,7 +570,7 @@ function initProfileTabs(){
   tab.addEventListener("keydown",event=>{if(!["ArrowLeft","ArrowRight","Home","End"].includes(event.key))return;event.preventDefault();let next=index;if(event.key==="ArrowRight")next=(index+1)%tabs.length;if(event.key==="ArrowLeft")next=(index-1+tabs.length)%tabs.length;if(event.key==="Home")next=0;if(event.key==="End")next=tabs.length-1;activate(tabs[next].dataset.profileTab,true);});
  });
  document.querySelectorAll("[data-open-profile-tab]").forEach(link=>link.addEventListener("click",()=>activate(link.dataset.openProfileTab)));
- const initial=location.hash==="#panel-site"?"site":"basic";activate(initial);
+ const requested=document.body.dataset.profileSection;const initial=["basic","personal","site"].includes(requested)?requested:(location.hash==="#panel-site"?"site":"basic");activate(initial);
 }
 initProfileTabs();
 boot();
