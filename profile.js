@@ -371,7 +371,7 @@ async function loadRelationshipActions(){
  if(isOwner){
   const edit=el("a","profile-action","Edit Profile");edit.href="edit-profile.html";
   const settings=el("a","profile-action","Settings");settings.href="profile-privacy.html";
-  const requests=el("a","profile-action","Friend Requests");requests.href="friend-requests.html";
+  const requests=el("a","profile-action","Friend Requests");requests.href="received-requests.html";
   const manageFriends=el("a","profile-action","Manage Friends");manageFriends.href="friends.html";
   box.append(edit,settings,manageFriends,requests);$("#profile-settings-link").hidden=false;$("#profile-customise-link").hidden=false;$("#profile-preview-link").hidden=false;
   $("#profile-actions").hidden=true;return;
