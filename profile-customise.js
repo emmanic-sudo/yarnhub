@@ -2,7 +2,7 @@ import { supabase } from "./yarnhub-client.js?v=20261215-profile-core1";
 const $=s=>document.querySelector(s);
 const maxBytes=5*1024*1024;
 const defaults=()=>({background_preset:"emerald",background_asset_id:null,cover_asset_id:null,cover_position:"center",accent_color:"#d7b45e",layout:"classic",frame_id:null,effect_ids:[]});
-let user,username,premium=false,designs=[],activeId=null,selectedId=null,frames=[],effects=[],frameOwnership=new Map(),effectOwnership=new Map(),compatibility=[],assetCache=new Map(),config=defaults(),dirty=false,previewName="YarnHub Member",previewRank="Newbie",earnedBadges=[];
+let user,username,premium=false,designs=[],activeId=null,selectedId=null,frames=[],effects=[],frameOwnership=new Map(),effectOwnership=new Map(),compatibility=[],assetCache=new Map(),previewRequest=0,config=defaults(),dirty=false,previewName="YarnHub Member",previewRank="Newbie",earnedBadges=[];
 const say=t=>$("#custom-status").textContent=t||"";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function markDirty(){dirty=true;$("#custom-status").textContent="You have unsaved changes. Save a draft manually before leaving.";}
@@ -48,21 +48,26 @@ async function signedCatalog(bucketName,path){
  return data?.signedUrl||null;
 }
 async function updatePreview(){
+ const request=++previewRequest;
+ const stage=$("#preview-stage"),cover=$("#preview-cover");
  $("#preview-name").textContent=previewName;
  $("#preview-rank").textContent="✦ "+previewRank+" ✦";
- const stage=$("#preview-stage");stage.style.setProperty("--preview-accent",config.accent_color||"#d7b45e");
+ stage.style.setProperty("--preview-accent",config.accent_color||"#d7b45e");
  const presets={emerald:"linear-gradient(135deg,#153e2c,#28563d)",royal_gold:"linear-gradient(135deg,#253c2c,#7a5a28)",forest:"linear-gradient(135deg,#0d2a20,#27513a)",midnight:"linear-gradient(135deg,#091b17,#172f29)"};
  stage.style.background=presets[config.background_preset]||presets.emerald;
  const backgroundUrl=await signedAsset(config.background_asset_id);
+ if(request!==previewRequest)return;
  if(backgroundUrl)stage.style.backgroundImage="linear-gradient(#10251d55,#10251d55),url('"+backgroundUrl+"')";
  const coverUrl=await signedAsset(config.cover_asset_id);
- $("#preview-cover").style.backgroundImage=coverUrl?"linear-gradient(#10251d22,#10251d22),url('"+coverUrl+"')":presets[config.background_preset]||presets.emerald;
- $("#preview-cover").style.backgroundSize="cover";$("#preview-cover").style.backgroundPosition=config.cover_position||"center";
+ if(request!==previewRequest)return;
+ cover.style.backgroundImage=coverUrl?"linear-gradient(#10251d22,#10251d22),url('"+coverUrl+"')":presets[config.background_preset]||presets.emerald;
+ cover.style.backgroundSize="cover";cover.style.backgroundPosition=config.cover_position||"center";
  const frame=frames.find(x=>x.id===config.frame_id),frameImg=$("#preview-frame");
  const frameUrl=frame?await signedCatalog(frame.storage_bucket,frame.storage_path):null;
+ if(request!==previewRequest)return;
  if(frameUrl){frameImg.src=frameUrl;frameImg.hidden=false;}else{frameImg.hidden=true;frameImg.removeAttribute("src");}
  $("#preview-effects").innerHTML=effects.filter(e=>(config.effect_ids||[]).includes(e.id)).map(e=>'<span>'+esc(e.effect_name)+'</span>').join("");
- $("#preview-stage").dataset.layout=config.layout||"classic";
+ stage.dataset.layout=config.layout||"classic";
 }
 async function uploadAsset(type,file){
  if(!premium){say("An active CL Premium membership is required.");return;}
@@ -135,7 +140,7 @@ async function loadData(){
   supabase.from("profile_effect_compatibility").select("effect_id,compatible_effect_id,is_compatible"),
   supabase.rpc("yarnhub_get_farm_achievements",{p_username:username})
  ]);
- if(d.error||fc.error||ec.error){say((d.error||fc.error||ec.error).message);return;}
+ const failed=[d,s,r,fc,fo,ec,eo,co].find(x=>x.error);if(failed){say(failed.error.message);return;}
  designs=d.data||[];activeId=s.data?.active_design_id||null;frames=fc.data||[];effects=ec.data||[];compatibility=co.data||[];
  (fo.data||[]).forEach(x=>frameOwnership.set(x.frame_id,x.ownership_status));
  (eo.data||[]).forEach(x=>effectOwnership.set(x.effect_id,x.ownership_status));
