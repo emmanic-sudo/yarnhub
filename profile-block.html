@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08170f"><meta name="robots" content="noindex,nofollow"><title>Block Member | YarnHub</title><link rel="stylesheet" href="styles.css?v=20261215-profile-actions-pages">
+<style>
+:root{color-scheme:dark}body{min-height:100vh;background:#07130d;color:#f3f0e4}
+.block-shell{box-sizing:border-box;width:min(100% - 28px,560px);margin:clamp(24px,8vh,80px) auto;padding:24px;background:linear-gradient(160deg,#122b1e,#0b1b12);border:1px solid #876d35;border-radius:18px;box-shadow:0 18px 55px #0008}
+.block-back{color:#e4c16d;text-decoration:none;font-weight:700}.block-icon{width:54px;height:54px;display:grid;place-items:center;margin:22px 0 12px;border:1px solid #a88749;border-radius:14px;background:#1a3023;color:#f0d58f;font-size:1.7rem}
+h1{margin:0;color:#f3d47d;font-size:1.55rem}.block-target{color:#d6e2d7}.block-note{padding:13px;border-left:3px solid #d7b45e;background:#0a1a11;color:#c8d8cb;line-height:1.55}
+.block-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.block-actions button,.block-actions a{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:10px 16px;border-radius:9px;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+.confirm{border:1px solid #d7b45e;background:#d7b45e;color:#17251d}.cancel{border:1px solid #6a805f;background:#183b2b;color:#f0d58f}
+.block-status{min-height:1.5em;margin-top:16px;color:#c9dfce}.block-success{padding:16px;border:1px solid #4c9467;border-radius:12px;background:#102d1d;color:#dff6e5}.block-success strong{display:block;color:#8de0a8;font-size:1.1rem;margin-bottom:6px}button:disabled{opacity:.6;cursor:wait}
+</style></head><body><main class="block-shell">
+<a class="block-back" id="back-profile" href="profile.html">← Back to profile</a><div class="block-icon" aria-hidden="true">⊘</div><h1>Block Member</h1>
+<p class="block-target" id="block-target">Loading member…</p>
+<section id="confirm-panel"><p class="block-note">Blocking this member removes the connection between both accounts and prevents friend requests and private messages in both directions.</p><div class="block-actions"><button class="confirm" id="confirm-block" type="button" disabled>Block this member</button><a class="cancel" id="cancel-block" href="profile.html">Cancel</a></div></section>
+<section id="success-panel" class="block-success" hidden role="status" aria-live="polite"><strong>✓ User blocked successfully</strong><span id="success-copy">This member is now blocked.</span><div class="block-actions"><a class="cancel" href="dashboard.html">Return to YarnHub</a></div></section>
+<p id="block-status" class="block-status" role="status" aria-live="polite"></p></main>
+<script type="module" src="profile-block.js?v=20261215-profile-actions-pages"></script></body></html>
