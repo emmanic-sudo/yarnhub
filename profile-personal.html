@@ -284,6 +284,10 @@ body.profile-page{background:#07130d!important;color:#f3f0e4!important}.profile-
 .profile-page .profile-avatar-wrap [hidden]{display:none!important}
 .profile-page .profile-cover{order:3!important}
 @media(max-width:620px){.profile-page .profile-avatar-wrap{width:200px!important;height:260px!important;max-width:calc(100vw - 40px)!important}}
+
+.profile-page .profile-section-directory{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 8px;padding:12px 14px;border:1px solid #806a40;border-radius:9px;background:#0b1a13;color:#f0d58f;text-decoration:none;font-weight:800}
+.profile-page .profile-section-directory span{font-size:.76rem;color:#b8cbbd;font-weight:600;text-align:right}
+@media(max-width:480px){.profile-page .profile-section-directory{align-items:flex-start;flex-direction:column}.profile-page .profile-section-directory span{text-align:left}}
 </style></head>
 <body class="profile-page" data-profile-section="personal">
 <main class="dashboard profile-shell"><header class="member-top"><a class="member-brand" href="dashboard.html">YARNHUB</a><!-- Global Home/Inbox/Friends/Forum bar removed from member profile. --></header>
@@ -323,6 +327,8 @@ body.profile-page{background:#07130d!important;color:#f3f0e4!important}.profile-
 <a href="profile-personal.html" aria-current="page" data-profile-page-link="personal"><span>♙</span><span><strong>Personal Info</strong><small>Your personal details and signature</small></span><span>›</span></a>
 <a href="profile-site.html" data-profile-page-link="site"><span>⚙</span><span><strong>Site Info</strong><small>Membership, activity and settings</small></span><span>›</span></a>
 </nav>
+<a class="profile-section-directory" href="profile-sections.html">☷ Browse all profile sections <span>Open dedicated pages →</span></a>
+
 <section class="profile-card"><h2>Personal Information</h2><p class="personal-privacy-note">Only information permitted by this member's privacy settings is displayed to visitors.</p><div class="profile-info-list" id="profile-info-list"><p class="profile-empty">Loading personal information…</p></div><div id="profile-edit-area" hidden><details class="profile-edit" open>
 <summary id="profile-edit-summary">✎ Edit My Personal Information</summary>
 <form id="profile-edit-form" class="profile-edit-form">
