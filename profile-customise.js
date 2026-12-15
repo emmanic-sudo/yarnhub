@@ -27,6 +27,33 @@ function setControlsEnabled(enabled){
  ["background-preset","background-upload","accent-color","cover-upload","cover-position","profile-layout","frame-select","save-draft","activate-design","delete-draft","reset-design"].forEach(id=>$("#"+id).disabled=!enabled);
  document.querySelectorAll("#effect-options input").forEach(x=>x.disabled=!enabled||x.dataset.locked==="true");
 }
+
+function renderCosmeticNotifications(rows){
+ const box=$("#cosmetic-notifications");box.replaceChildren();
+ if(!rows.length){box.innerHTML='<p class="muted">No cosmetic notifications yet.</p>';return;}
+ rows.forEach(row=>{
+  const catalog=row.cosmetic_type==="frame"?frames:effects;
+  const item=catalog.find(x=>x.id===row.cosmetic_id);
+  const name=item?(row.cosmetic_type==="frame"?item.frame_name:item.effect_name):(row.cosmetic_type==="frame"?"Profile frame":"Profile effect");
+  const action=row.action==="grant"?"granted to your account":"revoked from your account";
+  const card=document.createElement("div");card.className="custom-recovery-row";
+  const detail=document.createElement("div");
+  const strong=document.createElement("strong");strong.textContent=name+" "+action;
+  const small=document.createElement("small");small.textContent=(row.reason||"")+ " · "+new Date(row.created_at).toLocaleString()+(row.read_at?" · Read":" · New");
+  detail.append(strong,small);card.append(detail);
+  if(!row.read_at){
+   const btn=document.createElement("button");btn.type="button";btn.textContent="Mark read";
+   btn.addEventListener("click",async()=>{
+    btn.disabled=true;
+    const {error}=await supabase.from("profile_cosmetic_notifications").update({read_at:new Date().toISOString()}).eq("id",row.id).eq("recipient_user_id",user.id).is("read_at",null);
+    if(error){btn.disabled=false;say(error.message);return;}
+    row.read_at=new Date().toISOString();renderCosmeticNotifications(rows);
+   });
+   card.append(btn);
+  }
+  box.append(card);
+ });
+}
 function renderFrames(){
  const select=$("#frame-select");select.replaceChildren(new Option("Default frame",""));
  frames.forEach(f=>{const owned=canUseFrame(f),o=new Option(f.frame_name+(owned?"":" · Locked"),f.id);o.disabled=!owned;select.append(o);});
@@ -146,7 +173,7 @@ async function loadData(){
  ]);
  if(status.data){previewRank=status.data.is_immortal?"Immortal":status.data.rank_name||"Newbie";}
  const p=presence.data?.[0];$("#preview-presence").textContent=p?.is_online?"● Online now":p?.last_seen_at?"Last seen "+new Date(p.last_seen_at).toLocaleString():"Presence unavailable";
- const [d,s,r,fc,fo,ec,eo,co,ach]=await Promise.all([
+ const [d,s,r,fc,fo,ec,eo,co,ach,cn]=await Promise.all([
   supabase.from("profile_customization_designs").select("id,design_name,design_config,created_at,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false}),
   supabase.from("profile_customization_state").select("active_design_id,activated_at").eq("user_id",user.id).maybeSingle(),
   supabase.from("profile_customization_recovery").select("id,previous_design_id,activated_design_id,activated_at,recovery_note").eq("user_id",user.id).order("activated_at",{ascending:false}).limit(20),
@@ -155,12 +182,14 @@ async function loadData(){
   supabase.from("profile_effect_catalog").select("id,effect_name,category,award_class,storage_bucket,storage_path,publication_status,metadata").in("publication_status",["published","archived"]),
   supabase.from("member_profile_effect_ownership").select("effect_id,ownership_status").eq("user_id",user.id),
   supabase.from("profile_effect_compatibility").select("effect_id,compatible_effect_id,is_compatible"),
-  supabase.rpc("yarnhub_get_farm_achievements",{p_username:username})
+  supabase.rpc("yarnhub_get_farm_achievements",{p_username:username}),
+  supabase.from("profile_cosmetic_notifications").select("id,cosmetic_type,cosmetic_id,action,reason,created_at,read_at").eq("recipient_user_id",user.id).order("created_at",{ascending:false}).limit(20)
  ]);
- const failed=[d,s,r,fc,fo,ec,eo,co].find(x=>x.error);if(failed){say(failed.error.message);return;}
+ const failed=[d,s,r,fc,fo,ec,eo,co,cn].find(x=>x.error);if(failed){say(failed.error.message);return;}
  designs=d.data||[];activeId=s.data?.active_design_id||null;frames=fc.data||[];effects=ec.data||[];compatibility=co.data||[];
  (fo.data||[]).forEach(x=>frameOwnership.set(x.frame_id,x.ownership_status));
  (eo.data||[]).forEach(x=>effectOwnership.set(x.effect_id,x.ownership_status));
+ renderCosmeticNotifications(cn.data||[]);
  earnedBadges=(ach.data||[]).filter(x=>x.earned);
  $("#badge-showcase").innerHTML=earnedBadges.length?earnedBadges.map(x=>'<span>'+esc(x.badge_icon||"✦")+' '+esc(x.title)+'</span>').join(""):'<span>No earned badges yet.</span>';
  renderDesigns();renderRecovery(r.data||[]);
