@@ -156,37 +156,21 @@ function initAvatarManager(){
 
 function formatActive(seconds){const h=Math.floor(seconds/3600),d=Math.floor(h/24),m=Math.floor((seconds%3600)/60);return d?d+"d "+(h%24)+"h":h?h+"h "+m+"m":m+"m";}
 async function loadRank(){
- const [progress,defs]=await Promise.all([
-  supabase.rpc("yarnhub_get_member_rank_summary",{p_username:member.username}),
-  supabase.from("yarnhub_rank_definitions").select("level,rank_name,active_seconds_required,lifetime_points_required,contributions_required").order("level")
- ]);
- if(progress.error||defs.error){$("#profile-rank").textContent="✦ YarnHub Member ✦";$("#rank-progress-label").textContent="Rank progress is temporarily unavailable.";return;}
- const isSelf=viewer?.id===member.id;
- rankData=progress.data||{active_seconds:isSelf?0:null,lifetime_points:0,seasonal_points:0,forum_contributions:0,current_rank:1};
- rankDefinitions=defs.data||[];
- const current=rankDefinitions.find(x=>x.level===rankData.current_rank)||rankDefinitions[0];
- const next=rankDefinitions.find(x=>x.level===rankData.current_rank+1);
- $("#profile-rank").textContent="✦ "+(current?.rank_name||"Pending")+" ✦";
- $("#profile-rank").dataset.level=String(current?.level||1);
- $("#profile-rank-detail").textContent="Rank "+(current?.level||1)+" of 10 · "+rankData.lifetime_points+" lifetime reputation points";
- $("#rank-active-time").textContent=isSelf?"Verified active time: "+formatActive(rankData.active_seconds):"Active time is tracked privately for rank progress.";
- $("#rank-points").textContent="Lifetime points: "+rankData.lifetime_points+" · Contributions: "+rankData.forum_contributions;
- if(!next){
-  $("#rank-progress-label").textContent="Maximum rank achieved.";
-  $("#rank-progress-fill").style.width="100%";
-  $("#rank-next-step").textContent="You have reached YarnHub Immortal.";
- }else{
-  $("#rank-next-step").textContent="Next rank requires "+formatActive(next.active_seconds_required)+" active time, "+next.lifetime_points_required+" lifetime points and "+next.contributions_required+" forum contributions.";
-  if(!isSelf){
-   $("#rank-progress-label").textContent="Progress includes private active-time tracking.";
-   $("#rank-progress-fill").style.width="0%";
-  }else{
-   const ratios=[rankData.active_seconds/Math.max(1,next.active_seconds_required),rankData.lifetime_points/Math.max(1,next.lifetime_points_required),rankData.forum_contributions/Math.max(1,next.contributions_required)];
-   const pct=Math.max(0,Math.min(100,Math.floor(Math.min(...ratios)*100)));
-   $("#rank-progress-label").textContent=current.rank_name+" → "+next.rank_name+" · "+pct+"%";
-   $("#rank-progress-fill").style.width=pct+"%";
-  }
+ const {data,error}=await supabase.rpc("yarnhub_get_member_status",{p_username:member.username});
+ const badge=$("#profile-rank");
+ if(error||!data){badge.textContent="✦ YarnHub Member ✦";$("#profile-rank-detail").hidden=true;return;}
+ const rankName=data.is_immortal?"Immortal":(data.rank_name||"Newbie");
+ badge.replaceChildren();
+ const bucket=data.is_immortal?data.immortal_badge_bucket:data.rank_badge_bucket;
+ const path=data.is_immortal?data.immortal_badge_path:data.rank_badge_path;
+ if(bucket==="yarnhub-official-badges"&&path){
+  const {data:asset}=supabase.storage.from(bucket).getPublicUrl(path);
+  if(asset?.publicUrl){const img=el("img","profile-rank-badge-image");img.src=asset.publicUrl;img.alt=rankName+" badge";badge.append(img);}
  }
+ badge.append(document.createTextNode("✦ "+rankName+" ✦"));
+ badge.dataset.level=String(data.rank_level||1);
+ $("#profile-rank-detail").hidden=false;
+ $("#profile-rank-detail").textContent=data.is_immortal?"Exclusive admin-awarded status":"Status Level "+(data.rank_level||1)+" of 10";
 }
 async function loadVipBadge(){const badge=$("#profile-vip-badge");if(!viewer){badge.hidden=true;return;}const {data,error}=await supabase.rpc("yarnhub_get_member_vip_badge",{p_username:member.username});badge.hidden=!!error||data!==true;}
 async function loadFarmAchievements(){
@@ -203,15 +187,22 @@ async function loadFarmAchievements(){
  });
 }
 async function loadCounts(){
- const [topics,replies,friends,loves,likes,views]=await Promise.all([
+ const [topics,replies,loves,likes,views]=await Promise.all([
   supabase.from("forum_topics").select("id",{count:"exact",head:true}).eq("author_id",member.id),
   supabase.from("forum_replies").select("id",{count:"exact",head:true}).eq("author_id",member.id),
-  supabase.from("friend_requests").select("id",{count:"exact",head:true}).eq("status","accepted").or("requester_id.eq."+member.id+",recipient_id.eq."+member.id),
   supabase.from("profile_love_events").select("id",{count:"exact",head:true}).eq("profile_user_id",member.id),
   supabase.from("profile_likes").select("actor_id",{count:"exact",head:true}).eq("profile_user_id",member.id),
-  viewer?supabase.from("member_profile_views").select("id",{count:"exact",head:true}).eq("profile_user_id",member.id):Promise.resolve({count:null})
+  supabase.rpc("yarnhub_get_profile_view_count",{p_username:member.username})
  ]);
- $("#stat-topics").textContent=topics.count??"—";$("#stat-replies").textContent=replies.count??"—";$("#stat-friends").textContent=friends.count??"—";$("#stat-likes").textContent=likes.count??0;$("#stat-love").textContent=loves.count??0;$("#stat-views").textContent=views.count??"Sign in to view";
+ $("#stat-topics").textContent=topics.count??"—";
+ $("#stat-replies").textContent=replies.count??"—";
+ $("#stat-friends").textContent=profileAccess.friend_count??0;
+ $("#stat-likes").textContent=likes.count??0;
+ $("#stat-love").textContent=loves.count??0;
+ $("#stat-views").textContent=views.error?"—":(views.data??0);
+ $("#profile-friends-count").textContent=profileAccess.friend_count??0;
+ $("#profile-followers-count").textContent=profileAccess.follower_count??0;
+ $("#profile-following-count").textContent=profileAccess.following_count??0;
 }
 let activityPage=0;
 const PROFILE_PAGE_SIZE=10;
@@ -278,7 +269,7 @@ function remainingTime(value){
  return hours?hours+"h "+minutes+"m":Math.max(1,minutes)+"m";
 }
 async function loadReactions(){
- if(!viewer||isOwner){$("#profile-actions").hidden=isOwner;return;}
+ if(!viewer||isOwner||profileAccess.is_blocking||profileAccess.is_blocked_by){$("#profile-actions").hidden=true;return;}
  const [{data:love},{data:like}]=await Promise.all([
   supabase.from("profile_love_events").select("created_at").eq("profile_user_id",member.id).eq("actor_id",viewer.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
   supabase.from("profile_likes").select("actor_id").eq("profile_user_id",member.id).eq("actor_id",viewer.id).maybeSingle()
@@ -294,9 +285,93 @@ async function loadReactions(){
  $("#profile-like").textContent=like?"♥ Liked · One-time":"♥ Like";
  $("#profile-like").title=like?"You have already liked this member. Likes cannot be repeated or withdrawn.":"Like this member once";
 }
+function relationshipButton(label,handler,extraClass=""){
+ const b=el("button","profile-action "+extraClass,label);b.type="button";b.addEventListener("click",handler);return b;
+}
+async function relationshipRefresh(message){
+ if(message)showStatus(message);
+ await new Promise(resolve=>setTimeout(resolve,250));
+ location.reload();
+}
+async function loadRelationshipActions(){
+ const box=$("#profile-relationship-actions");if(!box)return;
+ box.replaceChildren();box.hidden=false;
+ const friendsLink=$("#profile-friends-count-link"),followersLink=$("#profile-followers-count-link"),followingLink=$("#profile-following-count-link");
+ [friendsLink,followersLink,followingLink].forEach(a=>{a.href=a.href.split("?")[0]+"?username="+encodeURIComponent(member.username);});
+ if(isOwner){
+  const edit=el("a","profile-action","Edit Profile");edit.href="edit-profile.html";
+  const settings=el("a","profile-action","Settings");settings.href="profile-privacy.html";
+  box.append(edit,settings);$("#profile-settings-link").hidden=false;
+  $("#profile-actions").hidden=true;return;
+ }
+ $("#profile-settings-link").hidden=true;
+ if(profileAccess.is_blocked_by){
+  box.append(el("p","profile-relationship-note","This member has blocked you. Profile interactions are unavailable."));
+  $("#profile-actions").hidden=true;return;
+ }
+ if(profileAccess.is_blocking){
+  box.append(el("p","profile-relationship-note","You have blocked this member."));
+  box.append(relationshipButton("Unblock",async()=>{
+   if(!confirm("Unblock this member?"))return;
+   const {error}=await supabase.from("user_blocks").delete().eq("blocker_id",viewer.id).eq("blocked_id",member.id);
+   if(error){showStatus(error.message);return;}await relationshipRefresh("Member unblocked.");
+  }));
+  $("#profile-actions").hidden=true;return;
+ }
+ const {data:rows,error}=await supabase.from("friend_requests").select("id,requester_id,recipient_id,status")
+  .or("requester_id.eq."+viewer.id+",recipient_id.eq."+viewer.id);
+ if(error){box.append(el("p","profile-relationship-note","Relationship controls are temporarily unavailable."));showStatus(error.message);return;}
+ const request=(rows||[]).find(r=>(r.requester_id===viewer.id&&r.recipient_id===member.id)||(r.requester_id===member.id&&r.recipient_id===viewer.id));
+ if(request?.status==="accepted"||profileAccess.is_friend){
+  box.append(relationshipButton("Friends ✓",async()=>{
+   if(!confirm("Remove this member from your friends?"))return;
+   const {error}=await supabase.from("friend_requests").delete().eq("id",request.id).eq("status","accepted");
+   if(error){showStatus(error.message);return;}await relationshipRefresh("Friendship removed.");
+  }));
+ }else if(request?.status==="pending"&&request.requester_id===viewer.id){
+  box.append(relationshipButton("Request Sent · Cancel",async()=>{
+   const {error}=await supabase.from("friend_requests").update({status:"cancelled"}).eq("id",request.id).eq("status","pending");
+   if(error){showStatus(error.message);return;}await relationshipRefresh("Friend request cancelled.");
+  }));
+ }else if(request?.status==="pending"&&request.recipient_id===viewer.id){
+  box.append(relationshipButton("Accept Request",async()=>{
+   const {error}=await supabase.from("friend_requests").update({status:"accepted"}).eq("id",request.id).eq("status","pending");
+   if(error){showStatus(error.message);return;}await relationshipRefresh("Friend request accepted.");
+  },"profile-love"));
+  box.append(relationshipButton("Decline",async()=>{
+   const {error}=await supabase.from("friend_requests").update({status:"declined"}).eq("id",request.id).eq("status","pending");
+   if(error){showStatus(error.message);return;}await relationshipRefresh("Friend request declined.");
+  }));
+ }else{
+  box.append(relationshipButton("Add Friend",async()=>{
+   const {error}=await supabase.from("friend_requests").insert({requester_id:viewer.id,recipient_id:member.id,status:"pending"});
+   if(error){showStatus(error.message);return;}await relationshipRefresh("Friend request sent.");
+  },"profile-love"));
+ }
+ box.append(relationshipButton(profileAccess.is_following?"Following · Unfollow":"Follow",async()=>{
+  const result=profileAccess.is_following
+   ?await supabase.from("member_follows").delete().eq("follower_id",viewer.id).eq("followed_id",member.id)
+   :await supabase.from("member_follows").insert({follower_id:viewer.id,followed_id:member.id});
+  if(result.error){showStatus(result.error.message);return;}
+  await relationshipRefresh(profileAccess.is_following?"You unfollowed this member.":"You are now following this member.");
+ }));
+ const more=el("details","profile-more-menu");
+ const summary=el("summary","","More");
+ const block=el("button","profile-action profile-danger","Block member");block.type="button";
+ block.addEventListener("click",async()=>{
+  if(!confirm("Block this member? This removes follow connections and prevents friend requests and private messages in both directions."))return;
+  const {error}=await supabase.from("user_blocks").insert({blocker_id:viewer.id,blocked_id:member.id});
+  if(error){showStatus(error.message);return;}await relationshipRefresh("Member blocked.");
+ });
+ more.append(summary,block);box.append(more);
+ const canMessage=profileAccess.is_friend===true||profileAccess.is_following===true;
+ $("#profile-pm").hidden=!canMessage;
+ $("#profile-actions").hidden=!canMessage;
+}
 async function boot(){
  if(!username){$("#profile-display-name").textContent="Member not found";$("#profile-status").textContent="No UserID was provided.";return;}
  const {data:{session}}=await supabase.auth.getSession();viewer=session?.user||null;
+ if(!viewer){location.replace("index.html");return;}
  const {data:payload,error}=await supabase.rpc("yarnhub_get_member_profile",{p_username:username});
  if(payload?.private_account){
   document.title="Private Account | YarnHub";
@@ -330,7 +405,7 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
  $("#site-profile-links").hidden=!isOwner;
  if(isOwner){fillEditForm();renderPrivacySettings();}
  $("#guestbook-form").hidden=!viewer||isOwner;
- await Promise.all([loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements(),loadWalletPresence(),loadNicknameStyle(),loadPremiumProfileLocks()]);
+ await Promise.all([loadRelationshipActions(),loadCounts(),loadGuestbook(),loadActions(),loadReactions(),loadRank(),loadVipBadge(),loadFarmAchievements(),loadWalletPresence(),loadNicknameStyle(),loadPremiumProfileLocks()]);
  setInterval(()=>{if(document.visibilityState==="visible"){loadWalletPresence();loadReactions();}},60000);
  $("#profile-info-list").replaceChildren();
  infoRow("Real Name",details.real_name);infoRow("City",details.city);infoRow("Country",member.country);infoRow("Likes",details.likes_text);infoRow("Dislikes",details.dislikes_text);infoRow("Good Habits",details.good_habits);infoRow("Bad Habits",details.bad_habits);infoRow("Music",details.music);infoRow("Sport",details.sport);infoRow("Profession",details.profession);infoRow("About Me",details.about_me||member.bio);
