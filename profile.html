@@ -109,9 +109,69 @@
  .profile-page .profile-page-nav a{padding:9px 12px}
 }
 
+
+/* Approved YarnHub rare profile concept: Emerald & Gold, three-page vertical navigation. */
+.profile-page .profile-shell{max-width:1040px;width:min(100% - 28px,1040px);margin:22px auto 42px;border:1px solid #345641;border-radius:20px;background:#0e2118;box-shadow:0 20px 60px #0005;overflow:hidden}
+.profile-page .profile-intro{display:grid;grid-template-columns:124px minmax(0,1fr);column-gap:22px;align-items:start;text-align:left;padding:0 26px 24px;background:linear-gradient(180deg,#122b1e 0%,#0e2118 100%);border:0}
+.profile-page .profile-cover{grid-column:1/-1;height:190px;margin:0 -26px 0;background:linear-gradient(115deg,#123c2b 0%,#1d5940 48%,#b18b42 100%);position:relative;border:0}
+.profile-page .profile-cover:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,transparent,#e2c16e,transparent)}
+.profile-page .profile-avatar-wrap{grid-column:1;grid-row:2/span 6;width:124px;height:124px;margin:-62px 0 0;border:4px solid #d7b45e;box-shadow:0 8px 28px #0008;z-index:2}
+.profile-page .profile-signature,.profile-page .profile-avatar-manager,.profile-page .profile-rank,.profile-page .profile-vip-badge,.profile-page .profile-owner-title,.profile-page .profile-rank-detail,.profile-page #profile-display-name,.profile-page .profile-handle,.profile-page .profile-member-number,.profile-page .profile-presence,.profile-page .profile-wallet,.profile-page .profile-mood,.profile-page .profile-bio{grid-column:2}
+.profile-page .profile-signature{margin:12px 0 5px;max-width:620px}
+.profile-page .profile-avatar-manager:not([hidden]){display:block!important;margin:8px 0}
+.profile-page .profile-rank{justify-self:start;margin:7px 0;padding:6px 13px}
+.profile-page .profile-vip-badge{justify-self:start;margin:4px 0}
+.profile-page .profile-owner-title{margin:6px 0;max-width:100%}
+.profile-page #profile-display-name{margin:7px 0 0;color:#f5f7f2;font-size:clamp(1.65rem,4vw,2.2rem);font-weight:850;letter-spacing:-.025em}
+.profile-page .profile-handle{margin:0;color:#d8c17f}
+.profile-page .profile-member-number{display:block!important;margin:5px 0;color:#e7d59f}
+.profile-page .profile-presence{justify-content:flex-start;margin:7px 0}
+.profile-page .profile-wallet{display:grid!important;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));max-width:460px;width:100%;margin:14px 0 0}
+.profile-page .profile-mood,.profile-page .profile-bio{margin:10px 0 0}
+.profile-page .profile-bio{max-width:720px;line-height:1.65}
+.profile-page .profile-relationship-stats,.profile-page .profile-relationship-actions,.profile-page #profile-actions,.profile-page .profile-interactions-link,.profile-page #profile-status{grid-column:1/-1}
+.profile-page .profile-relationship-stats{max-width:none;margin:18px 0 4px;gap:10px}
+.profile-page .profile-relationship-stats a{min-height:72px;background:#12271d;border:1px solid #345641;border-radius:12px}
+.profile-page .profile-relationship-stats strong{font-size:1.3rem;color:#f0d58f}
+.profile-page .profile-page-nav{display:grid;grid-template-columns:1fr;gap:8px;position:relative;margin:0;padding:15px 18px;background:#0b1a13;border:0;border-top:1px solid #345641;border-bottom:1px solid #345641;border-radius:0;overflow:visible;white-space:normal}
+.profile-page .profile-page-nav a{display:grid;grid-template-columns:30px minmax(0,1fr) 18px;align-items:center;gap:10px;width:100%;padding:12px 14px;border:1px solid #345641;border-radius:11px;background:#142e22;color:#e7eddf;text-decoration:none}
+.profile-page .profile-page-nav a>span:first-child{color:#e6c575;font-size:1.1rem;text-align:center}
+.profile-page .profile-page-nav a>span:nth-child(2){display:grid;gap:3px}
+.profile-page .profile-page-nav a strong{font-size:.92rem;color:#f3e4bb}
+.profile-page .profile-page-nav a small{font-size:.76rem;font-weight:400;color:#b7cbbd}
+.profile-page .profile-page-nav a>span:last-child{font-size:1.3rem;color:#d7b45e;text-align:right}
+.profile-page .profile-page-nav a[aria-current=page]{background:linear-gradient(110deg,#1b3b2b,#203c2b);border-color:#c5a04f;box-shadow:inset 3px 0 #d7b45e}
+.profile-page .profile-tab-panel{display:none!important;padding:18px 18px 22px}
+.profile-page.profile-section-basic #panel-basic:not([hidden]),.profile-page.profile-section-personal #panel-personal:not([hidden]),.profile-page.profile-section-site #panel-site:not([hidden]){display:block!important}
+.profile-page .profile-card{background:#142c21;border:1px solid #3e6047;border-radius:13px;box-shadow:none;margin:12px 0}
+.profile-page .profile-card h2{background:#1b3b2b;border-bottom:2px solid #b9954b;color:#f0d58f}
+.profile-page .profile-stats-grid{background:#34513d;border-color:#34513d}
+.profile-page .profile-stats-grid>div{background:#10251d;color:#dce9dd}
+.profile-page .profile-stats-grid strong,.profile-page .profile-info-row strong{color:#e5c36f}
+.profile-page .profile-stats-grid span,.profile-page .profile-info-row{color:#e3ece3}
+.profile-page .profile-property-links a,.profile-page .profile-text-link{color:#e4c16d}
+.profile-page .profile-action-row,.profile-page .guestbook-entry{background:#10251d;border-color:#355440;color:#e5eee6}
+.profile-page .profile-coming,.profile-page .profile-empty{color:#b4c7b8}
+.profile-page .profile-save{background:#d7b45e;color:#17251d}
+.profile-page .privacy-field{background:#10251d;border-color:#3e6047;color:#e7efe7}
+.profile-page .privacy-field select,.profile-page .profile-edit-form input,.profile-page .profile-edit-form textarea,.profile-page .guestbook-form textarea{background:#0b1a13;border-color:#45634e;color:#f4f7f4}
+@media(max-width:620px){
+ .profile-page .profile-shell{width:100%;margin:0 auto 24px;border:0;border-radius:0}
+ .profile-page .profile-intro{grid-template-columns:1fr;gap:0;padding:0 16px 20px}
+ .profile-page .profile-cover{height:145px;margin:0 -16px}
+ .profile-page .profile-avatar-wrap{grid-column:1;grid-row:auto;width:112px;height:112px;margin:-56px auto 10px}
+ .profile-page .profile-signature,.profile-page .profile-avatar-manager,.profile-page .profile-rank,.profile-page .profile-vip-badge,.profile-page .profile-owner-title,.profile-page .profile-rank-detail,.profile-page #profile-display-name,.profile-page .profile-handle,.profile-page .profile-member-number,.profile-page .profile-presence,.profile-page .profile-wallet,.profile-page .profile-mood,.profile-page .profile-bio{text-align:center;grid-column:1}
+ .profile-page .profile-rank,.profile-page .profile-vip-badge{justify-self:center}
+ .profile-page .profile-presence{justify-content:center}
+ .profile-page .profile-wallet{margin:12px auto 0}
+ .profile-page .profile-mood,.profile-page .profile-bio{margin-left:auto;margin-right:auto}
+ .profile-page .profile-relationship-stats,.profile-page .profile-relationship-actions,.profile-page #profile-actions,.profile-page .profile-interactions-link,.profile-page #profile-status{grid-column:1}
+ .profile-page .profile-page-nav{padding:12px}
+ .profile-page .profile-tab-panel{padding:12px}
+}
 </style>
 </head>
-<body class="member-page profile-page">
+<body class="member-page profile-page profile-section-basic" data-profile-section="basic">
 <main class="dashboard profile-shell">
 <header class="member-top">
   <a class="member-brand" href="dashboard.html">Yarn<span>Hub</span></a>
@@ -163,20 +223,10 @@
   <a class="profile-text-link profile-interactions-link" href="profile-interactions.html">View Profile Interactions →</a>
   <p class="profile-status" id="profile-status" role="status"></p>
 </section>
-<nav class="profile-page-nav" id="profile-page-nav" aria-label="Profile navigation">
-<a href="profile.html" aria-current="page" data-profile-page-link="overview">Overview</a>
-<a href="about.html" data-profile-page-link="about">About</a>
-<a href="profile-friends.html" data-profile-page-link="friends">Friends</a>
-<a href="profile-guestbook.html" data-profile-page-link="guestbook">Guestbook</a>
-<a href="activities.html" data-profile-page-link="activities">Activities</a>
-<a href="photos.html" data-profile-page-link="photos">Photos</a>
-<a href="followers.html" data-profile-page-link="followers">Followers</a>
-<a href="following.html" data-profile-page-link="following">Following</a>
-<a href="achievements.html" data-profile-page-link="achievements">Achievements</a>
-<a href="statistics.html" data-profile-page-link="statistics">Statistics</a>
-<a href="profile-privacy.html" id="profile-settings-link" data-profile-page-link="settings" hidden>Settings</a>
-<a href="profile-customise.html" id="profile-customise-link" data-profile-page-link="customise" hidden>Customise</a>
-<a href="profile-preview-studio.html" id="profile-preview-link" data-profile-page-link="preview" hidden>Preview Studio</a>
+<nav class="profile-page-nav" id="profile-page-nav" aria-label="Profile pages">
+<a href="profile.html" aria-current="page" data-profile-page-link="basic"><span aria-hidden="true">◇</span><span><strong>Basic Profile</strong><small>Your public identity and highlights</small></span><span aria-hidden="true">›</span></a>
+<a href="profile-personal.html" data-profile-page-link="personal"><span aria-hidden="true">♙</span><span><strong>Personal Info</strong><small>Your personal details and signature</small></span><span aria-hidden="true">›</span></a>
+<a href="profile-site.html" data-profile-page-link="site"><span aria-hidden="true">⚙</span><span><strong>Site Info</strong><small>YarnHub activity, privacy and settings</small></span><span aria-hidden="true">›</span></a>
 </nav>
 <div class="profile-tab-panel" id="panel-basic" role="tabpanel" aria-labelledby="tab-basic" data-profile-panel="basic">
 <section class="profile-card profile-motto" id="motto-section" hidden><h2 id="profile-motto-title"></h2><p id="profile-motto"></p></section>
@@ -199,7 +249,7 @@
 </div>
 <footer class="member-footer"><a href="dashboard.html">⌂ Home</a> · <a href="friends.html">Friends</a> · <a href="forum.html">Forum</a></footer>
 </main>
-<script type="module" src="profile.js?v=20261215-profile-clean1"></script>
+<script type="module" src="profile.js?v=20261215-rare-profile1"></script>
 <script type="module" src="rank-heartbeat.js?v=20261214-nickname-colors"></script>
 </body>
 </html>
