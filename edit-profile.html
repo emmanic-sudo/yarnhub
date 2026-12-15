@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10251f"><title>Edit Profile | YarnHub"><link rel="stylesheet" href="styles.css?v=20261215-profile-core1"><style>
+.editor-shell{max-width:760px;margin:20px auto;padding:18px;background:#10251d;border:1px solid #476b50;border-radius:14px;color:#eaf1e9}
+.editor-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.editor-head a{color:#e4c16d;text-decoration:none}
+.editor-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.editor-form label{display:grid;gap:5px;color:#e5d39d;font-size:.88rem}.editor-form input,.editor-form textarea{width:100%;padding:11px;border:1px solid #45634e;border-radius:8px;background:#0b1a13;color:#f4f7f4;font:inherit}.editor-form .wide{grid-column:1/-1}.editor-form button{border:0;border-radius:8px;padding:12px 16px;background:#d7b45e;color:#17251d;font-weight:800;cursor:pointer}.editor-status{grid-column:1/-1;min-height:1.4em;color:#b9d8bd}
+@media(max-width:560px){.editor-shell{margin:0;border-radius:0}.editor-form{grid-template-columns:1fr}.editor-form .wide{grid-column:auto}}
+</style></head><body class="member-page"><main class="editor-shell"><header class="editor-head"><a href="dashboard.html">← YarnHub</a><a id="back-profile" href="profile.html">View profile →</a></header><p class="eyebrow">YOUR PROFILE</p><h1>Edit Profile</h1><p class="muted">Update the information members see on your profile.</p>
+<form id="edit-profile-form" class="editor-form">
+<label>Country<input name="country" maxlength="80"></label><label>City<input name="city" maxlength="80"></label>
+<label>Mood<input name="mood" maxlength="100"></label><label>Real name<input name="real_name" maxlength="100"></label>
+<label class="wide">Profile title / motto<input name="motto" maxlength="160"></label>
+<label class="wide">Signature<textarea name="signature" maxlength="180" rows="2"></textarea></label>
+<label>Likes<input name="likes_text" maxlength="300"></label><label>Dislikes<input name="dislikes_text" maxlength="300"></label>
+<label>Good habits<textarea name="good_habits" maxlength="500" rows="3"></textarea></label><label>Bad habits<textarea name="bad_habits" maxlength="500" rows="3"></textarea></label>
+<label>Music<textarea name="music" maxlength="300" rows="2"></textarea></label><label>Sport<input name="sport" maxlength="120"></label>
+<label>Profession<input name="profession" maxlength="120"></label><label class="wide">About me<textarea name="about_me" maxlength="1500" rows="5"></textarea></label>
+<button type="submit">Save Profile</button><p id="edit-profile-status" class="editor-status" role="status"></p>
+</form></main><script type="module" src="edit-profile.js?v=20261215-profile-core1"></script></body></html>
