@@ -167,7 +167,7 @@ async function createCosmetic(){
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
 $("#search-members").addEventListener("click",searchMembers);
 $("#member-search").addEventListener("keydown",e=>{if(e.key==="Enter")searchMembers();});
-$("#award-type").addEventListener("change",renderAwardOptions);
+$("#award-type").addEventListener("change",renderAwardOptions);\n$("#award-cosmetic").addEventListener("change",renderAwardOptions);
 $("#bulk-mode").addEventListener("change",()=>{renderBulkTargets();renderAwardOptions();});
 $("#grant-cosmetic").addEventListener("click",grant);
 $("#load-history").addEventListener("click",loadHistory);
