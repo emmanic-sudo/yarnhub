@@ -10,8 +10,9 @@ function render(){
  const make=(r,type)=>{
   const id=type==="incoming"?r.requester_id:r.recipient_id,p=profiles.get(id),name=p?.display_name||p?.username||"YarnHub member";
   const avatar=p?.avatar_url&&/^(https?:\/\/|data:image\/)/i.test(p.avatar_url)?'<img class="request-avatar" src="'+esc(p.avatar_url)+'" alt="">':'<span class="request-avatar" style="display:grid;place-items:center;color:#f0d58f">'+esc(name.slice(0,1).toUpperCase())+'</span>';
+  const immortal=p?.is_immortal===true,bucket=immortal?p?.immortal_badge_bucket:p?.rank_badge_bucket,path=immortal?p?.immortal_badge_path:p?.rank_badge_path;const badge=bucket==="yarnhub-official-badges"&&path?supabase.storage.from(bucket).getPublicUrl(path).data?.publicUrl:"";const rank=immortal?"Immortal":(p?.rank_name||"Newbie");
   const actions=type==="incoming"?'<button class="accept" data-action="accept" data-id="'+r.id+'">Accept</button><button data-action="decline" data-id="'+r.id+'">Decline</button>':'<button data-action="cancel" data-id="'+r.id+'">Cancel request</button>';
-  return '<article class="request-card">'+avatar+'<div class="request-info"><a href="profile.html?username='+encodeURIComponent(p?.username||"")+'">'+esc(name)+'</a><small>@'+esc(p?.username||"member")+'</small></div><div class="request-actions">'+actions+'</div></article>';
+  return '<article class="request-card">'+avatar+'<div class="request-info"><a href="profile.html?username='+encodeURIComponent(p?.username||"")+'">'+esc(name)+'</a><small>@'+esc(p?.username||"member")+'</small><small class="friend-rank">'+(badge?'<img src="'+esc(badge)+'" alt="">':"")+esc(rank)+'</small></div><div class="request-actions">'+actions+'</div></article>';
  };
  $("#incoming-list").innerHTML=incoming.length?incoming.map(r=>make(r,"incoming")).join(""):'<p class="request-empty">No friend requests waiting for you.</p>';
  $("#sent-list").innerHTML=sent.length?sent.map(r=>make(r,"sent")).join(""):'<p class="request-empty">You have no pending sent requests.</p>';
