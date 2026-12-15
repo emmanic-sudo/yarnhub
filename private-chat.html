@@ -17,6 +17,7 @@
 <main class="yh-chat-main">
 <div class="yh-chat-date" id="chat-start-label">PRIVATE CONVERSATION</div>
 <section class="yh-chat-messages" id="chat-messages" aria-live="polite" aria-label="Messages"><p class="yh-chat-loading">Loading your conversation…</p></section>
+<p id="chat-permission-note" class="yh-chat-error" hidden></p>
 <div class="yh-typing-row" id="typing-row" hidden><span class="yh-typing-dots"><i></i><i></i><i></i></span><span>Typing…</span></div>
 </main>
 <form class="yh-chat-composer" id="chat-form">
@@ -26,6 +27,6 @@
 <button class="yh-send" type="submit" aria-label="Send message">➤</button>
 <div class="yh-composer-note">Enter to send · Shift + Enter for a new line</div>
 </form>
-<script type="module" src="private-chat.js?v=20261214-nickname-colors"></script>
+<script type="module" src="private-chat.js?v=20261215-message-permissions"></script>
 <script type="module" src="rank-heartbeat.js?v=20261214-nickname-colors"></script>
 </body></html>
