@@ -214,6 +214,45 @@ body.profile-page{background:#07130d!important;color:#f3f0e4!important}
 .member-footer{padding:18px!important;background:#08150e!important;color:#cbb77b!important}
 .compatibility-only{display:none!important}
 @media(max-width:520px){.profile-cover{height:130px!important}.profile-wallet-item{padding:12px!important}.profile-relationship-stats a{padding:10px 3px!important}.profile-shell{width:calc(100% - 12px)!important;margin:6px auto 20px!important;border-radius:15px!important}}
+
+/* Header correction: keep the crowned YarnHub brand visible and lead with member identity. */
+.profile-page .member-top{display:block!important;visibility:visible!important;text-align:center!important;padding:20px 14px 16px!important;background:radial-gradient(ellipse at top,#244b32,#08160e 74%)!important;border-bottom:1px solid #a18140!important}
+.profile-page .member-brand{display:inline-flex!important;visibility:visible!important;font-size:clamp(2.25rem,8vw,4.1rem)!important;font-weight:1000!important;letter-spacing:.14em!important;line-height:1.08!important;color:#f3d47d!important;text-shadow:0 2px 0 #684c19,0 0 24px #d7ad4c66!important}
+.profile-page .member-brand:before{content:"♛";font-size:.72em;color:#f8df9a;text-shadow:0 0 14px #d5aa45}
+.profile-page .profile-intro{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;padding:0 18px 22px!important}
+.profile-page #profile-display-name{order:0!important;width:100%;margin:20px 0 3px!important;font-size:clamp(1.55rem,5.5vw,2.2rem)!important;line-height:1.15!important;font-weight:900!important;color:#fff0c5!important;overflow-wrap:anywhere}
+.profile-page .profile-handle{order:1!important;width:100%;margin:0 0 2px!important}
+.profile-page #profile-presence{order:2!important;display:flex!important;justify-content:center!important;align-items:center!important;width:100%;margin:5px 0 14px!important;font-size:.95rem!important;font-weight:800!important}
+.profile-page #profile-presence.is-online{color:#5fe09a!important}
+.profile-page #profile-presence:not(.is-online){color:#e4a0a0!important}
+.profile-page #profile-presence .profile-presence-dot{width:10px;height:10px;flex:0 0 10px;background:#e05b5b!important;border-radius:50%;box-shadow:0 0 0 3px #e05b5b22}
+.profile-page #profile-presence.is-online .profile-presence-dot{background:#39d47d!important;box-shadow:0 0 0 3px #39d47d25}
+.profile-page .profile-cover{order:3!important;width:calc(100% + 36px)!important;margin:0 -18px!important;height:150px!important}
+.profile-page .profile-avatar-wrap{order:4!important;width:164px!important;height:164px!important;margin:-82px auto 12px!important;border:4px solid #e4c36c!important;border-radius:50%!important;overflow:hidden!important;background:#10271a!important;box-shadow:0 0 0 5px #10271a,0 0 30px #d6b45c55!important}
+.profile-page .profile-avatar-wrap img,.profile-page .profile-avatar-wrap .profile-avatar-fallback{width:100%!important;height:100%!important;border-radius:50%!important;object-fit:cover!important;object-position:center!important}
+.profile-page .profile-avatar-manager{order:5!important;width:min(100%,520px)!important}
+.profile-page .profile-signature{order:6!important;width:min(100%,620px)!important}
+.profile-page .profile-rank{order:7!important}
+.profile-page .profile-vip-badge{order:8!important}
+.profile-page .profile-owner-title{order:9!important}
+.profile-page .profile-rank-detail{order:10!important}
+.profile-page .profile-member-number{order:11!important}
+.profile-page .profile-wallet{order:12!important}
+.profile-page .profile-mood{order:13!important}
+.profile-page .profile-bio{order:14!important}
+.profile-page .profile-relationship-stats{order:15!important;width:100%!important}
+.profile-page .profile-relationship-actions{order:16!important;width:100%!important}
+.profile-page #profile-actions{order:17!important;width:100%!important}
+.profile-page .profile-interactions-link{order:18!important}
+.profile-page #profile-status{order:19!important}
+@media(max-width:620px){
+ .profile-page .member-top{padding:18px 10px 14px!important}
+ .profile-page .profile-intro{padding:0 14px 20px!important}
+ .profile-page .profile-cover{width:calc(100% + 28px)!important;margin:0 -14px!important;height:125px!important}
+ .profile-page .profile-avatar-wrap{width:142px!important;height:142px!important;margin:-71px auto 11px!important}
+ .profile-page #profile-display-name{margin-top:17px!important}
+}
+
 </style>
 </head>
 <body class="profile-page" data-profile-section="basic">
@@ -224,6 +263,7 @@ body.profile-page{background:#07130d!important;color:#f3f0e4!important}
 </header>
 <section class="profile-intro">
 <h1 id="profile-title" class="compatibility-only">Member Profile</h1><p id="profile-where" class="compatibility-only">YarnHub</p>
+<p class="profile-presence" id="profile-presence"><span class="profile-presence-dot"></span><span id="profile-presence-label">Checking status…</span></p>
 <div class="profile-cover" aria-hidden="true"></div>
 <div class="profile-avatar-wrap"><img id="profile-avatar" alt="Member profile picture" hidden><div id="profile-avatar-fallback" class="profile-avatar-fallback">Y</div></div>
 <p class="profile-signature" id="profile-signature" hidden></p>
@@ -237,8 +277,9 @@ body.profile-page{background:#07130d!important;color:#f3f0e4!important}
 </div>
 <div class="profile-rank" id="profile-rank">✦ Newbie ✦</div><span class="profile-vip-badge" id="profile-vip-badge" hidden>◆ VIP MEMBER</span>
 <div class="profile-owner-title" id="profile-owner-title" hidden><strong>CEO / Programmer</strong><span>Status: Site Owner!</span></div><p class="profile-rank-detail" id="profile-rank-detail" hidden></p>
+<!-- Member identity leads the profile, before the photo and other details. -->
 <h2 id="profile-display-name">Loading profile…</h2><p class="profile-handle" id="profile-handle"></p><p class="profile-member-number" id="profile-member-number">Member ID: —</p>
-<p class="profile-presence" id="profile-presence"><span class="profile-presence-dot"></span><span id="profile-presence-label">Checking status…</span></p>
+
 <div class="profile-wallet" id="profile-wallet"><div class="profile-wallet-item"><small>Credits</small><strong id="profile-credits">—</strong></div><div class="profile-wallet-item"><small>Gold Coins</small><strong id="profile-gold">—</strong></div></div>
 <p class="profile-mood" id="profile-mood"></p><p class="profile-bio" id="profile-bio"></p>
 <div class="profile-relationship-stats" id="profile-relationship-stats">
