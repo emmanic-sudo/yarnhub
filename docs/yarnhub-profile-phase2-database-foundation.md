@@ -14,6 +14,10 @@
 | 20261215142525 | yarnhub_profile_foundation_phase2_part5 |
 | 20261215142534 | yarnhub_profile_foundation_phase2_part6 |
 | 20261215142638 | yarnhub_profile_foundation_phase2_part7 |
+| 20261215142802 | yarnhub_profile_phase3_member_status_rpc |
+| 20261215142948 | yarnhub_profile_phase3_messaging_permission_rpc |
+| 20261215143050 | yarnhub_profile_phase4_public_friend_list_rpc |
+| 20261215143206 | yarnhub_profile_phase4_public_member_cards_rpc |
 
 The Supabase project's migration history is the applied migration record. This document is a manifest and implementation summary, not a substitute for the SQL migration source.
 
