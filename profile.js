@@ -373,8 +373,8 @@ async function loadRelationshipActions(){
   if(error){showStatus(error.message);return;}await relationshipRefresh("Member blocked.");
  });
  more.append(summary,block);box.append(more);
- const canMessage=profileAccess.is_friend===true||profileAccess.is_following===true;
- $("#profile-pm").hidden=!canMessage;
+ const {data:canMessageResult,error:messagePermissionError}=await supabase.rpc("yarnhub_can_message_member",{p_username:member.username});
+ const canMessage=!messagePermissionError&&canMessageResult===true;
  $("#profile-pm").hidden=!canMessage;
  $("#profile-actions").hidden=false;
 }
