@@ -14,17 +14,16 @@ async function loadProfile(){
 }
 const ctx=await loadProfile();if(ctx){
  const m=ctx.member,p=ctx.profile;
- const [topics,replies,likes,loves,views]=await Promise.all([
+ const [topics,replies,interactions,views]=await Promise.all([
   supabase.from("forum_topics").select("id",{count:"exact",head:true}).eq("author_id",m.id),
   supabase.from("forum_replies").select("id",{count:"exact",head:true}).eq("author_id",m.id),
-  supabase.from("profile_likes").select("actor_id",{count:"exact",head:true}).eq("profile_user_id",m.id),
-  supabase.from("profile_love_events").select("id",{count:"exact",head:true}).eq("profile_user_id",m.id),
+  supabase.rpc("yarnhub_get_profile_interaction_counts",{p_username:m.username}),
   supabase.rpc("yarnhub_get_profile_view_count",{p_username:m.username})
  ]);
  const metrics=[
   ["Friends",p.friend_count,null],["Followers",p.follower_count,null],["Following",p.following_count,null],
   ["Forum topics",topics.count,topics.error],["Forum replies",replies.count,replies.error],
-  ["Profile likes",likes.count,likes.error],["Love received",loves.count,loves.error],
+  ["Profile likes",interactions.data?.likes,interactions.error],["Love received",interactions.data?.love,interactions.error],
   ["Profile views",views.data,views.error]
  ];
  const errors=metrics.filter(x=>x[2]).map(x=>x[0]);
