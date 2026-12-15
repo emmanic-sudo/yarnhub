@@ -28,8 +28,8 @@ async function boot(){
  settings={...defaults,...(data.privacy_settings||{})};access=data;render();
 }
 $("#privacy-form").addEventListener("submit",async event=>{
- event.preventDefault();const button=event.currentTarget.querySelector("button");button.disabled=true;$("#privacy-status").textContent="Saving privacy settings…";
- const next={};fields.forEach(([key])=>next[key]=event.currentTarget.elements[key].value);
+ event.preventDefault();const form=event.currentTarget,button=form.querySelector("button");button.disabled=true;$("#privacy-status").textContent="Saving privacy settings…";
+ const next={};fields.forEach(([key])=>next[key]=form.elements[key].value);
  const {data,error}=await supabase.rpc("yarnhub_save_profile_privacy",{p_field_visibility:next});
  button.disabled=false;if(error){$("#privacy-status").textContent=error.message;return;}
  settings=next;access={...access,is_vip:!!data?.is_vip,trial_active:!!data?.trial_active,can_manage_vip_privacy:!!data?.is_vip||!!data?.trial_active};
