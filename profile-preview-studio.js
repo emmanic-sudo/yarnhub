@@ -6,7 +6,7 @@ const presets={
  forest:"linear-gradient(135deg,#0d2a20,#27513a)",
  midnight:"linear-gradient(135deg,#091b17,#172f29)"
 };
-let user,username,premium=false,designs=[],activeId=null,frames=[],effects=[],frameOwnership=new Map(),effectOwnership=new Map(),profile={},rank="Newbie",badges=[];
+let previewRequest=0,user,username,premium=false,designs=[],activeId=null,frames=[],effects=[],frameOwnership=new Map(),effectOwnership=new Map(),profile={},rank="Newbie",badges=[];
 const say=t=>$("#studio-status").textContent=t||"";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function canUseFrame(f){return f.category==="starter"&&f.publication_status==="published"||frameOwnership.get(f.id)==="owned";}
@@ -29,39 +29,45 @@ function renderList(){
  select.value=activeId||"";
 }
 async function previewDesign(id){
+ const request=++previewRequest;
  const design=designs.find(d=>d.id===id);
- say("");
- if(!design){$("#studio-apply").disabled=true;$("#studio-design-meta").textContent="Select a saved design to preview it.";return;}
+ say("");$("#studio-apply").disabled=true;
+ if(!design){$("#studio-design-meta").textContent="Select a saved design to preview it.";return;}
  const c=design.design_config||{};
- const stage=$("#studio-stage"),cover=$("#studio-cover"),avatar=$("#studio-avatar");
+ const stage=$("#studio-stage"),cover=$("#studio-cover");
  stage.style.setProperty("--studio-accent",/^#[0-9a-f]{6}$/i.test(c.accent_color||"")?c.accent_color:"#d7b45e");
  stage.style.background=presets[c.background_preset]||presets.emerald;
  stage.dataset.layout=["classic","compact","expanded"].includes(c.layout)?c.layout:"classic";
  cover.style.backgroundImage=presets[c.background_preset]||presets.emerald;
  cover.style.backgroundSize="cover";cover.style.backgroundPosition=["center","top","bottom"].includes(c.cover_position)?c.cover_position:"center";
  const background=await signAsset(c.background_asset_id);
+ if(request!==previewRequest)return;
  if(background)stage.style.backgroundImage="linear-gradient(#10251d44,#10251d44),url('"+background+"')";
  const coverUrl=await signAsset(c.cover_asset_id);
+ if(request!==previewRequest)return;
  if(coverUrl)cover.style.backgroundImage="linear-gradient(#10251d22,#10251d22),url('"+coverUrl+"')";
  $("#studio-name").textContent=profile.display_name||username;
  $("#studio-rank").textContent="✦ "+rank+" ✦";
  const avatarUrl=profile.avatar_url;
  $("#studio-avatar-image").hidden=!avatarUrl;
- if(avatarUrl)$("#studio-avatar-image").src=avatarUrl;
+ if(avatarUrl)$("#studio-avatar-image").src=avatarUrl;else $("#studio-avatar-image").removeAttribute("src");
  $("#studio-avatar-letter").hidden=!!avatarUrl;
  $("#studio-avatar-letter").textContent=(profile.display_name||username||"Y").slice(0,1).toUpperCase();
  const frame=frames.find(f=>f.id===c.frame_id&&canUseFrame(f));
  const frameUrl=frame?await signCatalog(frame):null;
+ if(request!==previewRequest)return;
  $("#studio-frame").hidden=!frameUrl;
  if(frameUrl)$("#studio-frame").src=frameUrl;else $("#studio-frame").removeAttribute("src");
  const effectBox=$("#studio-effects");effectBox.replaceChildren();
  const selected=effects.filter(e=>(Array.isArray(c.effect_ids)?c.effect_ids:[]).includes(e.id)&&canUseEffect(e));
+ $("#studio-name").style.textShadow="";
  for(const effect of selected){
-  const url=await signCatalog(effect);if(!url)continue;
+  const url=await signCatalog(effect);
+  if(request!==previewRequest)return;
+  if(!url)continue;
   const img=document.createElement("img");img.className="effect "+String(effect.category||"").replace(/[^a-z0-9_-]/gi,"");img.src=url;img.alt="";img.setAttribute("aria-hidden","true");effectBox.append(img);
   if(effect.category==="name_effects")$("#studio-name").style.textShadow="0 0 10px "+(c.accent_color||"#d7b45e")+",0 0 18px "+(c.accent_color||"#d7b45e");
  }
- if(!selected.some(e=>e.category==="name_effects"))$("#studio-name").style.textShadow="";
  $("#studio-badges").innerHTML=badges.length?badges.map(b=>"<span>"+esc(b.badge_icon||"✦")+" "+esc(b.title)+"</span>").join(""):"";
  $("#studio-design-meta").textContent=design.design_name+" · "+(id===activeId?"Currently active":"Private saved design")+" · Last saved "+new Date(design.updated_at).toLocaleString();
  $("#studio-apply").disabled=!premium||id===activeId;
@@ -92,7 +98,7 @@ async function load(){
   supabase.from("member_profile_effect_ownership").select("effect_id,ownership_status").eq("user_id",user.id),
   supabase.rpc("yarnhub_get_farm_achievements",{p_username:username})
  ]);
- const failed=[d,fc,ec].find(x=>x.error);
+ const failed=[d,s,fc,fo,ec,eo].find(x=>x.error);
  if(failed){$("#studio-note").textContent=failed.error.message;return;}
  designs=d.data||[];activeId=s.data?.active_design_id||null;frames=fc.data||[];effects=ec.data||[];
  (fo.data||[]).forEach(x=>frameOwnership.set(x.frame_id,x.ownership_status));
