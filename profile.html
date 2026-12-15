@@ -279,6 +279,19 @@ body.profile-page{background:#07130d!important;color:#f3f0e4!important}
 .profile-page .profile-section-directory{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 8px;padding:12px 14px;border:1px solid #806a40;border-radius:9px;background:#0b1a13;color:#f0d58f;text-decoration:none;font-weight:800}
 .profile-page .profile-section-directory span{font-size:.76rem;color:#b8cbbd;font-weight:600;text-align:right}
 @media(max-width:480px){.profile-page .profile-section-directory{align-items:flex-start;flex-direction:column}.profile-page .profile-section-directory span{text-align:left}}
+
+
+/* Clear, touch-friendly More menu for profile relationship actions. */
+.profile-page .profile-more-menu{position:relative;min-width:110px}
+.profile-page .profile-more-menu summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:42px;padding:10px 16px;border:1px solid #9b814b;border-radius:9px;background:#142e22;color:#f2dda1;font-weight:800}
+.profile-page .profile-more-menu summary::-webkit-details-marker{display:none}
+.profile-page .profile-more-menu summary:after{content:"⌄";margin-left:9px;font-size:1.05rem}
+.profile-page .profile-more-menu[open] summary{border-color:#e4c16d;background:#1b3b2b}
+.profile-page .profile-more-list{position:absolute;right:0;top:calc(100% + 7px);z-index:40;display:grid;gap:6px;width:min(230px,calc(100vw - 40px));padding:8px;border:1px solid #806a40;border-radius:11px;background:#0b1b12;box-shadow:0 14px 35px #0009}
+.profile-page .profile-more-item{display:flex;align-items:center;min-height:44px;padding:10px 12px;border:1px solid #345641;border-radius:8px;background:#142e22;color:#f0dfb0;text-decoration:none;font-weight:750}
+.profile-page .profile-more-item:hover,.profile-page .profile-more-item:focus-visible{background:#1d4932;border-color:#d7b45e;outline:none}
+.profile-page .profile-more-danger{color:#ffc2b8;border-color:#75483e}
+@media(max-width:620px){.profile-page .profile-more-list{width:min(250px,calc(100vw - 28px))}.profile-page .profile-more-item{min-height:48px}}
 </style>
 </head>
 <body class="profile-page" data-profile-section="basic">
@@ -346,14 +359,3 @@ body.profile-page{background:#07130d!important;color:#f3f0e4!important}
 </main>
 <script type="module" src="profile.js?v=20261215-avatar-square"></script><script type="module" src="rank-heartbeat.js?v=20261214-nickname-colors"></script>
 </body></html>
-/* Clear, touch-friendly More menu for profile relationship actions. */
-.profile-page .profile-more-menu{position:relative;min-width:110px}
-.profile-page .profile-more-menu summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:42px;padding:10px 16px;border:1px solid #9b814b;border-radius:9px;background:#142e22;color:#f2dda1;font-weight:800}
-.profile-page .profile-more-menu summary::-webkit-details-marker{display:none}
-.profile-page .profile-more-menu summary:after{content:"⌄";margin-left:9px;font-size:1.05rem}
-.profile-page .profile-more-menu[open] summary{border-color:#e4c16d;background:#1b3b2b}
-.profile-page .profile-more-list{position:absolute;right:0;top:calc(100% + 7px);z-index:40;display:grid;gap:6px;width:min(230px,calc(100vw - 40px));padding:8px;border:1px solid #806a40;border-radius:11px;background:#0b1b12;box-shadow:0 14px 35px #0009}
-.profile-page .profile-more-item{display:flex;align-items:center;min-height:44px;padding:10px 12px;border:1px solid #345641;border-radius:8px;background:#142e22;color:#f0dfb0;text-decoration:none;font-weight:750}
-.profile-page .profile-more-item:hover,.profile-page .profile-more-item:focus-visible{background:#1d4932;border-color:#d7b45e;outline:none}
-.profile-page .profile-more-danger{color:#ffc2b8;border-color:#75483e}
-@media(max-width:620px){.profile-page .profile-more-list{width:min(250px,calc(100vw - 28px))}.profile-page .profile-more-item{min-height:48px}}
