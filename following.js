@@ -1,7 +1,16 @@
 import { supabase } from "./yarnhub-client.js?v=20261215-profile-core1";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function card(p){const name=p.display_name||p.username||"YarnHub member";const avatar=p.avatar_url&&/^(https?:\/\/|data:image\/)/i.test(p.avatar_url)?'<img class="list-avatar" src="'+esc(p.avatar_url)+'" alt="" loading="lazy">':'<span class="list-avatar">'+esc(name.slice(0,1).toUpperCase())+'</span>';return '<article class="list-card">'+avatar+'<div class="list-info"><a href="profile.html?username='+encodeURIComponent(p.username)+'">'+esc(name)+'</a><small>@'+esc(p.username)+' · '+esc(p.country||"YarnHub member")+'</small></div></article>';}
+function card(p){
+ const name=p.display_name||p.username||"YarnHub member";
+ const avatar=p.avatar_url&&/^(https?:\/\/|data:image\/)/i.test(p.avatar_url)
+  ?'<img class="list-avatar" src="'+esc(p.avatar_url)+'" alt="" loading="lazy">'
+  :'<span class="list-avatar">'+esc(name.slice(0,1).toUpperCase())+'</span>';
+ const immortal=p.is_immortal===true,bucket=immortal?p.immortal_badge_bucket:p.rank_badge_bucket,path=immortal?p.immortal_badge_path:p.rank_badge_path;
+ const badge=bucket==="yarnhub-official-badges"&&path?supabase.storage.from(bucket).getPublicUrl(path).data?.publicUrl:"";
+ const rank=immortal?"Immortal":(p.rank_name||"Newbie");
+ return '<article class="list-card">'+avatar+'<div class="list-info"><a href="profile.html?username='+encodeURIComponent(p.username)+'">'+esc(name)+'</a><small>@'+esc(p.username)+' · '+esc(p.country||"YarnHub member")+'</small><span class="list-rank">'+(badge?'<img src="'+esc(badge)+'" alt="">':"")+esc(rank)+'</span></div></article>';
+}
 async function init(){
  const {data:{session}}=await supabase.auth.getSession();if(!session){location.replace("index.html");return;}
  const username=(new URLSearchParams(location.search).get("username")||"").trim();if(!username){$("#list-status").textContent="No member username was provided.";$("#list-cards").replaceChildren();return;}
