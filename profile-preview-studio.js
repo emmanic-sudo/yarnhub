@@ -58,15 +58,17 @@ async function previewDesign(id){
  if(request!==previewRequest)return;
  $("#studio-frame").hidden=!frameUrl;
  if(frameUrl)$("#studio-frame").src=frameUrl;else $("#studio-frame").removeAttribute("src");
+ $("#studio-avatar").dataset.frameStyle=frame?.metadata?.visual_style||"";
  const effectBox=$("#studio-effects");effectBox.replaceChildren();
  const selected=effects.filter(e=>(Array.isArray(c.effect_ids)?c.effect_ids:[]).includes(e.id)&&canUseEffect(e));
+ $("#studio-avatar").dataset.effects=selected.map(e=>e.category).join(" ");
+ $("#studio-name").dataset.nameEffect=String(selected.some(e=>e.category==="name_effect"));
  $("#studio-name").style.textShadow="";
  for(const effect of selected){
   const url=await signCatalog(effect);
   if(request!==previewRequest)return;
-  if(!url)continue;
-  const img=document.createElement("img");img.className="effect "+String(effect.category||"").replace(/[^a-z0-9_-]/gi,"");img.src=url;img.alt="";img.setAttribute("aria-hidden","true");effectBox.append(img);
-  if(effect.category==="name_effects")$("#studio-name").style.textShadow="0 0 10px "+(c.accent_color||"#d7b45e")+",0 0 18px "+(c.accent_color||"#d7b45e");
+  if(url){const img=document.createElement("img");img.className="effect "+String(effect.category||"").replace(/[^a-z0-9_-]/gi,"");img.src=url;img.alt="";img.setAttribute("aria-hidden","true");effectBox.append(img);}
+  if(effect.category==="name_effect")$("#studio-name").style.textShadow="0 0 10px "+(c.accent_color||"#d7b45e")+",0 0 18px "+(c.accent_color||"#d7b45e");
  }
  $("#studio-badges").innerHTML=badges.length?badges.map(b=>"<span>"+esc(b.badge_icon||"✦")+" "+esc(b.title)+"</span>").join(""):"";
  $("#studio-design-meta").textContent=design.design_name+" · "+(id===activeId?"Currently active":"Private saved design")+" · Last saved "+new Date(design.updated_at).toLocaleString();
@@ -92,9 +94,9 @@ async function load(){
  const [d,s,fc,fo,ec,eo,ach]=await Promise.all([
   supabase.from("profile_customization_designs").select("id,design_name,design_config,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false}),
   supabase.from("profile_customization_state").select("active_design_id").eq("user_id",user.id).maybeSingle(),
-  supabase.from("profile_frame_catalog").select("id,frame_name,category,storage_bucket,storage_path,publication_status").in("publication_status",["published","archived"]),
+  supabase.from("profile_frame_catalog").select("id,frame_name,category,storage_bucket,storage_path,publication_status,metadata").in("publication_status",["published","archived"]),
   supabase.from("member_profile_frame_ownership").select("frame_id,ownership_status").eq("user_id",user.id),
-  supabase.from("profile_effect_catalog").select("id,effect_name,category,award_class,storage_bucket,storage_path,publication_status").in("publication_status",["published","archived"]),
+  supabase.from("profile_effect_catalog").select("id,effect_name,category,award_class,storage_bucket,storage_path,publication_status,metadata").in("publication_status",["published","archived"]),
   supabase.from("member_profile_effect_ownership").select("effect_id,ownership_status").eq("user_id",user.id),
   supabase.rpc("yarnhub_get_farm_achievements",{p_username:username})
  ]);
