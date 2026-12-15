@@ -108,7 +108,7 @@ function renderRecovery(rows){
   const row=document.createElement("div");row.className="custom-recovery-row";
   const info=document.createElement("div");info.innerHTML="<strong>"+esc(r.recovery_note||"Design activation")+"</strong><small>"+new Date(r.activated_at).toLocaleString()+" · Previous design "+(r.previous_design_id?"saved":"Default")+"</small>";
   const button=document.createElement("button");button.type="button";button.textContent="Restore";button.disabled=!premium;
-  button.addEventListener("click",async()=>{if(!confirm("Restore the previous appearance? Your current working design will also be backed up."))return;button.disabled=true;const {error}=await supabase.rpc("yarnhub_restore_profile_design",{p_recovery_id:r.id});if(error){say(error.message);button.disabled=false;return;}location.reload();});
+  button.addEventListener("click",async()=>{if(!confirm("Restore this previous appearance? Any unsaved editor changes will be discarded, and your current public appearance will first be backed up."))return;button.disabled=true;const {error}=await supabase.rpc("yarnhub_restore_profile_design",{p_recovery_id:r.id});if(error){say(error.message);button.disabled=false;return;}location.reload();});
   row.append(info,button);box.append(row);
  });
 }
