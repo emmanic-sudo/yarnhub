@@ -43,7 +43,8 @@ async function loadEntries(){
 }
 async function boot(){
  const {data:{session:current}}=await supabase.auth.getSession();session=current;
- const {data:profile,error}=await supabase.from("profiles").select("id,username,display_name").eq("username",requested).maybeSingle();
+ if(!session){location.replace("index.html");return;}
+ const {data:profile,error}=await supabase.from("profiles").select("id,username,display_name").ilike("username",requested).maybeSingle();
  if(error||!profile){$("#guestbook-page-entries").innerHTML='<p class="guestbook-empty">Member not found.</p>';return;}
  member=profile;isOwner=!!session&&session.user.id===member.id;
  document.title=(member.display_name||member.username)+"'s Guestbook | YarnHub";
