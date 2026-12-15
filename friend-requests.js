@@ -28,10 +28,11 @@ async function act(action,id,button){
   }
   say(action==="accept"?"Friend request accepted.":action==="decline"?"Friend request declined.":"Friend request cancelled.");
   await load();
+setTab(document.body.dataset.requestView||"incoming");
  }catch(e){say(e.message||"Could not update request.");button.disabled=false;}
 }
-function setTab(tab){active=tab;document.querySelectorAll("[data-request-tab]").forEach(b=>b.classList.toggle("active",b.dataset.requestTab===tab));$("#incoming-list").hidden=tab!=="incoming";$("#sent-list").hidden=tab!=="sent";}
-document.querySelectorAll("[data-request-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.requestTab)));
+function setTab(tab){active=tab;document.querySelectorAll("[data-request-tab]").forEach(a=>{a.classList.toggle("active",a.dataset.requestTab===tab);if(a.dataset.requestTab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});$("#incoming-list").hidden=tab!=="incoming";$("#sent-list").hidden=tab!=="sent";}
+
 async function load(){
  const {data:{session}}=await supabase.auth.getSession();if(!session){location.replace("index.html");return;}user=session.user;
  const [r,b]=await Promise.all([
