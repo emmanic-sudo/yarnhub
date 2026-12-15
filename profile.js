@@ -291,8 +291,20 @@ async function loadGuestbook(){
  const box=$("#guestbook-entries");
  const more=$("#guestbook-see-more");
  if(more)more.href="profile-guestbook.html?username="+encodeURIComponent(member.username);
- const {data,error}=await supabase.from("profile_guestbook").select("id,author_id,message,created_at").eq("profile_user_id",member.id).order("created_at",{ascending:false}).limit(1);
  box.replaceChildren();
+ const {data:locks,error:lockError}=await supabase.rpc("yarnhub_get_premium_profile_locks",{p_username:member.username});
+ if(lockError||!locks){
+  if(more)more.hidden=true;
+  box.append(el("p","profile-empty","Guestbook visibility could not be verified. Please try again later."));
+  return;
+ }
+ if(!isOwner&&locks.lock_guestbook===true){
+  if(more)more.hidden=true;
+  box.append(el("p","profile-empty","This member has made their guestbook private."));
+  return;
+ }
+ if(more)more.hidden=false;
+ const {data,error}=await supabase.from("profile_guestbook").select("id,author_id,message,created_at").eq("profile_user_id",member.id).order("created_at",{ascending:false}).limit(1);
  if(error){box.append(el("p","profile-empty","Guestbook is unavailable right now."));return;}
  const row=data?.[0];
  if(!row){box.append(el("p","profile-empty","No guestbook messages yet. Be the first to leave a message."));return;}
