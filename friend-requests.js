@@ -43,7 +43,7 @@ async function load(){
  rows=(r.data||[]).filter(x=>!blocked.has(x.requester_id===user.id?x.recipient_id:x.requester_id));
  const ids=[...new Set(rows.map(x=>x.requester_id===user.id?x.recipient_id:x.requester_id))];
  profiles.clear();
- if(ids.length){const {data,error}=await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",ids);if(error){say(error.message);return;}(data||[]).forEach(x=>profiles.set(x.id,x));}
+ if(ids.length){const {data,error}=await supabase.rpc("yarnhub_get_member_public_cards",{p_user_ids:ids});if(error){say(error.message);return;}(data||[]).forEach(x=>profiles.set(x.id,x));}
  render();
 }
 await load();
