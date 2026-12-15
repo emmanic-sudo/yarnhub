@@ -18,7 +18,15 @@ const ctx=await loadProfile();if(ctx){
   supabase.rpc("yarnhub_get_farm_achievements",{p_username:ctx.username})
  ]);
  const top=[];
- if(!status.error&&status.data){top.push('<article class="achievement-card"><span class="achievement-icon">✦</span><div><strong>'+esc(status.data.is_immortal?"Immortal":status.data.rank_name)+'</strong><small>YarnHub Status Level '+esc(status.data.rank_level)+'</small></div></article>');}
+ if(!status.error&&status.data){
+  const rankName=status.data.rank_name||"Newbie";
+  const bucket=status.data.rank_badge_bucket,path=status.data.rank_badge_path;
+  const rankUrl=bucket==="yarnhub-official-badges"&&path?supabase.storage.from(bucket).getPublicUrl(path).data?.publicUrl:"";
+  const immortalBucket=status.data.immortal_badge_bucket,immortalPath=status.data.immortal_badge_path;
+  const immortalUrl=status.data.is_immortal&&immortalBucket==="yarnhub-official-badges"&&immortalPath?supabase.storage.from(immortalBucket).getPublicUrl(immortalPath).data?.publicUrl:"";
+  top.push('<article class="achievement-card"><span class="achievement-icon">'+(rankUrl?'<img src="'+esc(rankUrl)+'" alt="">':"✦")+'</span><div><strong>'+esc(rankName)+'</strong><small>YarnHub Status Level '+esc(status.data.rank_level)+'</small></div></article>');
+  if(status.data.is_immortal)top.push('<article class="achievement-card"><span class="achievement-icon">'+(immortalUrl?'<img src="'+esc(immortalUrl)+'" alt="">':"✦")+'</span><div><strong>Immortal</strong><small>Exclusive admin-awarded status</small></div></article>');
+ }
  if(!achievements.error){
   (achievements.data||[]).filter(x=>x.earned).forEach(x=>top.push('<article class="achievement-card"><span class="achievement-icon">'+esc(x.badge_icon)+'</span><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.description)+'</small></div></article>'));
  }
