@@ -4,7 +4,23 @@
 .editor-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.editor-head a{color:#e4c16d;text-decoration:none}
 .editor-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.editor-form label{display:grid;gap:5px;color:#e5d39d;font-size:.88rem}.editor-form input,.editor-form textarea{width:100%;padding:11px;border:1px solid #45634e;border-radius:8px;background:#0b1a13;color:#f4f7f4;font:inherit}.editor-form .wide{grid-column:1/-1}.editor-form button{border:0;border-radius:8px;padding:12px 16px;background:#d7b45e;color:#17251d;font-weight:800;cursor:pointer}.editor-status{grid-column:1/-1;min-height:1.4em;color:#b9d8bd}
 @media(max-width:560px){.editor-shell{margin:0;border-radius:0}.editor-form{grid-template-columns:1fr}.editor-form .wide{grid-column:auto}}
+
+.avatar-editor-card{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;margin:18px 0 22px;padding:16px;border:1px solid #45634e;border-radius:12px;background:#0b1a13}.avatar-editor-card h2{margin:2px 0 4px;color:#f0d58f;font-size:1.05rem}.avatar-editor-preview{grid-column:2;grid-row:1 / span 2;width:104px;height:104px;border:3px solid #d7b45e;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#183b2b;color:#f0d58f;font-size:2rem}.avatar-editor-preview img{width:100%;height:100%;object-fit:cover}.avatar-editor-preview img[hidden]{display:none}.avatar-editor-actions{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.avatar-editor-button{display:inline-flex;align-items:center;justify-content:center;border:1px solid #b9954b;border-radius:8px;padding:10px 13px;background:#d7b45e;color:#17251d;font:inherit;font-weight:800;cursor:pointer}.avatar-editor-button.secondary{background:#183b2b;color:#f0d58f}.avatar-editor-button.remove{background:#30211f;border-color:#765047;color:#e8c2b8}.avatar-editor-grid{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.avatar-editor-grid button{display:grid;gap:5px;justify-items:center;padding:8px;border:1px solid #45634e;border-radius:8px;background:#142c21;color:#e8d49b}.avatar-editor-grid img{width:58px;height:58px;border-radius:50%}.avatar-editor-grid[hidden]{display:none}.avatar-editor-card .editor-status{grid-column:1/-1;margin:0}@media(max-width:560px){.avatar-editor-card{grid-template-columns:1fr auto}.avatar-editor-preview{width:82px;height:82px}.avatar-editor-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body class="member-page"><main class="editor-shell"><header class="editor-head"><a href="dashboard.html">← YarnHub</a><a id="back-profile" href="profile.html">View profile →</a></header><p class="eyebrow">YOUR PROFILE</p><h1>Edit Profile</h1><p class="muted">Update the information members see on your profile.</p>
+
+<section class="avatar-editor-card" aria-labelledby="avatar-editor-title">
+ <div><p class="eyebrow">PROFILE PHOTO</p><h2 id="avatar-editor-title">Profile picture</h2><p class="muted">Manage your photo here instead of on your public profile.</p></div>
+ <div class="avatar-editor-preview"><img id="edit-avatar-preview" alt="Current profile picture" hidden><span id="edit-avatar-fallback">Y</span></div>
+ <div class="avatar-editor-actions">
+  <label class="avatar-editor-button" for="edit-avatar-file">Upload photo</label>
+  <input id="edit-avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  <button class="avatar-editor-button secondary" id="edit-choose-avatar" type="button">Choose YarnHub avatar</button>
+  <button class="avatar-editor-button remove" id="edit-remove-avatar" type="button">Remove picture</button>
+ </div>
+ <div id="edit-avatar-picker" class="avatar-editor-grid" hidden></div>
+ <small class="muted">JPG, PNG or WebP · Maximum 2 MB</small>
+ <p id="edit-avatar-status" class="editor-status" role="status"></p>
+</section>
 <form id="edit-profile-form" class="editor-form">
 <label>Country<input name="country" maxlength="80"></label><label>City<input name="city" maxlength="80"></label>
 <label>Mood<input name="mood" maxlength="100"></label><label>Real name<input name="real_name" maxlength="100"></label>
@@ -15,4 +31,4 @@
 <label>Music<textarea name="music" maxlength="300" rows="2"></textarea></label><label>Sport<input name="sport" maxlength="120"></label>
 <label>Profession<input name="profession" maxlength="120"></label><label class="wide">About me<textarea name="about_me" maxlength="1500" rows="5"></textarea></label>
 <button type="submit">Save Profile</button><p id="edit-profile-status" class="editor-status" role="status"></p>
-</form></main><script type="module" src="edit-profile.js?v=20261215-profile-core1"></script></body></html>
+</form></main><script type="module" src="edit-profile.js?v=20261215-avatar-editor1"></script></body></html>
