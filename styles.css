@@ -149,8 +149,8 @@
 .friend-stat strong{display:block;font-size:1.55rem;color:var(--accent)}
 .friend-stat span{font-size:.82rem;color:var(--muted)}
 .friend-tabs{display:flex;gap:7px;overflow-x:auto;padding:6px 0 14px}
-.friend-tabs button{white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:#13241f;color:var(--muted);font:inherit;cursor:pointer}
-.friend-tabs button.active{background:#294638;color:white;border-color:#548368}
+.friend-tabs button,.friend-tabs a{display:inline-flex;align-items:center;white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:10px 14px;background:#13241f;color:var(--muted);font:inherit;text-decoration:none;cursor:pointer}
+.friend-tabs button.active,.friend-tabs a.active{background:#294638;color:white;border-color:#548368}
 .friend-panel{background:#13241f;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
 .friend-search{display:flex;gap:8px;margin-bottom:14px}
 .friend-search input{flex:1;min-width:0;padding:12px;border:1px solid #385348;border-radius:10px;background:#0b1914;color:var(--text);font:inherit}
