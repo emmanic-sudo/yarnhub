@@ -372,7 +372,8 @@ async function loadRelationshipActions(){
   const edit=el("a","profile-action","Edit Profile");edit.href="edit-profile.html";
   const settings=el("a","profile-action","Settings");settings.href="profile-privacy.html";
   const requests=el("a","profile-action","Friend Requests");requests.href="friend-requests.html";
-  box.append(edit,settings,requests);$("#profile-settings-link").hidden=false;$("#profile-customise-link").hidden=false;$("#profile-preview-link").hidden=false;
+  const manageFriends=el("a","profile-action","Manage Friends");manageFriends.href="friends.html";
+  box.append(edit,settings,manageFriends,requests);$("#profile-settings-link").hidden=false;$("#profile-customise-link").hidden=false;$("#profile-preview-link").hidden=false;
   $("#profile-actions").hidden=true;return;
  }
  $("#profile-settings-link").hidden=true;$("#profile-customise-link").hidden=true;$("#profile-preview-link").hidden=true;
