@@ -73,7 +73,11 @@ async function updatePreview(){
  const frameUrl=frame?await signedCatalog(frame.storage_bucket,frame.storage_path):null;
  if(request!==previewRequest)return;
  if(frameUrl){frameImg.src=frameUrl;frameImg.hidden=false;}else{frameImg.hidden=true;frameImg.removeAttribute("src");}
- $("#preview-effects").innerHTML=effects.filter(e=>(config.effect_ids||[]).includes(e.id)).map(e=>'<span>'+esc(e.effect_name)+'</span>').join("");
+ $("#preview-avatar").dataset.frameStyle=frame?.metadata?.visual_style||"";
+ const selectedEffects=effects.filter(e=>(config.effect_ids||[]).includes(e.id));
+ $("#preview-avatar").dataset.effects=selectedEffects.map(e=>e.category).join(" ");
+ $("#preview-name").dataset.nameEffect=String(selectedEffects.some(e=>e.category==="name_effect"));
+ $("#preview-effects").innerHTML=selectedEffects.map(e=>'<span>'+esc(e.effect_name)+'</span>').join("");
  stage.dataset.layout=config.layout||"classic";
 }
 async function uploadAsset(type,file){
@@ -134,15 +138,17 @@ async function loadData(){
  $("#premium-note").textContent=premium?"CL Premium is active. You can edit, save and activate profile designs.":"CL Premium is inactive. Your saved designs and uploads are preserved, but editing and activation are paused until renewal.";
  $("#preview-name").textContent=member.profile?.display_name||username;
  previewName=member.profile?.display_name||username;
+ const avatarUrl=member.profile?.avatar_url||null,avatarImage=$("#preview-avatar-image");
+ if(avatarUrl){avatarImage.src=avatarUrl;avatarImage.hidden=false;$("#preview-avatar-letter").hidden=true;}else{avatarImage.hidden=true;avatarImage.removeAttribute("src");$("#preview-avatar-letter").hidden=false;}
  const status=await supabase.rpc("yarnhub_get_member_status",{p_username:username});
  if(status.data){previewRank=status.data.is_immortal?"Immortal":status.data.rank_name||"Newbie";}
  const [d,s,r,fc,fo,ec,eo,co,ach]=await Promise.all([
   supabase.from("profile_customization_designs").select("id,design_name,design_config,created_at,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false}),
   supabase.from("profile_customization_state").select("active_design_id,activated_at").eq("user_id",user.id).maybeSingle(),
   supabase.from("profile_customization_recovery").select("id,previous_design_id,activated_design_id,activated_at,recovery_note").eq("user_id",user.id).order("activated_at",{ascending:false}).limit(20),
-  supabase.from("profile_frame_catalog").select("id,frame_name,category,storage_bucket,storage_path,publication_status").in("publication_status",["published","archived"]),
+  supabase.from("profile_frame_catalog").select("id,frame_name,category,storage_bucket,storage_path,publication_status,metadata").in("publication_status",["published","archived"]),
   supabase.from("member_profile_frame_ownership").select("frame_id,ownership_status").eq("user_id",user.id),
-  supabase.from("profile_effect_catalog").select("id,effect_name,category,award_class,storage_bucket,storage_path,publication_status").in("publication_status",["published","archived"]),
+  supabase.from("profile_effect_catalog").select("id,effect_name,category,award_class,storage_bucket,storage_path,publication_status,metadata").in("publication_status",["published","archived"]),
   supabase.from("member_profile_effect_ownership").select("effect_id,ownership_status").eq("user_id",user.id),
   supabase.from("profile_effect_compatibility").select("effect_id,compatible_effect_id,is_compatible"),
   supabase.rpc("yarnhub_get_farm_achievements",{p_username:username})
