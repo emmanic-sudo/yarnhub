@@ -69,19 +69,19 @@ async function uploadAsset(type,file){
  if(!file)return;
  if(!["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)){say("Choose a JPG, PNG, WebP or GIF image.");return;}
  if(file.size<=0||file.size>maxBytes){say("Each upload must be 5 MB or smaller.");return;}
- say("Uploading "+type+"…");
- let width=null,height=null;
- try{const bitmap=await createImageBitmap(file);width=bitmap.width;height=bitmap.height;bitmap.close();}catch{}
- const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":file.type==="image/gif"?"gif":"webp";
- const path=user.id+"/"+type+"/"+crypto.randomUUID()+"."+ext;
- const {error:uploadError}=await supabase.storage.from(bucket).upload(path,file,{cacheControl:"3600",upsert:false,contentType:file.type});
- if(uploadError){say(uploadError.message);return;}
- const {data:asset,error:metaError}=await supabase.from("profile_customization_assets").insert({user_id:user.id,asset_type:type,storage_bucket:bucket,storage_path:path,mime_type:file.type,byte_size:file.size,width_px:width,height_px:height,is_animated:file.type==="image/gif"}).select("id").single();
- if(metaError){await supabase.storage.from(bucket).remove([path]);say(metaError.message);return;}
- assetCache.delete(asset.id);
- if(type==="background"){config.background_asset_id=asset.id;config.background_preset=null;}
- else config.cover_asset_id=asset.id;
- markDirty();await updatePreview();say("Upload complete. Save a draft to keep this change.");
+ const input=type==="background"?$("#background-upload"):$("#cover-upload");
+ input.disabled=true;say("Checking and uploading "+type+"…");
+ try{
+  const form=new FormData();form.append("asset_type",type);form.append("file",file,file.name||("profile-artwork."+file.type.split("/")[1]));
+  const {data,error}=await supabase.functions.invoke("yarnhub-profile-asset-upload",{body:form});
+  if(error)throw error;
+  if(!data?.success||!data.asset?.id)throw new Error(data?.error||"The upload could not be verified.");
+  const asset=data.asset;assetCache.delete(asset.id);
+  if(type==="background"){config.background_asset_id=asset.id;config.background_preset=null;}
+  else config.cover_asset_id=asset.id;
+  markDirty();await updatePreview();say("Artwork validated and uploaded. Save a draft to keep this change.");
+ }catch(error){say(error?.message||"Upload failed. Please try again.");}
+ finally{input.disabled=!premium;input.value="";}
 }
 function renderDesigns(){
  const select=$("#saved-design-select");select.replaceChildren(new Option("New design",""));
