@@ -359,10 +359,10 @@ async function loadRelationshipActions(){
   const edit=el("a","profile-action","Edit Profile");edit.href="edit-profile.html";
   const settings=el("a","profile-action","Settings");settings.href="profile-privacy.html";
   const requests=el("a","profile-action","Friend Requests");requests.href="friend-requests.html";
-  box.append(edit,settings,requests);$("#profile-settings-link").hidden=false;
+  box.append(edit,settings,requests);$("#profile-settings-link").hidden=false;$("#profile-customise-link").hidden=false;$("#profile-preview-link").hidden=false;
   $("#profile-actions").hidden=true;return;
  }
- $("#profile-settings-link").hidden=true;
+ $("#profile-settings-link").hidden=true;$("#profile-customise-link").hidden=true;$("#profile-preview-link").hidden=true;
  if(profileAccess.is_blocked_by){
   box.append(el("p","profile-relationship-note","This member has blocked you. Profile interactions are unavailable."));
   $("#profile-actions").hidden=true;return;
