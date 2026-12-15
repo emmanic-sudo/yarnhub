@@ -210,23 +210,19 @@ async function loadActiveProfileDesign(){
  }
  avatarWrap.querySelectorAll(".profile-custom-effect").forEach(node=>node.remove());
  const effectIds=Array.isArray(config.effect_ids)?config.effect_ids:[];
- if(effectIds.length){
-  const {data:catalog,error:catalogError}=await supabase.from("profile_effect_catalog").select("id,category,effect_name").in("id",effectIds);
-  if(!catalogError){
-   for(const effect of catalog||[]){
-    const url=urls.effects?.[effect.id];
-    if(!url)continue;
-    if(effect.category==="name_effects"){
-     name?.classList.add("profile-name-effect");
-     name?.style.setProperty("--member-profile-accent",intro.style.getPropertyValue("--member-profile-accent"));
-     continue;
-    }
-    const image=document.createElement("img");
-    image.className="profile-custom-effect profile-effect-"+String(effect.category||"").replace(/[^a-z0-9_-]/gi,"");
-    image.src=url;image.alt="";image.setAttribute("aria-hidden","true");
-    avatarWrap.append(image);
-   }
+ const effectMetadata=data.effect_metadata||{};
+ for(const effectId of effectIds){
+  const effect=effectMetadata[effectId],url=urls.effects?.[effectId];
+  if(!effect||!url)continue;
+  if(effect.category==="name_effects"){
+   name?.classList.add("profile-name-effect");
+   name?.style.setProperty("--member-profile-accent",intro.style.getPropertyValue("--member-profile-accent"));
+   continue;
   }
+  const image=document.createElement("img");
+  image.className="profile-custom-effect profile-effect-"+String(effect.category||"").replace(/[^a-z0-9_-]/gi,"");
+  image.src=url;image.alt="";image.setAttribute("aria-hidden","true");
+  avatarWrap.append(image);
  }
  intro.querySelectorAll(".profile-custom-layout-style").forEach(node=>node.remove());
  const style=document.createElement("style");style.className="profile-custom-layout-style";
