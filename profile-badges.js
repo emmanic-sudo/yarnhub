@@ -18,6 +18,7 @@ const ctx=await loadProfile();if(ctx){
   supabase.rpc("yarnhub_get_farm_achievements",{p_username:ctx.username})
  ]);
  const top=[];
+ if(status.error){$("#page-status").textContent="Status badges could not be loaded: "+status.error.message;}
  if(!status.error&&status.data){
   const rankName=status.data.rank_name||"Newbie";
   const bucket=status.data.rank_badge_bucket,path=status.data.rank_badge_path;
