@@ -140,8 +140,12 @@ async function loadData(){
  previewName=member.profile?.display_name||username;
  const avatarUrl=member.profile?.avatar_url||null,avatarImage=$("#preview-avatar-image");
  if(avatarUrl){avatarImage.src=avatarUrl;avatarImage.hidden=false;$("#preview-avatar-letter").hidden=true;}else{avatarImage.hidden=true;avatarImage.removeAttribute("src");$("#preview-avatar-letter").hidden=false;}
- const status=await supabase.rpc("yarnhub_get_member_status",{p_username:username});
+ const [status,presence]=await Promise.all([
+  supabase.rpc("yarnhub_get_member_status",{p_username:username}),
+  supabase.rpc("yarnhub_get_member_presence",{p_user_ids:[user.id]})
+ ]);
  if(status.data){previewRank=status.data.is_immortal?"Immortal":status.data.rank_name||"Newbie";}
+ const p=presence.data?.[0];$("#preview-presence").textContent=p?.is_online?"● Online now":p?.last_seen_at?"Last seen "+new Date(p.last_seen_at).toLocaleString():"Presence unavailable";
  const [d,s,r,fc,fo,ec,eo,co,ach]=await Promise.all([
   supabase.from("profile_customization_designs").select("id,design_name,design_config,created_at,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false}),
   supabase.from("profile_customization_state").select("active_design_id,activated_at").eq("user_id",user.id).maybeSingle(),
