@@ -1,6 +1,6 @@
 import { supabase } from "./yarnhub-client.js?v=20261215-profile-core1";
 const $=s=>document.querySelector(s);
-const bucket="yarnhub-profile-customization",maxBytes=5*1024*1024;
+const maxBytes=5*1024*1024;
 const defaults=()=>({background_preset:"emerald",background_asset_id:null,cover_asset_id:null,cover_position:"center",accent_color:"#d7b45e",layout:"classic",frame_id:null,effect_ids:[]});
 let user,username,premium=false,designs=[],activeId=null,selectedId=null,frames=[],effects=[],frameOwnership=new Map(),effectOwnership=new Map(),compatibility=[],assetCache=new Map(),config=defaults(),dirty=false,previewName="YarnHub Member",previewRank="Newbie",earnedBadges=[];
 const say=t=>$("#custom-status").textContent=t||"";
