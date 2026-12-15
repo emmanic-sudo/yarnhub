@@ -13,9 +13,9 @@ async function loadProfile(){
  return {session,username: m.username,member:m,profile:data};
 }
 const ctx=await loadProfile();if(ctx){
- const [status,profile-badges]=await Promise.all([
+ const [status,achievements]=await Promise.all([
   supabase.rpc("yarnhub_get_member_status",{p_username:ctx.username}),
-  supabase.rpc("yarnhub_get_farm_profile-badges",{p_username:ctx.username})
+  supabase.rpc("yarnhub_get_farm_achievements",{p_username:ctx.username})
  ]);
  const top=[];
  if(!status.error&&status.data){
@@ -27,8 +27,8 @@ const ctx=await loadProfile();if(ctx){
   top.push('<article class="achievement-card"><span class="achievement-icon">'+(rankUrl?'<img src="'+esc(rankUrl)+'" alt="">':"✦")+'</span><div><strong>'+esc(rankName)+'</strong><small>YarnHub Status Level '+esc(status.data.rank_level)+'</small></div></article>');
   if(status.data.is_immortal)top.push('<article class="achievement-card"><span class="achievement-icon">'+(immortalUrl?'<img src="'+esc(immortalUrl)+'" alt="">':"✦")+'</span><div><strong>Immortal</strong><small>Exclusive admin-awarded status</small></div></article>');
  }
- if(!profile-badges.error){
-  (profile-badges.data||[]).filter(x=>x.earned).forEach(x=>top.push('<article class="achievement-card"><span class="achievement-icon">'+esc(x.badge_icon)+'</span><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.description)+'</small></div></article>'));
+ if(!achievements.error){
+  (achievements.data||[]).filter(x=>x.earned).forEach(x=>top.push('<article class="achievement-card"><span class="achievement-icon">'+esc(x.badge_icon)+'</span><div><strong>'+esc(x.title)+'</strong><small>'+esc(x.description)+'</small></div></article>'));
  }
- $("#page-content").innerHTML=top.length?'<div class="achievement-grid">'+top.join("")+'</div>':'<p class="content-empty">No profile-badges have been earned yet.</p>';
+ $("#page-content").innerHTML=top.length?'<div class="achievement-grid">'+top.join("")+'</div>':'<p class="content-empty">No achievements have been earned yet.</p>';
 }
