@@ -89,8 +89,12 @@ async function load(){
  profile=member.profile||{};premium=member.is_vip===true;
  $("#studio-name").textContent=profile.display_name||username;
  $("#studio-note").textContent=premium?"CL Premium is active. Your private saved designs are available to preview.":"CL Premium is inactive. Your saved designs are preserved; applying a design is paused until renewal.";
- const status=await supabase.rpc("yarnhub_get_member_status",{p_username:username});
+ const [status,presence]=await Promise.all([
+  supabase.rpc("yarnhub_get_member_status",{p_username:username}),
+  supabase.rpc("yarnhub_get_member_presence",{p_user_ids:[user.id]})
+ ]);
  if(status.data)rank=status.data.is_immortal?"Immortal":status.data.rank_name||"Newbie";
+ const p=presence.data?.[0];$(".studio-presence").textContent=p?.is_online?"● Online now":p?.last_seen_at?"Last seen "+new Date(p.last_seen_at).toLocaleString():"Presence unavailable";
  const [d,s,fc,fo,ec,eo,ach]=await Promise.all([
   supabase.from("profile_customization_designs").select("id,design_name,design_config,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false}),
   supabase.from("profile_customization_state").select("active_design_id").eq("user_id",user.id).maybeSingle(),
