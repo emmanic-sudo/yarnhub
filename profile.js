@@ -517,7 +517,7 @@ function updatePrivacyTrial(secondsOverride){
   banner.textContent="Your free VIP privacy trial is active: "+mm+":"+ss+" remaining. Friends-only settings unlock during this trial.";
  }else banner.textContent="Your 10-minute free trial has ended. Basic privacy settings remain free; Friends-only controls are for VIP members.";
 }
-$("#profile-privacy-form").addEventListener("submit",async e=>{
+$("#profile-privacy-form")?.addEventListener("submit",async e=>{
  e.preventDefault();const form=e.currentTarget,button=form.querySelector("button");button.disabled=true;$("#privacy-status").textContent="Saving privacy settings…";
  const next={};privacyFields.forEach(([key])=>next[key]=form.elements[key].value);
  const {data,error}=await supabase.rpc("yarnhub_save_profile_privacy",{p_field_visibility:next});
@@ -527,7 +527,7 @@ $("#profile-privacy-form").addEventListener("submit",async e=>{
  $("#privacy-status").textContent="Your privacy settings have been saved.";
  renderPrivacySettings();
 });
-$("#profile-edit-form").addEventListener("submit",async e=>{
+$("#profile-edit-form")?.addEventListener("submit",async e=>{
  e.preventDefault();const f=e.currentTarget,btn=f.querySelector("button");btn.disabled=true;$("#profile-edit-status").textContent="Saving…";
  const fd=new FormData(f),profileUpdate={country:String(fd.get("country")).trim()};
  const detailFields=["real_name","city","mood","motto","signature","likes_text","dislikes_text","good_habits","bad_habits","music","sport","profession","about_me"];
