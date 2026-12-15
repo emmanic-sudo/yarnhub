@@ -13,9 +13,9 @@ async function init(){
  if(edgeError){$("#list-status").textContent=edgeError.message;return;}
  const ids=(edges||[]).map(x=>x.followed_id);
  if(!ids.length){$("#list-cards").innerHTML='<p class="list-empty">No following to show yet.</p>';return;}
- const {data:profiles,error:profileError}=await supabase.from("profiles").select("id,username,display_name,country,avatar_url").in("id",ids);
+ const {data:profiles,error:profileError}=await supabase.rpc("yarnhub_get_member_public_cards",{p_user_ids:ids});
  if(profileError){$("#list-status").textContent=profileError.message;return;}
- const map=new Map((profiles||[]).map(x=>[x.id,x]));const rows=ids.map(id=>map.get(id)).filter(Boolean);
+ const rows=Array.isArray(profiles)?profiles:[];
  $("#list-cards").innerHTML=rows.length?rows.map(card).join(""):'<p class="list-empty">No following to show yet.</p>';
 }
 await init();
