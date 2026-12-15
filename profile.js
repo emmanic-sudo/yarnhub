@@ -159,18 +159,25 @@ async function loadRank(){
  const {data,error}=await supabase.rpc("yarnhub_get_member_status",{p_username:member.username});
  const badge=$("#profile-rank");
  if(error||!data){badge.textContent="✦ YarnHub Member ✦";$("#profile-rank-detail").hidden=true;return;}
- const rankName=data.is_immortal?"Immortal":(data.rank_name||"Newbie");
+ const rankName=data.rank_name||"Newbie";
  badge.replaceChildren();
- const bucket=data.is_immortal?data.immortal_badge_bucket:data.rank_badge_bucket;
- const path=data.is_immortal?data.immortal_badge_path:data.rank_badge_path;
+ const bucket=data.rank_badge_bucket,path=data.rank_badge_path;
  if(bucket==="yarnhub-official-badges"&&path){
   const {data:asset}=supabase.storage.from(bucket).getPublicUrl(path);
   if(asset?.publicUrl){const img=el("img","profile-rank-badge-image");img.src=asset.publicUrl;img.alt=rankName+" badge";badge.append(img);}
  }
  badge.append(document.createTextNode("✦ "+rankName+" ✦"));
+ if(data.is_immortal){
+  const special=el("span","profile-special-status"," · IMMORTAL");
+  badge.append(special);
+  if(data.immortal_badge_bucket==="yarnhub-official-badges"&&data.immortal_badge_path){
+   const {data:asset}=supabase.storage.from(data.immortal_badge_bucket).getPublicUrl(data.immortal_badge_path);
+   if(asset?.publicUrl){const img=el("img","profile-rank-badge-image");img.src=asset.publicUrl;img.alt="Immortal badge";badge.append(img);}
+  }
+ }
  badge.dataset.level=String(data.rank_level||1);
  $("#profile-rank-detail").hidden=false;
- $("#profile-rank-detail").textContent=data.is_immortal?"Exclusive admin-awarded status":"Status Level "+(data.rank_level||1)+" of 10";
+ $("#profile-rank-detail").textContent=data.is_immortal?"Status Level "+(data.rank_level||1)+" of 10 · Special admin-awarded status":"Status Level "+(data.rank_level||1)+" of 10";
 }
 async function loadVipBadge(){const badge=$("#profile-vip-badge");if(!viewer){badge.hidden=true;return;}const {data,error}=await supabase.rpc("yarnhub_get_member_vip_badge",{p_username:member.username});badge.hidden=!!error||data!==true;}
 async function loadFarmAchievements(){
@@ -322,12 +329,14 @@ async function loadRelationshipActions(){
   .or("requester_id.eq."+viewer.id+",recipient_id.eq."+viewer.id);
  if(error){box.append(el("p","profile-relationship-note","Relationship controls are temporarily unavailable."));showStatus(error.message);return;}
  const request=(rows||[]).find(r=>(r.requester_id===viewer.id&&r.recipient_id===member.id)||(r.requester_id===member.id&&r.recipient_id===viewer.id));
- if(request?.status==="accepted"||profileAccess.is_friend){
+ if(request?.status==="accepted"){
   box.append(relationshipButton("Friends ✓",async()=>{
    if(!confirm("Remove this member from your friends?"))return;
    const {error}=await supabase.from("friend_requests").delete().eq("id",request.id).eq("status","accepted");
    if(error){showStatus(error.message);return;}await relationshipRefresh("Friendship removed.");
   }));
+ }else if(profileAccess.is_friend){
+  const friendBadge=relationshipButton("Friends ✓",()=>{});friendBadge.disabled=true;box.append(friendBadge);
  }else if(request?.status==="pending"&&request.requester_id===viewer.id){
   box.append(relationshipButton("Request Sent · Cancel",async()=>{
    const {error}=await supabase.from("friend_requests").update({status:"cancelled"}).eq("id",request.id).eq("status","pending");
@@ -366,7 +375,8 @@ async function loadRelationshipActions(){
  more.append(summary,block);box.append(more);
  const canMessage=profileAccess.is_friend===true||profileAccess.is_following===true;
  $("#profile-pm").hidden=!canMessage;
- $("#profile-actions").hidden=!canMessage;
+ $("#profile-pm").hidden=!canMessage;
+ $("#profile-actions").hidden=false;
 }
 async function boot(){
  if(!username){$("#profile-display-name").textContent="Member not found";$("#profile-status").textContent="No UserID was provided.";return;}
@@ -381,6 +391,10 @@ async function boot(){
 }
 if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not found";$("#profile-status").textContent=error?.message||"This member profile could not be found.";return;}
  member=payload.profile;isOwner=payload.is_owner===true;details=payload.details||{};
+ document.querySelectorAll("[data-profile-page-link]").forEach(a=>{
+  const base=a.getAttribute("href").split("?")[0];
+  a.href=base+"?username="+encodeURIComponent(member.username);
+ });
  const ownerTitle=$("#profile-owner-title");ownerTitle.hidden=member.platform_role!=="owner";
  privacySettings=payload.privacy_settings||{};profileAccess=payload;
  document.title=(member.display_name||member.username)+"'s Profile | YarnHub";
