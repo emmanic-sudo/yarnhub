@@ -361,20 +361,20 @@ function remainingTime(value){
 }
 async function loadReactions(){
  if(!viewer||isOwner||profileAccess.is_blocking||profileAccess.is_blocked_by){$("#profile-actions").hidden=true;return;}
- const [{data:love},{data:like}]=await Promise.all([
-  supabase.from("profile_love_events").select("created_at").eq("profile_user_id",member.id).eq("actor_id",viewer.id).order("created_at",{ascending:false}).limit(1).maybeSingle(),
-  supabase.from("profile_likes").select("actor_id").eq("profile_user_id",member.id).eq("actor_id",viewer.id).maybeSingle()
- ]);
- if(love?.created_at){
-  const next=new Date(new Date(love.created_at).getTime()+86400000);
+ const {data,error}=await supabase.rpc("yarnhub_get_profile_interaction_counts",{p_username:member.username});
+ if(error||!data){$("#profile-actions").hidden=true;showStatus("Profile interaction controls are temporarily unavailable.");return;}
+ const loveAt=data.viewer_love_last_at;
+ if(loveAt){
+  const next=new Date(new Date(loveAt).getTime()+86400000);
   const cooling=next.getTime()>Date.now();
   $("#profile-love").disabled=cooling;
   $("#profile-love").textContent=cooling?"🧡 Love sent · "+remainingTime(next.toISOString()):"🧡 Give Love";
   $("#profile-love").title=cooling?"You can give Love again after "+next.toLocaleString():"Give this member Love";
  }else{$("#profile-love").disabled=false;$("#profile-love").textContent="🧡 Give Love";}
- $("#profile-like").disabled=!!like;
- $("#profile-like").textContent=like?"♥ Liked · One-time":"♥ Like";
- $("#profile-like").title=like?"You have already liked this member. Likes cannot be repeated or withdrawn.":"Like this member once";
+ const liked=!!data.viewer_liked;
+ $("#profile-like").disabled=liked;
+ $("#profile-like").textContent=liked?"♥ Liked · One-time":"♥ Like";
+ $("#profile-like").title=liked?"You have already liked this member. Likes cannot be repeated or withdrawn.":"Like this member once";
 }
 function relationshipButton(label,handler,extraClass=""){
  const b=el("button","profile-action "+extraClass,label);b.type="button";b.addEventListener("click",handler);return b;
