@@ -66,7 +66,8 @@ function renderAwardOptions(){
  const type=$("#award-type").value,select=$("#award-cosmetic");select.replaceChildren(new Option("Choose a published collectible or exclusive cosmetic",""));
  const rows=(type==="frame"?state.frames:state.effects).filter(x=>x.publication_status==="published"&&(type==="frame"?x.category:x.award_class)!=="starter");
  rows.forEach(x=>select.add(new Option(type==="frame"?x.frame_name:x.effect_name,x.id)));
- const hasTargets=$("#bulk-mode").checked?[...$("#bulk-members").querySelectorAll("input:checked")].length>0:!!state.selected;\n $("#grant-cosmetic").disabled=!hasTargets||!rows.length||!$("#award-cosmetic").value;
+ const hasTargets=$("#bulk-mode").checked?[...$("#bulk-members").querySelectorAll("input:checked")].length>0:!!state.selected;
+ $("#grant-cosmetic").disabled=!hasTargets||!rows.length||!$("#award-cosmetic").value;
 }
 function renderBulkTargets(){
  const wrap=$("#bulk-members");wrap.hidden=!$("#bulk-mode").checked;wrap.replaceChildren();
