@@ -258,6 +258,10 @@
 .profile-page .profile-avatar-wrap [hidden]{display:none!important}
 .profile-page .profile-cover{order:3!important}
 @media(max-width:620px){.profile-page .profile-avatar-wrap{width:200px!important;height:260px!important;max-width:calc(100vw - 40px)!important}}
+
+.profile-page .profile-section-directory{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 8px;padding:12px 14px;border:1px solid #806a40;border-radius:9px;background:#0b1a13;color:#f0d58f;text-decoration:none;font-weight:800}
+.profile-page .profile-section-directory span{font-size:.76rem;color:#b8cbbd;font-weight:600;text-align:right}
+@media(max-width:480px){.profile-page .profile-section-directory{align-items:flex-start;flex-direction:column}.profile-page .profile-section-directory span{text-align:left}}
 </style>
 </head>
 <body class="member-page profile-page profile-section-site" data-profile-section="site">
@@ -318,6 +322,8 @@
 <a href="profile-personal.html" data-profile-page-link="personal"><span aria-hidden="true">♙</span><span><strong>Personal Info</strong><small>Your personal details and signature</small></span><span aria-hidden="true">›</span></a>
 <a href="profile-site.html" aria-current="page" data-profile-page-link="site"><span aria-hidden="true">⚙</span><span><strong>Site Info</strong><small>YarnHub activity, privacy and settings</small></span><span aria-hidden="true">›</span></a>
 </nav>
+<a class="profile-section-directory" href="profile-sections.html">☷ Browse all profile sections <span>Open dedicated pages →</span></a>
+
 <div class="profile-tab-panel" id="panel-basic" role="tabpanel" aria-labelledby="tab-basic" data-profile-panel="basic" hidden></div>
 <div class="profile-tab-panel" id="panel-site" role="tabpanel" aria-labelledby="tab-site" data-profile-panel="site" hidden>
 <section class="profile-card"><h2>Membership Overview</h2><p class="profile-empty">A snapshot of this member's YarnHub membership and community activity.</p><div class="profile-stats-grid"><div><strong>Member Since</strong><span id="stat-joined">—</span></div><div><strong>Country</strong><span id="stat-country">—</span></div><div><strong>Topics</strong><span id="stat-topics">—</span></div><div><strong>Replies</strong><span id="stat-replies">—</span></div><div><strong>Friends</strong><span id="stat-friends">—</span></div><div><strong>People Like</strong><span id="stat-likes">0</span></div><div><strong>Love</strong><span id="stat-love">0</span></div><div><strong>Profile Views</strong><span id="stat-views">—</span></div></div></section>
