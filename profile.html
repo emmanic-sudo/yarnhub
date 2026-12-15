@@ -265,12 +265,16 @@ body.profile-page{background:#07130d!important;color:#f3f0e4!important}
 .profile-page .profile-cover{order:3!important}
 
 
-/* Full portrait profile photo: rectangular, uncropped and clearly visible. */
-.profile-page .profile-avatar-wrap{order:2!important;width:180px!important;height:240px!important;min-width:180px!important;min-height:240px!important;aspect-ratio:3/4!important;margin:0 auto 18px!important;border:3px solid #e4c36c!important;border-radius:12px!important;overflow:hidden!important;background:#08160e!important;box-shadow:0 0 0 4px #10271a,0 0 26px #d6b45c44!important}
-.profile-page .profile-avatar-wrap img:not([hidden]),.profile-page .profile-avatar-wrap .profile-avatar-fallback:not([hidden]){display:block;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border-radius:8px!important;object-fit:contain!important;object-position:center center!important}
+/* Approved full portrait layout: username and presence first, then a tall uncropped photo. */
+.profile-page .profile-intro{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important}
+.profile-page #profile-display-name{order:0!important;width:100%!important}
+.profile-page .profile-handle{display:none!important}
+.profile-page #profile-presence{order:1!important;justify-content:center!important;width:100%!important}
+.profile-page .profile-avatar-wrap{order:2!important;display:block!important;position:relative!important;width:200px!important;height:260px!important;min-width:0!important;min-height:0!important;max-width:calc(100vw - 40px)!important;aspect-ratio:10/13!important;margin:0 auto 18px!important;border:3px solid #e4c36c!important;border-radius:12px!important;overflow:hidden!important;background:#08160e!important;box-shadow:0 0 0 4px #10271a,0 0 26px #d6b45c44!important}
+.profile-page .profile-avatar-wrap img:not([hidden]),.profile-page .profile-avatar-wrap .profile-avatar-fallback:not([hidden]){display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border-radius:8px!important;object-fit:contain!important;object-position:center center!important}
 .profile-page .profile-avatar-wrap [hidden]{display:none!important}
-@media(max-width:620px){.profile-page .profile-avatar-wrap{width:180px!important;height:240px!important;min-width:180px!important;min-height:240px!important}}
-
+.profile-page .profile-cover{order:3!important}
+@media(max-width:620px){.profile-page .profile-avatar-wrap{width:200px!important;height:260px!important;max-width:calc(100vw - 40px)!important}}
 </style>
 </head>
 <body class="profile-page" data-profile-section="basic">
