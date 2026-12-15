@@ -236,6 +236,9 @@ async function loadActiveProfileDesign(){
   const frame=document.createElement("span");frame.className="profile-custom-frame profile-custom-frame-css";frame.dataset.style=frameMetadata.visual_style;frame.setAttribute("aria-hidden","true");avatarWrap.append(frame);
  }
  avatarWrap.querySelectorAll(".profile-custom-effect").forEach(node=>node.remove());
+ name?.classList.remove("profile-name-effect");
+ name?.style.removeProperty("text-shadow");
+ name?.style.removeProperty("--member-profile-accent");
  const effectIds=Array.isArray(config.effect_ids)?config.effect_ids:[];
  const effectMetadata=data.effect_metadata||{};
  for(const effectId of effectIds){
