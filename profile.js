@@ -430,14 +430,14 @@ async function loadRelationshipActions(){
  }));
  const more=el("details","profile-more-menu");
  const summary=el("summary","","More");
- const report=el("a","profile-action","Report member");report.href="profile-report.html?username="+encodeURIComponent(member.username);
- const block=el("button","profile-action profile-danger","Block member");block.type="button";
- block.addEventListener("click",async()=>{
-  if(!confirm("Block this member? This removes follow connections and prevents friend requests and private messages in both directions."))return;
-  const {error}=await supabase.from("user_blocks").insert({blocker_id:viewer.id,blocked_id:member.id});
-  if(error){showStatus(error.message);return;}await relationshipRefresh("Member blocked.");
- });
- more.append(summary,report,block);box.append(more);
+ summary.setAttribute("aria-label","More profile actions");
+ const menu=el("div","profile-more-list");
+ const report=el("a","profile-more-item","⚑  Report member");
+ report.href="profile-report.html?username="+encodeURIComponent(member.username);
+ const block=el("a","profile-more-item profile-more-danger","⊘  Block member");
+ block.href="profile-block.html?username="+encodeURIComponent(member.username);
+ menu.append(report,block);
+ more.append(summary,menu);box.append(more);
  const {data:canMessageResult,error:messagePermissionError}=await supabase.rpc("yarnhub_can_message_member",{p_username:member.username});
  const canMessage=!messagePermissionError&&canMessageResult===true;
  $("#profile-pm").hidden=!canMessage;
