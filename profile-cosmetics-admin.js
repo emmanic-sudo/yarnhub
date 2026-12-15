@@ -47,7 +47,7 @@ async function selectMember(m){
  ]);
  if(f.error||e.error){say("Could not load ownership: "+(f.error||e.error).message);return;}
  state.ownership=[...(f.data||[]).map(x=>({...x,type:"frame",cosmetic_id:x.frame_id})),...(e.data||[]).map(x=>({...x,type:"effect",cosmetic_id:x.effect_id}))].sort((a,b)=>new Date(b.awarded_at)-new Date(a.awarded_at));
- renderOwnership();renderMembers();
+ renderOwnership();renderMembers();renderAwardOptions();
 }
 function renderOwnership(){
  const box=$("#ownership-list");box.replaceChildren();
@@ -66,13 +66,13 @@ function renderAwardOptions(){
  const type=$("#award-type").value,select=$("#award-cosmetic");select.replaceChildren(new Option("Choose a published collectible or exclusive cosmetic",""));
  const rows=(type==="frame"?state.frames:state.effects).filter(x=>x.publication_status==="published"&&(type==="frame"?x.category:x.award_class)!=="starter");
  rows.forEach(x=>select.add(new Option(type==="frame"?x.frame_name:x.effect_name,x.id)));
- $("#grant-cosmetic").disabled=!state.selected||!rows.length;
+ const hasTargets=$("#bulk-mode").checked?[...$("#bulk-members").querySelectorAll("input:checked")].length>0:!!state.selected;\n $("#grant-cosmetic").disabled=!hasTargets||!rows.length||!$("#award-cosmetic").value;
 }
 function renderBulkTargets(){
  const wrap=$("#bulk-members");wrap.hidden=!$("#bulk-mode").checked;wrap.replaceChildren();
  if(!wrap.hidden)state.members.forEach(m=>{
   const label=document.createElement("label");label.className="admin-check";
-  const input=document.createElement("input");input.type="checkbox";input.value=m.id;input.checked=state.selected?.id===m.id;
+  const input=document.createElement("input");input.type="checkbox";input.value=m.id;input.checked=state.selected?.id===m.id;input.addEventListener("change",renderAwardOptions);
   const span=document.createElement("span");span.textContent=(m.display_name||m.username)+" (@"+m.username+")";
   label.append(input,span);wrap.append(label);
  });
@@ -167,7 +167,7 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
 $("#search-members").addEventListener("click",searchMembers);
 $("#member-search").addEventListener("keydown",e=>{if(e.key==="Enter")searchMembers();});
 $("#award-type").addEventListener("change",renderAwardOptions);
-$("#bulk-mode").addEventListener("change",renderBulkTargets);
+$("#bulk-mode").addEventListener("change",()=>{renderBulkTargets();renderAwardOptions();});
 $("#grant-cosmetic").addEventListener("click",grant);
 $("#load-history").addEventListener("click",loadHistory);
 $("#new-type").addEventListener("change",updateNewCategories);
