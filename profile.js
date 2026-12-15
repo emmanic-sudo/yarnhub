@@ -179,6 +179,60 @@ async function loadRank(){
  $("#profile-rank-detail").hidden=false;
  $("#profile-rank-detail").textContent=data.is_immortal?"Status Level "+(data.rank_level||1)+" of 10 · Special admin-awarded status":"Status Level "+(data.rank_level||1)+" of 10";
 }
+
+async function loadActiveProfileDesign(){
+ const intro=$(".profile-intro"),cover=$(".profile-cover"),avatarWrap=$(".profile-avatar-wrap"),name=$("#profile-display-name");
+ if(!intro||!cover||!avatarWrap)return;
+ const {data,error}=await supabase.functions.invoke("yarnhub-profile-design-assets",{body:{username:member.username}});
+ if(error){console.warn("Profile appearance unavailable:",error.message);return;}
+ if(!data?.active||!data.design_config)return;
+ const config=data.design_config,urls=data.asset_urls||{};
+ const presets={
+  emerald:"linear-gradient(135deg,#153e2c,#28563d)",
+  royal_gold:"linear-gradient(135deg,#253c2c,#7a5a28)",
+  forest:"linear-gradient(135deg,#0d2a20,#27513a)",
+  midnight:"linear-gradient(135deg,#091b17,#172f29)"
+ };
+ const preset=presets[config.background_preset]||presets.emerald;
+ intro.style.setProperty("--member-profile-accent",/^#[0-9a-f]{6}$/i.test(config.accent_color||"")?config.accent_color:"#d7b45e");
+ intro.style.backgroundImage="linear-gradient(#10251d22,#10251d22),"+preset;
+ intro.dataset.customLayout=["classic","compact","expanded"].includes(config.layout)?config.layout:"classic";
+ const backgroundUrl=urls.backgrounds?.[config.background_asset_id];
+ if(backgroundUrl)intro.style.backgroundImage="linear-gradient(#10251d35,#10251d35),url('"+backgroundUrl+"'),"+preset;
+ const coverUrl=urls.backgrounds?.[config.cover_asset_id];
+ cover.style.backgroundImage=coverUrl?"linear-gradient(#10251d22,#10251d22),url('"+coverUrl+"')":preset;
+ cover.style.backgroundSize="cover";
+ cover.style.backgroundPosition=["center","top","bottom"].includes(config.cover_position)?config.cover_position:"center";
+ const oldFrame=avatarWrap.querySelector(".profile-custom-frame");
+ if(oldFrame)oldFrame.remove();
+ if(urls.frame){
+  const frame=document.createElement("img");frame.className="profile-custom-frame";frame.src=urls.frame;frame.alt="Selected profile frame";frame.setAttribute("aria-hidden","true");avatarWrap.append(frame);
+ }
+ avatarWrap.querySelectorAll(".profile-custom-effect").forEach(node=>node.remove());
+ const effectIds=Array.isArray(config.effect_ids)?config.effect_ids:[];
+ if(effectIds.length){
+  const {data:catalog,error:catalogError}=await supabase.from("profile_effect_catalog").select("id,category,effect_name").in("id",effectIds);
+  if(!catalogError){
+   for(const effect of catalog||[]){
+    const url=urls.effects?.[effect.id];
+    if(!url)continue;
+    if(effect.category==="name_effects"){
+     name?.classList.add("profile-name-effect");
+     name?.style.setProperty("--member-profile-accent",intro.style.getPropertyValue("--member-profile-accent"));
+     continue;
+    }
+    const image=document.createElement("img");
+    image.className="profile-custom-effect profile-effect-"+String(effect.category||"").replace(/[^a-z0-9_-]/gi,"");
+    image.src=url;image.alt="";image.setAttribute("aria-hidden","true");
+    avatarWrap.append(image);
+   }
+  }
+ }
+ intro.querySelectorAll(".profile-custom-layout-style").forEach(node=>node.remove());
+ const style=document.createElement("style");style.className="profile-custom-layout-style";
+ style.textContent=".profile-intro{border-color:var(--member-profile-accent,#d7b45e)!important}.profile-intro .profile-avatar-wrap{border-color:var(--member-profile-accent,#d7b45e)!important}.profile-custom-frame{position:absolute;inset:-13px;width:138px;height:138px;object-fit:contain;pointer-events:none;z-index:4}.profile-custom-effect{position:absolute;inset:-17px;width:146px;height:146px;object-fit:contain;pointer-events:none;z-index:3}.profile-effect-premium_crown{inset:-35px 0 auto;width:74px;height:74px;margin:auto}.profile-effect-golden_particles{inset:-20px;width:152px;height:152px;z-index:5}.profile-effect-avatar_glow{filter:drop-shadow(0 0 10px var(--member-profile-accent,#d7b45e))}.profile-effect-animated_border{inset:-18px;width:148px;height:148px}.profile-name-effect{text-shadow:0 0 10px var(--member-profile-accent,#d7b45e),0 0 18px var(--member-profile-accent,#d7b45e)}.profile-intro[data-custom-layout=compact] .profile-wallet,.profile-intro[data-custom-layout=compact] .profile-bio{font-size:.9em}.profile-intro[data-custom-layout=expanded] .profile-bio{max-width:850px;margin-left:auto;margin-right:auto}";
+ intro.append(style);
+}
 async function loadVipBadge(){const badge=$("#profile-vip-badge");if(!viewer){badge.hidden=true;return;}const {data,error}=await supabase.rpc("yarnhub_get_member_vip_badge",{p_username:member.username});badge.hidden=!!error||data!==true;}
 async function loadFarmAchievements(){
  const box=$("#profile-farm-achievements");if(!box)return;
@@ -406,6 +460,7 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
  $("#profile-mood").textContent=details.mood?"Mood: "+details.mood:"";
  if(details.motto){$("#motto-section").hidden=false;$("#profile-motto-title").textContent=member.display_name||member.username;$("#profile-motto").textContent=details.motto;}
  setAvatarPreview(member.avatar_url);initAvatarManager();
+ await loadActiveProfileDesign();
   const signature=String(details.signature||"").trim();$("#profile-signature").textContent=signature;$("#profile-signature").hidden=!signature;
  $("#stat-country").textContent=member.country||"—";$("#stat-joined").textContent=new Date(member.created_at).toLocaleDateString();
  $("#latest-actions-title").textContent=(member.display_name||member.username)+"'s Latest Actions";
