@@ -275,6 +275,10 @@ body.profile-page{background:#07130d!important;color:#f3f0e4!important}
 .profile-page .profile-avatar-wrap [hidden]{display:none!important}
 .profile-page .profile-cover{order:3!important}
 @media(max-width:620px){.profile-page .profile-avatar-wrap{width:200px!important;height:260px!important;max-width:calc(100vw - 40px)!important}}
+
+.profile-page .profile-section-directory{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 8px;padding:12px 14px;border:1px solid #806a40;border-radius:9px;background:#0b1a13;color:#f0d58f;text-decoration:none;font-weight:800}
+.profile-page .profile-section-directory span{font-size:.76rem;color:#b8cbbd;font-weight:600;text-align:right}
+@media(max-width:480px){.profile-page .profile-section-directory{align-items:flex-start;flex-direction:column}.profile-page .profile-section-directory span{text-align:left}}
 </style>
 </head>
 <body class="profile-page" data-profile-section="basic">
@@ -319,17 +323,19 @@ body.profile-page{background:#07130d!important;color:#f3f0e4!important}
 <a href="profile-personal.html" data-profile-page-link="personal"><span>♙</span><span><strong>Personal Info</strong><small>Your personal details and signature</small></span><span>›</span></a>
 <a href="profile-site.html" data-profile-page-link="site"><span>⚙</span><span><strong>Site Info</strong><small>Membership, activity and settings</small></span><span>›</span></a>
 </nav>
+<a class="profile-section-directory" href="profile-sections.html">☷ Browse all profile sections <span>Open dedicated pages →</span></a>
+
 <section class="profile-tab-panel" id="panel-basic" data-profile-panel="basic">
 <section class="profile-card profile-motto" id="motto-section" hidden><h2 id="profile-motto-title">Member Motto</h2><p id="profile-motto"></p></section>
 <section class="profile-card" id="profile-wallet-actions" hidden><h2>Support this member</h2><a class="profile-save" id="profile-send-wallet" href="#">Send Credits</a></section>
-<section class="profile-card"><h2>Hall of Achievements</h2><div id="profile-farm-achievements" class="profile-farm-achievements"></div><p class="profile-empty">Your earned YarnHub badges and achievements appear here.</p></section>
+<section class="profile-card"><h2>Hall of Achievements</h2><div id="profile-farm-achievements" class="profile-farm-achievements"></div><p class="profile-empty">Your earned YarnHub badges and achievements appear here.</p><a class="profile-text-link" href="profile-badges.html">View all badges and achievements →</a></section>
 <section class="profile-card"><h2>Member Statistics</h2><div class="profile-stats-grid">
 <div><strong id="stat-topics">—</strong><span> Topics</span></div><div><strong id="stat-replies">—</strong><span> Replies</span></div><div><strong id="stat-friends">—</strong><span> Friends</span></div><div><strong id="stat-likes">—</strong><span> Likes</span></div><div><strong id="stat-love">—</strong><span> Love</span></div><div><strong id="stat-views">—</strong><span> Profile Views</span></div><div><strong id="stat-joined">—</strong><span> Member Since</span></div><div><strong id="stat-country">—</strong><span> Country</span></div>
-</div></section>
-<section class="profile-card" id="latest-actions"><h2 id="latest-actions-title">Member Timeline</h2><div id="profile-latest-actions" class="profile-feed"></div><a id="profile-timeline" href="forum.html">View member activity →</a></section>
+</div><a class="profile-text-link" href="profile-statistics.html">View full statistics →</a></section>
+<section class="profile-card" id="latest-actions"><h2 id="latest-actions-title">Member Timeline</h2><div id="profile-latest-actions" class="profile-feed"></div><a id="profile-timeline" href="profile-timeline.html?username='+encodeURIComponent(new URLSearchParams(location.search).get("username")||"")+'">View member activity →</a></section>
 <section class="profile-card" id="guestbook"><h2 id="guestbook-title">Guestbook Spotlight</h2><p id="guestbook-locked-note" hidden></p>
 <form id="guestbook-form" class="guestbook-form" hidden><label for="guestbook-message">Leave a message</label><textarea id="guestbook-message" maxlength="500" required></textarea><button class="profile-save" type="submit">Sign Guestbook</button><p id="guestbook-status" role="status"></p></form>
-<div id="guestbook-entries" class="profile-feed"></div><a id="guestbook-see-more" href="guestbook.html">See more guestbook messages →</a></section>
+<div id="guestbook-entries" class="profile-feed"></div><a id="guestbook-see-more" href="profile-guestbook.html">See more guestbook messages →</a></section>
 </section>
 <div class="compatibility-only" aria-hidden="true">
 <div id="profile-info-list"></div><div id="profile-edit-area"><form id="profile-edit-form"><button type="submit">Save</button></form></div><p id="profile-edit-status"></p>
