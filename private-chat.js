@@ -1,6 +1,6 @@
 import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
 const $=s=>document.querySelector(s),conversationId=new URLSearchParams(location.search).get("id");
-let user,peer,conversation,channel,typingTimer=null,typingActive=false,loading=false,nicknameColors=new Map();
+let user,peer,conversation,channel,typingTimer=null,typingActive=false,loading=false,nicknameColors=new Map(),canSendMessages=false;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials=s=>String(s||"Y").trim().slice(0,1).toUpperCase();
 const time=d=>new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit"}).format(new Date(d));
@@ -98,6 +98,13 @@ async function boot(){
  const peerId=c.user_one===user.id?c.user_two:c.user_one;
  const {data:p,error:profileError}=await supabase.from("profiles").select("id,username,display_name,avatar_url").eq("id",peerId).maybeSingle();
  if(profileError||!p){$("#chat-messages").innerHTML='<p class="yh-chat-error">Member details are unavailable.</p>';return;}peer=p;
+ const permission=await supabase.rpc("yarnhub_can_message_member",{p_username:p.username});
+ canSendMessages=!permission.error&&permission.data===true;
+ if(!canSendMessages){
+  $("#chat-permission-note").hidden=false;
+  $("#chat-permission-note").textContent=permission.error?"Messaging permission could not be verified. Reload and try again.":"You can read this conversation, but new messages require an accepted friendship or following this member. The recipient's friends-only setting may also restrict messaging.";
+  $("#chat-input").disabled=true;$("#chat-photo").disabled=true;$("#chat-form").querySelector('button[type="submit"]').disabled=true;
+ }
  const {data:colors}=await supabase.rpc("yarnhub_get_nickname_colors",{p_user_ids:[p.id]});(colors||[]).forEach(x=>nicknameColors.set(x.user_id,x.nickname_color));
  window.yarnhubActivityContext={page:"private_chat",conversationId:conversation.id};
  const {error:activityError}=await supabase.rpc("yarnhub_set_member_activity",{p_page:"private_chat",p_conversation_id:conversation.id});
