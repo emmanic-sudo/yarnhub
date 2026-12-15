@@ -131,8 +131,8 @@ async function uploadProfileAvatar(file){
  $("#avatar-manager-status").textContent="Checking image dimensions…";
  let dimensions;
  try{dimensions=await readAvatarDimensions(file);}catch{$("#avatar-manager-status").textContent="This picture could not be opened. Choose another JPG, PNG or WebP image.";return;}
- if(dimensions.width<200||dimensions.height<200){$("#avatar-manager-status").textContent="Your picture must be at least 200 × 200 pixels. Recommended: 400 × 400 or 500 × 500.";return;}
- if(dimensions.width!==dimensions.height){$("#avatar-manager-status").textContent="Please upload a square 1:1 picture. Recommended: 400 × 400 or 500 × 500 pixels.";return;}
+ if(dimensions.width<200||dimensions.height<200){$("#avatar-manager-status").textContent="Your picture must be at least 200 × 200 pixels. Recommended: 400 × 600.";return;}
+ if(dimensions.height<dimensions.width){$("#avatar-manager-status").textContent="Please upload a portrait photo (taller than it is wide). Recommended: 400 × 600 pixels.";return;}
  const input=$("#profile-avatar-file");input.disabled=true;$("#avatar-manager-status").textContent="Uploading your picture…";
  const ext=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":"webp";
  const path=viewer.id+"/"+crypto.randomUUID()+"."+ext;
