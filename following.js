@@ -7,7 +7,7 @@ async function init(){
  const username=(new URLSearchParams(location.search).get("username")||"").trim();if(!username){$("#list-status").textContent="No member username was provided.";$("#list-cards").replaceChildren();return;}
  const {data:profile,error}=await supabase.rpc("yarnhub_get_member_profile",{p_username:username});
  if(error||!profile?.profile){$("#list-status").textContent=error?.message||"Member not found.";$("#list-cards").replaceChildren();return;}
- const member=profile.profile;$("#list-title").textContent=(member.display_name||member.username)+"'s Following";$("#list-subtitle").textContent=Number(profile.follower_count||0).toLocaleString()+" following";$("#profile-back").href="profile.html?username="+encodeURIComponent(member.username);
+ const member=profile.profile;$("#list-title").textContent=(member.display_name||member.username)+"'s Following";$("#list-subtitle").textContent=Number(profile.following_count||0).toLocaleString()+" following";$("#profile-back").href="profile.html?username="+encodeURIComponent(member.username);
  if(profile.is_blocked_by||profile.is_blocking){$("#list-cards").innerHTML='<p class="list-empty">This member list is unavailable because of a block.</p>';return;}
  const {data:edges,error:edgeError}=await supabase.from("member_follows").select("followed_id,created_at").eq("follower_id",member.id).order("created_at",{ascending:false}).limit(500);
  if(edgeError){$("#list-status").textContent=edgeError.message;return;}
