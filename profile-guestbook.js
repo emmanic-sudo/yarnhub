@@ -47,13 +47,32 @@ async function boot(){
  const {data:profile,error}=await supabase.from("profiles").select("id,username,display_name").ilike("username",requested).maybeSingle();
  if(error||!profile){$("#guestbook-page-entries").innerHTML='<p class="guestbook-empty">Member not found.</p>';return;}
  member=profile;isOwner=!!session&&session.user.id===member.id;
+ const [{data:access,error:accessError},{data:locks,error:lockError}]=await Promise.all([
+  supabase.rpc("yarnhub_get_member_profile",{p_username:member.username}),
+  supabase.rpc("yarnhub_get_premium_profile_locks",{p_username:member.username})
+ ]);
+ if(accessError||!access?.profile){
+  $("#guestbook-page-entries").textContent="Profile access could not be verified. Please try again later.";
+  $("#guestbook-compose").hidden=true;return;
+ }
+ if(access.is_blocking||access.is_blocked_by){
+  $("#guestbook-page-entries").textContent="This guestbook is unavailable because of a block.";
+  $("#guestbook-compose").hidden=true;return;
+ }
+ if(lockError||!locks){
+  $("#guestbook-page-entries").textContent="Guestbook visibility could not be verified. Please try again later.";
+  $("#guestbook-compose").hidden=true;return;
+ }
+ locked=!isOwner&&locks.lock_guestbook===true;
  document.title=(member.display_name||member.username)+"'s Guestbook | YarnHub";
  $("#guestbook-page-title").textContent=(member.display_name||member.username)+"'s Guestbook";
  $("#guestbook-page-subtitle").textContent="The latest messages from the YarnHub community.";
  $("#guestbook-profile-link").href="profile.html?username="+encodeURIComponent(member.username);
- const {data:locks}=await supabase.rpc("yarnhub_get_premium_profile_locks",{p_username:member.username});
- locked=locks?.lock_guestbook===true;
  $("#guestbook-locked").hidden=!locked;
+ if(locked){
+  $("#guestbook-page-entries").textContent="This member has made their guestbook private.";
+  $("#guestbook-compose").hidden=true;return;
+ }
  const form=$("#guestbook-compose");
  form.hidden=!session||isOwner||locked;
  form.addEventListener("submit",async e=>{e.preventDefault();const area=$("#guestbook-compose-message"),btn=form.querySelector("button"),message=area.value.trim();if(!message)return;btn.disabled=true;$("#guestbook-compose-status").textContent="Posting…";const {data,error}=await supabase.rpc("yarnhub_sign_guestbook",{p_profile_user_id:member.id,p_message:message});btn.disabled=false;if(error){$("#guestbook-compose-status").textContent=error.message;return;}if(!data?.success){$("#guestbook-compose-status").textContent=data?.message||"You have already signed this guestbook today.";return;}area.value="";$("#guestbook-compose-status").textContent="Message posted. You can sign again tomorrow.";page=0;await loadEntries();});
