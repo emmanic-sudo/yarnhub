@@ -24,7 +24,7 @@ const ctx=await loadProfile();if(ctx){
   if(topics.error||replies.error){$("#page-status").textContent="Timeline could not be loaded: "+(topics.error||replies.error).message;$("#page-content").innerHTML='<p class="content-empty">Please try again later.</p>';}
   else{
    const rows=[...(topics.data||[]).map(x=>({...x,kind:"Topic"})),...(replies.data||[]).map(x=>({...x,kind:"Reply"}))].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-   $("#page-content").innerHTML=rows.length?'<div class="content-list">'+rows.map(x=>'<article class="content-row"><a href="forum.html?topic='+encodeURIComponent(x.kind==="Topic"?x.id:x.topic_id)+'">'+esc(x.kind==="Topic"?x.title:String(x.body||"").replace(/\\s+/g," ").trim().slice(0,180))+'</a><small>'+esc(x.kind)+' · '+new Date(x.created_at).toLocaleString()+'</small></article>').join("")+'</div>':'<p class="content-empty">No public forum activity yet.</p>';
+   $("#page-content").innerHTML=rows.length?'<div class="content-list">'+rows.map(x=>'<article class="content-row"><a href="forum.html?topic='+encodeURIComponent(x.kind==="Topic"?x.id:x.topic_id)+'">'+esc(x.kind==="Topic"?x.title:String(x.body||"").replaceAll("\n"," ").replaceAll("\r"," ").trim().slice(0,180))+'</a><small>'+esc(x.kind)+' · '+new Date(x.created_at).toLocaleString()+'</small></article>').join("")+'</div>':'<p class="content-empty">No public forum activity yet.</p>';
   }
  }
 }
