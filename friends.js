@@ -91,12 +91,11 @@ async function act(action,id,button){
   if(action==="remove"){if(!confirm("Remove this person from your friends?")){button.disabled=false;return;}const {error}=await supabase.from("friend_requests").delete().eq("id",id).eq("status","accepted");if(error)throw error;}
   else {const status={accept:"accepted",decline:"declined",cancel:"cancelled"}[action];const {error}=await supabase.from("friend_requests").update({status}).eq("id",id).eq("status","pending");if(error)throw error;}
   say(action==="accept"?"Friend request accepted.":action==="decline"?"Friend request declined.":action==="cancel"?"Friend request cancelled.":"Friend removed.");await load();
+setTab(document.body.dataset.friendsView||"friends");
  }catch(e){say(e.message||"That action could not be completed.");button.disabled=false;}
 }
 function wireActionButtons(root){root.querySelectorAll("[data-action]").forEach(b=>{if(b.dataset.wired)return;b.dataset.wired="1";b.addEventListener("click",()=>act(b.dataset.action,b.dataset.id,b));});}
-function setTab(tab){activeTab=tab;document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));["friends","incoming","sent","find"].forEach(x=>$("#panel-"+x).hidden=x!==tab);if(tab==="find"&&!directoryLoaded)loadDirectory(true);}
-document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
-if(new URLSearchParams(location.search).get("tab")==="incoming")setTab("incoming");
+function setTab(tab){activeTab=tab;document.querySelectorAll("[data-tab]").forEach(a=>{a.classList.toggle("active",a.dataset.tab===tab);if(a.dataset.tab===tab)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});["friends","incoming","sent","find"].forEach(x=>$("#panel-"+x).hidden=x!==tab);$("#incoming-priority").hidden=tab!=="incoming"||!requests.some(r=>r.status==="pending"&&r.recipient_id===user.id);if(tab==="find"&&!directoryLoaded)loadDirectory(true);}
 $("#directory-more").addEventListener("click",()=>loadDirectory(false));
 $("#browse-all-members").addEventListener("click",()=>loadDirectory(true));
 $("#member-search").addEventListener("submit",async e=>{
