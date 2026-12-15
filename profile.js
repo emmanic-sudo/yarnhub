@@ -308,7 +308,8 @@ async function loadRelationshipActions(){
  if(isOwner){
   const edit=el("a","profile-action","Edit Profile");edit.href="edit-profile.html";
   const settings=el("a","profile-action","Settings");settings.href="profile-privacy.html";
-  box.append(edit,settings);$("#profile-settings-link").hidden=false;
+  const requests=el("a","profile-action","Friend Requests");requests.href="friend-requests.html";
+  box.append(edit,settings,requests);$("#profile-settings-link").hidden=false;
   $("#profile-actions").hidden=true;return;
  }
  $("#profile-settings-link").hidden=true;
