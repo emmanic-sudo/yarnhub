@@ -120,3 +120,4 @@ async function sendRequest(targetId,button){
  say("Friend request sent!");await load();if($("#member-query").value.trim())$("#member-search").requestSubmit();else loadDirectory(true);
 }
 await load();
+setTab(document.body.dataset.friendsView || "friends");
