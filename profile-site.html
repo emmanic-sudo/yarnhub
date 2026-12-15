@@ -169,12 +169,40 @@
  .profile-page .profile-page-nav{padding:12px}
  .profile-page .profile-tab-panel{padding:12px}
 }
+
+/* Site Info page: approved crowned wordmark and compact membership dashboard. */
+.profile-page .member-top{display:block!important;text-align:center!important;padding:22px 14px 18px!important;background:radial-gradient(ellipse at top,#244b32,#0b1b12 70%)!important;border-bottom:1px solid #9b7a39!important}
+.profile-page .member-brand{display:inline-flex!important;align-items:center;justify-content:center;gap:10px;color:#f3d47d!important;font-size:clamp(2.2rem,8vw,4.4rem)!important;font-weight:1000!important;letter-spacing:.13em!important;text-decoration:none!important;text-shadow:0 2px 0 #684c19,0 0 24px #d7ad4c66!important;line-height:1.05}
+.profile-page .member-brand:before{content:"♛";font-size:.72em;color:#f8df9a;text-shadow:0 0 14px #d5aa45}
+.profile-page .member-brand span{color:#f3d47d!important}
+.profile-page .member-nav{display:flex!important;justify-content:center!important;flex-wrap:wrap!important;gap:8px!important;margin-top:15px!important}
+.profile-page .member-nav a{color:#e9d69b!important;background:#142d1d!important;border:1px solid #69562f!important;border-radius:30px!important;padding:7px 13px!important}
+.profile-page .profile-page-nav{display:flex!important;flex-direction:column!important;gap:9px!important;padding:16px!important;background:#08150e!important;border-top:1px solid #65532e!important;border-bottom:1px solid #65532e!important}
+.profile-page .profile-page-nav a{display:flex!important;align-items:center!important;gap:13px!important;background:linear-gradient(110deg,#183321,#102219)!important;border:1px solid #806a38!important;border-radius:13px!important;padding:14px!important;color:#f2dda0!important;text-decoration:none!important}
+.profile-page .profile-page-nav a>span:first-child{font-size:1.5rem;color:#e6c46e}
+.profile-page .profile-page-nav a>span:nth-child(2){flex:1}
+.profile-page .profile-page-nav strong{display:block;font-size:1rem}
+.profile-page .profile-page-nav small{display:block;color:#bdcdbf;margin-top:3px}
+.profile-page .profile-page-nav a[aria-current=page]{border-color:#e0bd61;background:linear-gradient(110deg,#294a30,#172c1d)!important}
+.profile-page .profile-stats-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.profile-page .profile-stats-grid>div{background:#10251a;border:1px solid #465e3e;border-radius:12px;padding:12px}
+.profile-page .profile-stats-grid strong{display:block;color:#f4d987}
+.profile-page .profile-stats-grid span{display:block;color:#c4d1c3;margin-top:5px}
+.profile-page .profile-property-links{display:flex;flex-wrap:wrap;gap:9px}
+.profile-page .profile-property-links a{display:inline-flex;padding:10px 13px;border:1px solid #806a38;border-radius:9px;background:#142d1d;color:#f2dda0;text-decoration:none;font-weight:750}
+.profile-page .profile-privacy-card .profile-privacy-form{display:grid;gap:10px}
+.profile-page .profile-privacy-card .privacy-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.profile-page .profile-privacy-card .privacy-field{display:grid;gap:6px;padding:10px;border:1px solid #465e3e;border-radius:9px;background:#10251a}
+.profile-page .profile-privacy-card .privacy-field select{width:100%;padding:9px;border:1px solid #806a38;border-radius:7px;background:#09170f;color:#f4f0df}
+.profile-page .profile-privacy-card #privacy-trial-banner{color:#d9c58e;font-size:.85rem}
+@media(max-width:560px){.profile-page .profile-privacy-card .privacy-fields{grid-template-columns:1fr}.profile-page .profile-stats-grid{gap:7px}.profile-page .profile-stats-grid>div{padding:10px}}
+
 </style>
 </head>
 <body class="member-page profile-page profile-section-site" data-profile-section="site">
 <main class="dashboard profile-shell">
 <header class="member-top">
-  <a class="member-brand" href="dashboard.html">Yarn<span>Hub</span></a>
+  <a class="member-brand" href="dashboard.html">YARNHUB</a>
   <nav class="member-nav" aria-label="Member navigation">
     <a href="dashboard.html">Home</a><a href="inbox.html">Inbox</a><a href="friends.html">Friends</a><a href="forum.html">Forum</a><a href="profile-interactions.html">Interactions</a>
   </nav>
@@ -221,6 +249,7 @@
     <button class="profile-action" id="profile-like" type="button">♥ Like</button>
   </div>
   <a class="profile-text-link profile-interactions-link" href="profile-interactions.html">View Profile Interactions →</a>
+  <a id="profile-settings-link" class="compatibility-only" href="profile-privacy.html"></a><a id="profile-customise-link" class="compatibility-only" href="profile-customise.html"></a><a id="profile-preview-link" class="compatibility-only" href="profile-preview-studio.html"></a>
   <p class="profile-status" id="profile-status" role="status"></p>
 </section>
 <nav class="profile-page-nav" id="profile-page-nav" aria-label="Profile pages">
@@ -228,18 +257,18 @@
 <a href="profile-personal.html" data-profile-page-link="personal"><span aria-hidden="true">♙</span><span><strong>Personal Info</strong><small>Your personal details and signature</small></span><span aria-hidden="true">›</span></a>
 <a href="profile-site.html" aria-current="page" data-profile-page-link="site"><span aria-hidden="true">⚙</span><span><strong>Site Info</strong><small>YarnHub activity, privacy and settings</small></span><span aria-hidden="true">›</span></a>
 </nav>
-<div class="profile-tab-panel" id="panel-basic" role="tabpanel" aria-labelledby="tab-basic" data-profile-panel="basic">
+<div class="profile-tab-panel" id="panel-basic" role="tabpanel" aria-labelledby="tab-basic" data-profile-panel="basic" hidden></div>
+<div class="profile-tab-panel" id="panel-site" role="tabpanel" aria-labelledby="tab-site" data-profile-panel="site" hidden>
+<section class="profile-card"><h2>Membership Overview</h2><p class="profile-empty">A snapshot of this member's YarnHub membership and community activity.</p><div class="profile-stats-grid"><div><strong>Member Since</strong><span id="stat-joined">—</span></div><div><strong>Country</strong><span id="stat-country">—</span></div><div><strong>Topics</strong><span id="stat-topics">—</span></div><div><strong>Replies</strong><span id="stat-replies">—</span></div><div><strong>Friends</strong><span id="stat-friends">—</span></div><div><strong>People Like</strong><span id="stat-likes">0</span></div><div><strong>Love</strong><span id="stat-love">0</span></div><div><strong>Profile Views</strong><span id="stat-views">—</span></div></div></section>
+<section class="profile-card profile-privacy-card" id="profile-privacy-card" hidden><h2>Privacy &amp; Site Settings</h2><p class="profile-empty">Control who can view your personal information and profile features. Member ID, rank and wallet balances remain public across YarnHub.</p><p id="privacy-trial-banner" class="privacy-trial-banner" role="status"></p><form id="profile-privacy-form" class="profile-privacy-form"><div id="privacy-fields" class="privacy-fields"></div><button class="profile-save" type="submit">Save Settings</button><p id="privacy-status" role="status"></p></form></section>
+<p class="profile-owner-setting-note" id="site-settings-owner-note" hidden>These settings are available only to the profile owner.</p>
+<section class="profile-card" id="site-profile-links" hidden><h2>Profile Features &amp; Appearance</h2><p class="profile-empty">Manage your profile connections, public posts and premium appearance tools.</p><div class="profile-property-links"><a href="friends.html">Friends</a><a href="forum.html">Forum Posts</a><a href="profile-customise.html">Customise Profile</a><a href="profile-preview-studio.html">Preview Studio</a><a href="profile-privacy.html">Privacy Settings</a></div></section>
 <section class="profile-card profile-motto" id="motto-section" hidden><h2 id="profile-motto-title"></h2><p id="profile-motto"></p></section>
 <section class="profile-card" id="profile-wallet-actions" hidden><h2>Support this member</h2><p class="profile-empty">Send Credits or Gold Coins directly to this member's YarnHub wallet.</p><a class="profile-save" id="profile-send-wallet" href="member-transfer.html" style="display:inline-block;text-decoration:none;padding:9px 13px;border-radius:7px;font-weight:700">Send Credits / Gold Coins</a></section>
 
-<section class="profile-card"><h2>Farm Achievements</h2><div id="profile-farm-achievements" class="profile-farm-achievements"><p class="profile-empty">Loading farm badges…</p></div><a class="profile-text-link" href="farm/achievements.html">[ View Farm Achievements ]</a></section><section class="profile-card"><h2>Member Status</h2><div class="profile-stats-grid"><div><strong>Topics</strong><span id="stat-topics">—</span></div><div><strong>Replies</strong><span id="stat-replies">—</span></div><div><strong>Friends</strong><span id="stat-friends">—</span></div><div><strong>People Like</strong><span id="stat-likes">0</span></div><div><strong>Love</strong><span id="stat-love">0</span></div><div><strong>Profile Views</strong><span id="stat-views">—</span></div><div><strong>Joined</strong><span id="stat-joined">—</span></div><div><strong>Country</strong><span id="stat-country">—</span></div></div></section>
+<section class="profile-card"><h2>Farm Achievements</h2><div id="profile-farm-achievements" class="profile-farm-achievements"><p class="profile-empty">Loading farm badges…</p></div><a class="profile-text-link" href="farm/achievements.html">[ View Farm Achievements ]</a></section>
 <section class="profile-card" id="latest-actions"><h2 id="latest-actions-title">Member's Latest Actions</h2><div id="profile-latest-actions" class="profile-feed"><p class="profile-empty">No public activity to show yet.</p></div><a class="profile-text-link" id="profile-timeline" href="forum.html">[ TIMELINE / FORUM ]</a></section>
 <section class="profile-card" id="guestbook"><h2 id="guestbook-title">Guestbook</h2><p id="guestbook-locked-note" class="profile-empty" hidden>This member has locked their guestbook. New messages are not being accepted.</p><form id="guestbook-form" class="guestbook-form" hidden><label for="guestbook-message">Leave a message</label><textarea id="guestbook-message" rows="3" maxlength="1000" placeholder="Write a friendly message…"></textarea><button class="profile-save" type="submit">Sign Guestbook</button><p id="guestbook-status" role="status"></p></form><div id="guestbook-entries" class="profile-feed"><p class="profile-empty">Loading latest guestbook entry…</p></div><a id="guestbook-see-more" class="profile-text-link guestbook-see-more" href="profile-guestbook.html">See more guestbook entries →</a></section>
-</div>
-<div class="profile-tab-panel" id="panel-site" role="tabpanel" aria-labelledby="tab-site" data-profile-panel="site" hidden>
-<section class="profile-card profile-privacy-card" id="profile-privacy-card" hidden><h2>Privacy &amp; Site Settings</h2><p class="profile-empty">Control who can view your personal information and profile features. Member ID, rank and wallet balances remain public across YarnHub.</p><p id="privacy-trial-banner" class="privacy-trial-banner" role="status"></p><form id="profile-privacy-form" class="profile-privacy-form"><div id="privacy-fields" class="privacy-fields"></div><button class="profile-save" type="submit">Save Settings</button><p id="privacy-status" role="status"></p></form></section>
-<p class="profile-owner-setting-note" id="site-settings-owner-note" hidden>These settings are available only to the profile owner.</p>
-<section class="profile-card" id="site-profile-links"><h2>Profile Features</h2><div class="profile-property-links"><a href="friends.html">Friends</a><a href="forum.html">Forum Posts</a><a href="profile-customise.html">Customise Profile</a><a href="profile-preview-studio.html">Preview Studio</a></div></section>
 </div>
 <div class="profile-tab-panel" id="panel-personal" role="tabpanel" aria-labelledby="tab-personal" data-profile-panel="personal" hidden>
 <section class="profile-card"><h2>Personal Information</h2><div class="profile-info-list" id="profile-info-list"><p class="profile-empty">Loading member information…</p></div><div id="profile-edit-area" hidden><details class="profile-edit"><summary id="profile-edit-summary">✎ Edit My Profile</summary><form id="profile-edit-form" class="profile-edit-form">
@@ -249,7 +278,7 @@
 </div>
 <footer class="member-footer"><a href="dashboard.html">⌂ Home</a> · <a href="friends.html">Friends</a> · <a href="forum.html">Forum</a></footer>
 </main>
-<script type="module" src="profile.js?v=20261215-rare-profile1"></script>
+<script type="module" src="profile.js?v=20261215-site1"></script>
 <script type="module" src="rank-heartbeat.js?v=20261214-nickname-colors"></script>
 </body>
 </html>
