@@ -474,7 +474,10 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
  $("#stat-country").textContent=member.country||"—";$("#stat-joined").textContent=new Date(member.created_at).toLocaleDateString();
  $("#latest-actions-title").textContent=(member.display_name||member.username)+"'s Latest Actions";
  $("#guestbook-title").textContent="Guestbook ("+member.username+")";
- $("#profile-timeline").href="forum.html?author="+encodeURIComponent(member.username);
+ $("#profile-timeline").href="profile-timeline.html?username="+encodeURIComponent(member.username);
+ $("#guestbook-see-more").href="profile-guestbook.html?username="+encodeURIComponent(member.username);
+ document.querySelectorAll(".profile-section-directory").forEach(a=>a.href="profile-sections.html?username="+encodeURIComponent(member.username));
+ document.querySelectorAll('a[href="profile-badges.html"],a[href="profile-statistics.html"]').forEach(a=>a.href=a.getAttribute("href")+"?username="+encodeURIComponent(member.username));
  $("#profile-actions").hidden=isOwner;
  if(!isOwner){$("#profile-pm").href="inbox.html?to="+encodeURIComponent(member.username);}
  if(viewer&&!isOwner){await supabase.from("member_profile_views").insert({profile_user_id:member.id,viewer_id:viewer.id});}
