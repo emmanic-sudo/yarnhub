@@ -275,6 +275,29 @@
 .profile-page .profile-more-item:hover,.profile-page .profile-more-item:focus-visible{background:#1d4932;border-color:#d7b45e;outline:none}
 .profile-page .profile-more-danger{color:#ffc2b8;border-color:#75483e}
 @media(max-width:620px){.profile-page .profile-more-list{width:min(250px,calc(100vw - 28px))}.profile-page .profile-more-item{min-height:48px}}
+
+/* Compact ChatLanka-style three-page profile listings. */
+.profile-page .profile-page-nav.compact-profile-nav{display:flex!important;flex-direction:row!important;gap:0!important;justify-content:flex-start!important;align-items:center!important;padding:9px 14px!important;margin:0!important;background:#08150e!important;border:0!important;border-top:1px solid #65532e!important;border-bottom:1px solid #65532e!important;border-radius:0!important;overflow-x:auto!important;white-space:nowrap!important}
+.profile-page .compact-profile-nav a{display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;padding:8px 14px!important;border:0!important;border-right:1px solid #65532e!important;border-radius:0!important;background:transparent!important;color:#f2dda0!important;font-size:.88rem!important;font-weight:750!important;text-decoration:none!important}
+.profile-page .compact-profile-nav a:last-child{border-right:0!important}
+.profile-page .compact-profile-nav a:hover,.profile-page .compact-profile-nav a:focus-visible{background:#183321!important;outline:1px solid #d7b45e}
+.profile-page .compact-list-page{padding:8px 16px 16px!important;background:#0b1b12!important}
+.profile-page .compact-list-title{margin:4px 0 8px!important;padding:0 0 8px!important;border-bottom:1px solid #65532e!important;color:#f0d58f!important;font-size:1rem!important;font-weight:800!important}
+.profile-page .compact-info-list{display:block!important;margin:0!important;padding:0!important}
+.profile-page .compact-info-row,.profile-page .profile-info-row{display:grid!important;grid-template-columns:minmax(112px,38%) minmax(0,1fr)!important;gap:12px!important;align-items:start!important;margin:0!important;padding:9px 4px!important;border-bottom:1px solid #263d2d!important;color:#e8f0e8!important;font-size:.88rem!important;line-height:1.35!important}
+.profile-page .compact-info-row:last-child,.profile-page .profile-info-row:last-child{border-bottom:0!important}
+.profile-page .compact-info-row strong,.profile-page .profile-info-row strong{color:#d9bd72!important;font-weight:700!important}
+.profile-page .compact-info-row a{color:#e4c16d!important;text-decoration:none!important}
+.profile-page .compact-info-row a:hover{text-decoration:underline!important}
+.profile-page .legacy-profile-content{display:none!important}
+.profile-page .profile-section-directory{display:none!important}
+.profile-page #profile-info-list{padding:0!important}
+.profile-page #profile-edit-area{margin:10px 0 0!important}
+.profile-page #profile-edit-area details{border-top:1px solid #65532e!important;padding-top:9px!important}
+.profile-page #profile-edit-area summary{color:#e5c36f!important;cursor:pointer!important;font-size:.86rem!important}
+.profile-page .personal-privacy-note{font-size:.78rem!important;color:#b9cbbd!important;margin:5px 4px 8px!important}
+@media(max-width:480px){.profile-page .compact-info-row,.profile-page .profile-info-row{grid-template-columns:minmax(95px,36%) minmax(0,1fr)!important;gap:8px!important;padding:8px 2px!important}.profile-page .compact-profile-nav a{padding:8px 12px!important}}
+
 </style>
 </head>
 <body class="member-page profile-page profile-section-site" data-profile-section="site">
@@ -330,15 +353,9 @@
   <a id="profile-settings-link" class="compatibility-only" href="profile-privacy.html"></a><a id="profile-customise-link" class="compatibility-only" href="profile-customise.html"></a><a id="profile-preview-link" class="compatibility-only" href="profile-preview-studio.html"></a>
   <p class="profile-status" id="profile-status" role="status"></p>
 </section>
-<nav class="profile-page-nav" id="profile-page-nav" aria-label="Profile pages">
-<a href="profile.html" data-profile-page-link="basic"><span aria-hidden="true">◇</span><span><strong>Basic Profile</strong><small>Your public identity and highlights</small></span><span aria-hidden="true">›</span></a>
-<a href="profile-personal.html" data-profile-page-link="personal"><span aria-hidden="true">♙</span><span><strong>Personal Info</strong><small>Your personal details and signature</small></span><span aria-hidden="true">›</span></a>
-<a href="profile-site.html" aria-current="page" data-profile-page-link="site"><span aria-hidden="true">⚙</span><span><strong>Site Info</strong><small>YarnHub activity, privacy and settings</small></span><span aria-hidden="true">›</span></a>
-</nav>
-<a class="profile-section-directory" href="profile-sections.html">☷ Browse all profile sections <span>Open dedicated pages →</span></a>
-
-<div class="profile-tab-panel" id="panel-basic" role="tabpanel" aria-labelledby="tab-basic" data-profile-panel="basic" hidden></div>
-<div class="profile-tab-panel" id="panel-site" role="tabpanel" aria-labelledby="tab-site" data-profile-panel="site" hidden>
+<nav class="profile-page-nav compact-profile-nav" id="profile-page-nav" aria-label="Profile pages"><a href="profile.html" data-profile-page-link="basic">Basic Info</a><a href="profile-personal.html" data-profile-page-link="personal">Personal Info</a></nav>
+<div class="compact-list-page" id="compact-site-list" aria-label="Site information"><h2 class="compact-list-title">Site Info</h2><div class="compact-info-list"><div class="compact-info-row"><strong>Date Joined</strong><span id="site-joined">—</span></div><div class="compact-info-row"><strong>Country</strong><span id="site-country">—</span></div><div class="compact-info-row"><strong>Topics</strong><span id="site-topics">—</span></div><div class="compact-info-row"><strong>Replies</strong><span id="site-replies">—</span></div><div class="compact-info-row"><strong>Friends</strong><span id="site-friends">—</span></div><div class="compact-info-row"><strong>Likes Received</strong><span id="site-likes">—</span></div><div class="compact-info-row"><strong>Love Received</strong><span id="site-love">—</span></div><div class="compact-info-row"><strong>Profile Views</strong><span id="site-views">—</span></div></div></div><div class="profile-tab-panel legacy-profile-content" id="panel-basic" role="tabpanel" aria-labelledby="tab-basic" data-profile-panel="basic" hidden></div>
+<div class="profile-tab-panel legacy-profile-content" id="panel-site" role="tabpanel" aria-labelledby="tab-site" data-profile-panel="site" hidden>
 <section class="profile-card"><h2>Membership Overview</h2><p class="profile-empty">A snapshot of this member's YarnHub membership and community activity.</p><div class="profile-stats-grid"><div><strong>Member Since</strong><span id="stat-joined">—</span></div><div><strong>Country</strong><span id="stat-country">—</span></div><div><strong>Topics</strong><span id="stat-topics">—</span></div><div><strong>Replies</strong><span id="stat-replies">—</span></div><div><strong>Friends</strong><span id="stat-friends">—</span></div><div><strong>People Like</strong><span id="stat-likes">0</span></div><div><strong>Love</strong><span id="stat-love">0</span></div><div><strong>Profile Views</strong><span id="stat-views">—</span></div></div></section>
 <section class="profile-card profile-privacy-card" id="profile-privacy-card" hidden><h2>Privacy &amp; Site Settings</h2><p class="profile-empty">Control who can view your personal information and profile features. Member ID, rank and wallet balances remain public across YarnHub.</p><p id="privacy-trial-banner" class="privacy-trial-banner" role="status"></p><form id="profile-privacy-form" class="profile-privacy-form"><div id="privacy-fields" class="privacy-fields"></div><button class="profile-save" type="submit">Save Settings</button><p id="privacy-status" role="status"></p></form></section>
 <p class="profile-owner-setting-note" id="site-settings-owner-note" hidden>These settings are available only to the profile owner.</p>
@@ -350,7 +367,7 @@
 <section class="profile-card" id="latest-actions"><h2 id="latest-actions-title">Member's Latest Actions</h2><div id="profile-latest-actions" class="profile-feed"><p class="profile-empty">No public activity to show yet.</p></div><a class="profile-text-link" id="profile-timeline" href="forum.html">[ TIMELINE / FORUM ]</a></section>
 <section class="profile-card" id="guestbook"><h2 id="guestbook-title">Guestbook</h2><p id="guestbook-locked-note" class="profile-empty" hidden>This member has locked their guestbook. New messages are not being accepted.</p><form id="guestbook-form" class="guestbook-form" hidden><label for="guestbook-message">Leave a message</label><textarea id="guestbook-message" rows="3" maxlength="1000" placeholder="Write a friendly message…"></textarea><button class="profile-save" type="submit">Sign Guestbook</button><p id="guestbook-status" role="status"></p></form><div id="guestbook-entries" class="profile-feed"><p class="profile-empty">Loading latest guestbook entry…</p></div><a id="guestbook-see-more" class="profile-text-link guestbook-see-more" href="profile-guestbook.html">See more guestbook entries →</a></section>
 </div>
-<div class="profile-tab-panel" id="panel-personal" role="tabpanel" aria-labelledby="tab-personal" data-profile-panel="personal" hidden>
+<div class="profile-tab-panel legacy-profile-content" id="panel-personal" role="tabpanel" aria-labelledby="tab-personal" data-profile-panel="personal" hidden>
 <section class="profile-card"><h2>Personal Information</h2><div class="profile-info-list" id="profile-info-list"><p class="profile-empty">Loading member information…</p></div><div id="profile-edit-area" hidden><details class="profile-edit"><summary id="profile-edit-summary">✎ Edit My Profile</summary><form id="profile-edit-form" class="profile-edit-form">
 <label>Country<input name="country" maxlength="80"></label><label>City<input name="city" maxlength="80"></label><label>Mood<input name="mood" maxlength="100"></label><label>Real name<input name="real_name" maxlength="100"></label><label>Profile title / motto<input name="motto" maxlength="160"></label><label>Signature below profile picture<textarea name="signature" maxlength="180" rows="2" placeholder="Write a short signature that appears below your profile picture…"></textarea><small>Maximum 180 characters.</small></label><label>Likes<input name="likes_text" maxlength="300"></label><label>Dislikes<input name="dislikes_text" maxlength="300"></label><label>Good habits<textarea name="good_habits" maxlength="500" rows="2"></textarea></label><label>Bad habits<textarea name="bad_habits" maxlength="500" rows="2"></textarea></label><label>Music<textarea name="music" maxlength="300" rows="2"></textarea></label><label>Sport<input name="sport" maxlength="120"></label><label>Profession<input name="profession" maxlength="120"></label><label>About Me<textarea name="about_me" maxlength="1500" rows="4"></textarea></label><button class="profile-save" type="submit">Save Profile</button><p id="profile-edit-status" role="status"></p>
 </form></details></div></section>
