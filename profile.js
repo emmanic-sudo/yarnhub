@@ -543,7 +543,6 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
  put("basic-following",$("#profile-following-count")?.textContent);
  const copyStat=(from,to)=>put(to,$("#"+from)?.textContent);
  [["stat-joined","site-joined"],["stat-country","site-country"],["stat-topics","site-topics"],["stat-replies","site-replies"],["stat-friends","site-friends"],["stat-likes","site-likes"],["stat-love","site-love"],["stat-views","site-views"]].forEach(([from,to])=>copyStat(from,to));
- document.querySelectorAll("[data-profile-feature-link]").forEach(a=>a.href=a.href.split("?")[0]+"?username="+encodeURIComponent(member.username));
 }
 function fillEditForm(){
  const f=$("#profile-edit-form");const vals={country:member.country,bio:member.bio,...details};
