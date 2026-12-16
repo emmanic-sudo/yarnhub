@@ -273,7 +273,7 @@ async function loadFarmAchievements(){
  box.replaceChildren();
  if(error){box.textContent="Farm achievements are unavailable right now.";return;}
  if(!data?.length){box.textContent="No farm badges earned yet.";return;}
- data.forEach(item=>{
+ data.filter(item=>item.earned===true).forEach(item=>{
   const badge=document.createElement("span");badge.className="profile-farm-badge";
   badge.textContent=item.badge_icon+" "+item.title;badge.title=item.description;
   box.append(badge);
