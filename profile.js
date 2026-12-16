@@ -533,7 +533,7 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
  put("basic-member-id",member.member_number==null?"—":"YH"+String(member.member_number).padStart(6,"0"));
  put("basic-rank",$("#profile-rank")?.textContent||"—");
  put("basic-presence",$("#profile-presence-label")?.textContent||"—");
- put("basic-premium",profileAccess.is_vip===true?"VIP":(profileAccess.is_premium===true?"Premium":"Standard"));
+ put("basic-premium",$("#profile-vip-badge")&&!$("#profile-vip-badge").hidden?"VIP":"Standard");
  put("basic-mood",details.mood);
  put("basic-motto",details.motto);
  put("basic-credits",$("#profile-credits")?.textContent);
