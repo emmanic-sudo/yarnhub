@@ -19,7 +19,7 @@ const defaultPrivacy={
 };
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
-function infoRow(label,value){if(!value)return;const p=el("p","profile-info-row");const b=el("strong","",label+": ");p.append(b,document.createTextNode(value));$("#profile-info-list").append(p);}
+function infoRow(label,value){if(value===null||value===undefined||String(value).trim()==="")return;const p=el("div","profile-info-row");const b=el("strong","",label);const v=el("span","",String(value));p.append(b,v);$("#profile-info-list").append(p);}
 function relativeDate(date){const sec=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/1000));if(sec<60)return "just now";if(sec<3600)return Math.floor(sec/60)+" minutes ago";if(sec<86400)return Math.floor(sec/3600)+" hours ago";return Math.floor(sec/86400)+" days ago";}
 function showStatus(s){$("#profile-status").textContent=s;}
 function lastSeenLabel(value){
@@ -529,6 +529,21 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
  $("#profile-info-list").replaceChildren();
  infoRow("Real Name",details.real_name);infoRow("City",details.city);infoRow("Country",member.country);infoRow("Likes",details.likes_text);infoRow("Dislikes",details.dislikes_text);infoRow("Good Habits",details.good_habits);infoRow("Bad Habits",details.bad_habits);infoRow("Music",details.music);infoRow("Sport",details.sport);infoRow("Profession",details.profession);infoRow("About Me",details.about_me);
  if(!$("#profile-info-list").children.length)$("#profile-info-list").append(el("p","profile-empty","This member has not added personal information yet."));
+ const put=(id,value)=>{const node=$("#"+id);if(node)node.textContent=(value===null||value===undefined||String(value).trim()==="")?"—":String(value);};
+ put("basic-member-id",member.member_number==null?"—":"YH"+String(member.member_number).padStart(6,"0"));
+ put("basic-rank",$("#profile-rank")?.textContent||"—");
+ put("basic-presence",$("#profile-presence-label")?.textContent||"—");
+ put("basic-premium",profileAccess.is_vip===true?"VIP":(profileAccess.is_premium===true?"Premium":"Standard"));
+ put("basic-mood",details.mood);
+ put("basic-motto",details.motto);
+ put("basic-credits",$("#profile-credits")?.textContent);
+ put("basic-gold",$("#profile-gold")?.textContent);
+ put("basic-friends",$("#profile-friends-count")?.textContent);
+ put("basic-followers",$("#profile-followers-count")?.textContent);
+ put("basic-following",$("#profile-following-count")?.textContent);
+ const copyStat=(from,to)=>put(to,$("#"+from)?.textContent);
+ [["stat-joined","site-joined"],["stat-country","site-country"],["stat-topics","site-topics"],["stat-replies","site-replies"],["stat-friends","site-friends"],["stat-likes","site-likes"],["stat-love","site-love"],["stat-views","site-views"]].forEach(([from,to])=>copyStat(from,to));
+ document.querySelectorAll("[data-profile-feature-link]").forEach(a=>a.href=a.href.split("?")[0]+"?username="+encodeURIComponent(member.username));
 }
 function fillEditForm(){
  const f=$("#profile-edit-form");const vals={country:member.country,bio:member.bio,...details};
