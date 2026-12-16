@@ -301,6 +301,29 @@ body.profile-page{background:#07130d!important;color:#f3f0e4!important}.profile-
 .profile-page .profile-more-item:hover,.profile-page .profile-more-item:focus-visible{background:#1d4932;border-color:#d7b45e;outline:none}
 .profile-page .profile-more-danger{color:#ffc2b8;border-color:#75483e}
 @media(max-width:620px){.profile-page .profile-more-list{width:min(250px,calc(100vw - 28px))}.profile-page .profile-more-item{min-height:48px}}
+
+/* Compact ChatLanka-style three-page profile listings. */
+.profile-page .profile-page-nav.compact-profile-nav{display:flex!important;flex-direction:row!important;gap:0!important;justify-content:flex-start!important;align-items:center!important;padding:9px 14px!important;margin:0!important;background:#08150e!important;border:0!important;border-top:1px solid #65532e!important;border-bottom:1px solid #65532e!important;border-radius:0!important;overflow-x:auto!important;white-space:nowrap!important}
+.profile-page .compact-profile-nav a{display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;padding:8px 14px!important;border:0!important;border-right:1px solid #65532e!important;border-radius:0!important;background:transparent!important;color:#f2dda0!important;font-size:.88rem!important;font-weight:750!important;text-decoration:none!important}
+.profile-page .compact-profile-nav a:last-child{border-right:0!important}
+.profile-page .compact-profile-nav a:hover,.profile-page .compact-profile-nav a:focus-visible{background:#183321!important;outline:1px solid #d7b45e}
+.profile-page .compact-list-page{padding:8px 16px 16px!important;background:#0b1b12!important}
+.profile-page .compact-list-title{margin:4px 0 8px!important;padding:0 0 8px!important;border-bottom:1px solid #65532e!important;color:#f0d58f!important;font-size:1rem!important;font-weight:800!important}
+.profile-page .compact-info-list{display:block!important;margin:0!important;padding:0!important}
+.profile-page .compact-info-row,.profile-page .profile-info-row{display:grid!important;grid-template-columns:minmax(112px,38%) minmax(0,1fr)!important;gap:12px!important;align-items:start!important;margin:0!important;padding:9px 4px!important;border-bottom:1px solid #263d2d!important;color:#e8f0e8!important;font-size:.88rem!important;line-height:1.35!important}
+.profile-page .compact-info-row:last-child,.profile-page .profile-info-row:last-child{border-bottom:0!important}
+.profile-page .compact-info-row strong,.profile-page .profile-info-row strong{color:#d9bd72!important;font-weight:700!important}
+.profile-page .compact-info-row a{color:#e4c16d!important;text-decoration:none!important}
+.profile-page .compact-info-row a:hover{text-decoration:underline!important}
+.profile-page .legacy-profile-content{display:none!important}
+.profile-page .profile-section-directory{display:none!important}
+.profile-page #profile-info-list{padding:0!important}
+.profile-page #profile-edit-area{margin:10px 0 0!important}
+.profile-page #profile-edit-area details{border-top:1px solid #65532e!important;padding-top:9px!important}
+.profile-page #profile-edit-area summary{color:#e5c36f!important;cursor:pointer!important;font-size:.86rem!important}
+.profile-page .personal-privacy-note{font-size:.78rem!important;color:#b9cbbd!important;margin:5px 4px 8px!important}
+@media(max-width:480px){.profile-page .compact-info-row,.profile-page .profile-info-row{grid-template-columns:minmax(95px,36%) minmax(0,1fr)!important;gap:8px!important;padding:8px 2px!important}.profile-page .compact-profile-nav a{padding:8px 12px!important}}
+
 </style></head>
 <body class="profile-page" data-profile-section="personal">
 <main class="dashboard profile-shell"><header class="member-top"><a class="member-brand" href="dashboard.html">YARNHUB</a><!-- Global Home/Inbox/Friends/Forum bar removed from member profile. --></header>
@@ -335,14 +358,8 @@ body.profile-page{background:#07130d!important;color:#f3f0e4!important}.profile-
 <a id="profile-settings-link" class="compatibility-only" href="profile-privacy.html"></a><a id="profile-customise-link" class="compatibility-only" href="profile-customise.html"></a><a id="profile-preview-link" class="compatibility-only" href="profile-preview-studio.html"></a><a class="profile-text-link profile-interactions-link" href="profile-interactions.html">View Profile Interactions →</a>
 <p class="profile-status" id="profile-status" role="status"></p>
 
-<nav class="profile-page-nav" id="profile-page-nav" aria-label="Profile pages">
-<a href="profile.html" data-profile-page-link="basic"><span>◇</span><span><strong>Basic Profile</strong><small>Your public identity and highlights</small></span><span>›</span></a>
-<a href="profile-personal.html" aria-current="page" data-profile-page-link="personal"><span>♙</span><span><strong>Personal Info</strong><small>Your personal details and signature</small></span><span>›</span></a>
-<a href="profile-site.html" data-profile-page-link="site"><span>⚙</span><span><strong>Site Info</strong><small>Membership, activity and settings</small></span><span>›</span></a>
-</nav>
-<a class="profile-section-directory" href="profile-sections.html">☷ Browse all profile sections <span>Open dedicated pages →</span></a>
-
-<section class="profile-card"><h2>Personal Information</h2><p class="personal-privacy-note">Only information permitted by this member's privacy settings is displayed to visitors.</p><div class="profile-info-list" id="profile-info-list"><p class="profile-empty">Loading personal information…</p></div><div id="profile-edit-area" hidden><details class="profile-edit" open>
+<nav class="profile-page-nav compact-profile-nav" id="profile-page-nav" aria-label="Profile pages"><a href="profile.html" data-profile-page-link="basic">Basic Info</a><a href="profile-site.html" data-profile-page-link="site">Site Info</a></nav>
+<section class="compact-list-page personal-list-page"><h2 class="compact-list-title">Personal Info</h2><p class="personal-privacy-note">Only information permitted by this member's privacy settings is displayed to visitors.</p><div class="profile-info-list" id="profile-info-list"><p class="profile-empty">Loading personal information…</p></div><div id="profile-edit-area" hidden><details class="profile-edit">
 <summary id="profile-edit-summary">✎ Edit My Personal Information</summary>
 <form id="profile-edit-form" class="profile-edit-form">
 <label>Profile bio<textarea name="bio" maxlength="500" rows="3" placeholder="Write a short introduction about yourself"></textarea></label>
