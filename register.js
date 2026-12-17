@@ -7,11 +7,12 @@
   if (!form || !message) return;
 
   var API = "https://ylikssojlqsbgrglcrdr.supabase.co/auth/v1/signup";
-  var API_KEY = "sb_publishable_qN2Ng37dRJe5Bt1wraRQfA_2_FMIekA";
+  var config = document.getElementById("yarnhub-register-config");
+  var API_KEY = config ? config.getAttribute("content") : "";
 
   function field(name) {
     var el = form.elements[name];
-    return el ? String(el.value || "").replace(/^\\s+|\\s+$/g, "") : "";
+    return el ? String(el.value || "").replace(/^\s+|\s+$/g, "") : "";
   }
   function show(text, kind) {
     message.className = "auth-message" + (kind ? " " + kind : "");
@@ -19,7 +20,7 @@
     message.appendChild(document.createTextNode(text));
   }
   function validDate(value) {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     var parts = value.split("-");
     var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
     return date.getFullYear() === Number(parts[0]) &&
@@ -104,7 +105,7 @@
     if (!validDate(birthday)) {
       show("Enter your birthday in YYYY-MM-DD format.", "error"); return false;
     }
-    if (!/^\\S+@\\S+\\.\\S+$/.test(email)) {
+    if (!/^\S+@\S+\.\S+$/.test(email)) {
       show("Enter a valid email address for account recovery.", "error"); return false;
     }
     if (!country || !sex || !locationName) {
