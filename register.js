@@ -39,14 +39,13 @@
       button.innerHTML = "Create my account";
       var result = {};
       try { result = xhr.responseText ? JSON.parse(xhr.responseText) : {}; } catch (ignore) {}
-      if (xhr.status >= 200 && xhr.status < 300 && result.user) {
+      if (xhr.status >= 200 && xhr.status < 300 && (result.user || result.id)) {
         if (result.access_token && result.refresh_token) {
-          show("Your account is ready. Opening YarnHub…", "success");
-          window.location.href = "welcome.html";
+          show("Your account has been created. Please sign in using your UserID and password.", "success");
         } else {
           show("Your account request was received. Check your email and confirm your address, then return to YarnHub to log in. Also check Spam or Promotions.", "success");
-          form.reset();
         }
+        form.reset();
         return;
       }
       var error = result.msg || result.message || result.error_description || result.error || "We couldn't create your account. Please check your details and try again.";
