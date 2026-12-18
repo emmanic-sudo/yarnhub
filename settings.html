@@ -1,6 +1,23 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1714"><title>YarnHub — Settings</title><link rel="stylesheet" href="styles.css?v=20261212-fresh"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#FFF4EC"><title>YarnHub — Settings</title><link rel="stylesheet" href="styles.css?v=20261218-tropical-sunset-phase6"><style>
 .page{width:min(680px,calc(100% - 24px));margin:18px auto 40px}.head,.panel{padding:19px;border:1px solid #365344;border-radius:14px;background:#142a21;margin-bottom:12px}.head{background:linear-gradient(135deg,#174533,#10251d)}.back{color:#e8c36e;text-decoration:none;font-size:.84rem}.head h1{margin:10px 0 4px;color:#f0cf83}.head p,.muted{color:#b4c6ba;font-size:.86rem}.panel h2{margin:0 0 7px;color:#e8c36e;font-size:1.05rem}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #ffffff12}.row:first-of-type{border-top:0}.row span{min-width:0}.row small{display:block;color:#b4c6ba}.action{border:1px solid #98743a;border-radius:9px;padding:9px 12px;background:#e8c36e;color:#18251d;text-decoration:none;font-size:.82rem;font-weight:850;white-space:nowrap}.danger{background:#3b2522;border-color:#71413a;color:#ffd0c7}.message{min-height:1.4em;color:#b4c6ba;font-size:.84rem}
+</style><style>
+/* YarnHub Tropical Sunset Phase 6 */
+:root{color-scheme:light}
+body{background:#FFF4EC!important;color:#572B25!important}
+.page,.prem-page,.transfer-wrap,.content-shell,.member-day-page,.owner-page,.panel,.head,.hero,.section,.grid,.metric,.ranking,.rank-row,.ticket,.ticket-form,.guidelines,.reply,.tabs,.row,.gold-section-nav,.gold-subpage,.md-section,.md-heading,.content-card,.content-head{
+ background-color:#fff!important;color:#572B25!important;border-color:#F3C8BC!important;
+}
+h1,h2,h3,.brand,.eyebrow,.md-kicker,.content-eyebrow,.prem-status,.rank-no{color:#C82D69!important}
+p,.muted,.head p,.hero p,.md-date,.metric span,.rank-value,.meta,.subtitle{color:#956C65!important}
+a{color:#C82D69!important}
+button,.btn,.action,.gold-section-tab,.tabs button{
+ background:#FFF0E9!important;color:#C82D69!important;border-color:#F3C8BC!important;
+}
+button.primary,.btn.primary,.action.primary,.gold-section-tab.is-active,.tabs button.active{
+ background:linear-gradient(135deg,#FF9B42,#E87962 60%,#D92E78)!important;color:#fff!important;border-color:transparent!important;
+}
+input,textarea,select{background:#FFFAF7!important;color:#572B25!important;border-color:#F3C8BC!important}
 </style></head><body class="member-page"><main class="page"><header class="head"><a class="back" href="dashboard.html">← Back to dashboard</a><h1>Account Settings</h1><p>Manage your YarnHub account access and security.</p></header><section class="panel"><h2>Your account</h2><div class="row"><span><strong id="username">Loading…</strong><small>Your YarnHub UserID</small></span><a class="action" id="profile" href="profile.html">View profile</a></div><div class="row"><span><strong id="email">—</strong><small>Account recovery email</small></span></div></section><section class="panel" id="profile-cosmetics-admin-panel" hidden><h2>Administration</h2><div class="row"><span><strong>Profile Cosmetics</strong><small>Manage frames, effects, member ownership and award history.</small></span><a class="action" href="profile-cosmetics-admin.html">Open admin panel</a></div></section><section class="panel"><h2>CL Premium</h2><div class="row"><span><strong>Premium Features</strong><small>Manage your VIP-only YarnHub features and settings.</small></span><a class="action" href="premium-features.html">Open panel</a></div></section><section class="panel"><h2>Password &amp; security</h2><p class="muted">Send a secure password reset link to the email address registered with your account.</p><button class="action" id="reset" type="button">Send password reset link</button><p class="message" id="message" role="status" aria-live="polite"></p></section><section class="panel"><h2>Session</h2><p class="muted">Sign out when you are using a shared device.</p><button class="action danger" id="logout" type="button">Sign out of YarnHub</button></section><footer class="muted" style="text-align:center;padding:12px"><a href="help.html" style="color:#e8c36e">Help centre</a> · <a href="stats.html" style="color:#e8c36e">Community stats</a></footer></main><script type="module">
 import {supabase} from "./yarnhub-client.js?v=20261212-shared-client";
 const $=s=>document.querySelector(s);const {data:{session}}=await supabase.auth.getSession();if(!session){location.replace("index.html");throw new Error("Sign in required");}
