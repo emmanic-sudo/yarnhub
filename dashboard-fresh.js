@@ -150,7 +150,7 @@ async function loadOwner(){
  if(r.error)throw r.error;if(r.data===true)$("#fresh-owner").style.display="block";
 }
 const logout=$("#fresh-logout");
-logout.addEventListener("click",async()=>{logout.disabled=true;logout.textContent="Signing out…";try{if(client)await timeout(client.auth.signOut(),"Sign out",9000);}catch(e){console.warn("YarnHub sign out:",e);}location.replace("index.html");});
+logout.addEventListener("click",()=>{location.href="logout.html";});
 window.addEventListener("online",()=>{if(user)location.reload();});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&user){paintDate();loadNotificationCount().catch(e=>console.warn("YarnHub notification count:",e));}});
 setInterval(()=>{if(document.visibilityState==="visible"&&user)loadNotificationCount().catch(e=>console.warn("YarnHub notification count:",e));},30000);
