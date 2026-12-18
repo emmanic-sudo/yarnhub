@@ -53,7 +53,7 @@
     <section class="register-card" aria-labelledby="register-title">
       <h2 id="register-title">Your account details</h2>
       <p class="form-hint">Choose your own UserID. Your password must contain at least 6 characters.</p>
-  <form id="register-form">
+  <form id="register-form" onsubmit="var m=document.getElementById('auth-message');if(m){m.textContent='Registration script did not start. Reload this page and try again.';}return false;">
     <p class="form-hint">Use lowercase letters, numbers, - and _ only for your UserID and password.</p>
     <label for="reg-username">Nickname / UserID</label>
     <input id="reg-username" name="username" autocomplete="username" placeholder="Choose your own UserID" minlength="4" maxlength="20" pattern="[a-z][a-z0-9_-]{3,19}" title="Start with a letter; use lowercase a-z, 0-9, - or _." required>
@@ -87,6 +87,6 @@
     </section>
   </main>
   <footer><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a><a href="contact.html">Contact</a><p>© <span id="year"></span> YarnHub. Africa connects here.</p></footer>
-  <script src="register.js?v=20261217-keypad1"></script>
+  <script src="register.js?v=20261218-registerfix1" onerror="var m=document.getElementById('auth-message');if(m){m.textContent='YarnHub could not load the registration service. Please reload the page.';}"></script>
 </body>
 </html>
