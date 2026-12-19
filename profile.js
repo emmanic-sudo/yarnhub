@@ -68,11 +68,10 @@ async function loadNicknameStyle(){
 async function loadWalletPresence(){
  const {data,error}=await supabase.rpc("yarnhub_get_profile_wallet_presence",{p_username:member.username});
  if(error||!data){
-  $("#profile-credits").textContent="Unavailable";$("#profile-gold").textContent="Unavailable";
+  $("#profile-credits").textContent="Unavailable";
   if(error)console.warn("Profile wallet/presence:",error.message);return;
  }
- $("#profile-credits").textContent=Number(data.credits||0).toLocaleString("en-NG");
- $("#profile-gold").textContent=Number(data.gold_coins||0).toLocaleString("en-NG");
+ $("#profile-credits").textContent=Number(data.yarnhub_coins??data.credits??0).toLocaleString("en-NG");
  presenceSnapshot={is_online:data.is_online===true,last_seen_at:data.last_seen_at||null,activity_label:data.activity_label||null};
  paintPresence();
 }
