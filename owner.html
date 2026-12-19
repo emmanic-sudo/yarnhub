@@ -9,6 +9,8 @@
 <link rel="stylesheet" href="styles.css?v=20261210-navy1">
 <style>
 .owner-autopost-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.owner-autopost-stats article{padding:13px;border:1px solid #315044;border-radius:13px;background:#10271f;min-width:0}.owner-autopost-stats strong,.owner-autopost-stats small{display:block}.owner-autopost-stats strong{font-size:1.15rem;overflow-wrap:anywhere}.owner-autopost-stats small{font-size:.72rem;color:#a8c1b0;margin-top:4px}.owner-autopost-actions{display:flex;gap:9px;flex-wrap:wrap}.owner-autopost-actions button{min-height:42px}.owner-autopost-subtitle{font-size:1rem;margin:22px 0 10px}.owner-autopost-history-row{padding:11px 0;border-bottom:1px solid #294338}.owner-autopost-history-row strong,.owner-autopost-history-row small{display:block}.owner-autopost-history-row small{color:#a8c1b0;margin-top:3px;font-size:.75rem}@media(max-width:420px){.owner-autopost-stats{grid-template-columns:1fr 1fr}.owner-autopost-stats article:last-child{grid-column:1/-1}}
+
+.economy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.economy-stat{padding:13px;border:1px solid #315044;border-radius:13px;background:#10271f;min-width:0}.economy-stat strong,.economy-stat small{display:block}.economy-stat strong{font-size:1.1rem;overflow-wrap:anywhere}.economy-stat small{font-size:.72rem;color:#a8c1b0;margin-top:4px}.economy-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.economy-tools{display:grid;gap:9px}.economy-tools input,.economy-tools select{width:100%;min-height:42px;padding:10px;border:1px solid #45685a;border-radius:9px;background:#0e211b;color:#f4fff7}.economy-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.economy-form-grid label{display:grid;gap:5px;font-size:.78rem;color:#b8cbbf}.economy-form-grid input{width:100%;min-height:40px;padding:9px;border:1px solid #45685a;border-radius:8px;background:#0e211b;color:#f4fff7}.economy-member,.economy-audit-row{padding:12px 0;border-bottom:1px solid #294338}.economy-member-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.economy-member strong,.economy-member small,.economy-audit-row strong,.economy-audit-row small{display:block}.economy-member small,.economy-audit-row small{color:#a8c1b0;font-size:.75rem;margin-top:3px;overflow-wrap:anywhere}.economy-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.economy-actions button{min-height:36px}.economy-warning{color:#ffc58a;font-size:.78rem}.economy-subhead{font-size:1rem;margin:18px 0 8px}.economy-note{font-size:.78rem;color:#a8c1b0}.economy-list{display:grid;gap:2px}.economy-form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.economy-form-actions button{min-height:42px}@media(max-width:700px){.economy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.economy-split{grid-template-columns:1fr}}@media(max-width:420px){.economy-form-grid{grid-template-columns:1fr}.economy-grid{gap:7px}.economy-stat{padding:10px}.economy-stat strong{font-size:1rem}}
 </style>
 </head>
 <body class="owner-page">
@@ -59,12 +61,62 @@
     <h3 class="owner-autopost-subtitle">Recent Owner posts</h3>
     <div id="autopost-history" class="owner-staff-list"><p class="owner-muted">Loading history…</p></div>
   </section>
+
+  <section class="owner-card" id="owner-economy-card" hidden>
+    <div class="owner-section-heading"><div><p class="owner-eyebrow">PRIVATE FINANCIAL OVERSIGHT</p><h2>YarnHub Economy Control</h2></div><span class="owner-lock">♛ Owner only</span></div>
+    <p class="owner-muted">Private wallet totals, currency movement, member wallet controls and future economy settings. Individual member balances and Gold Coin holdings are never shown publicly here.</p>
+    <div class="economy-grid">
+      <article class="economy-stat"><strong id="eco-yc-circulation">—</strong><small>YC currently in circulation</small></article>
+      <article class="economy-stat"><strong id="eco-yc-earned">—</strong><small>YC recorded as earned</small></article>
+      <article class="economy-stat"><strong id="eco-yc-spent">—</strong><small>YC recorded as spent</small></article>
+      <article class="economy-stat"><strong id="eco-yc-fees">—</strong><small>Transfer fees removed</small></article>
+      <article class="economy-stat"><strong id="eco-gc-circulation">—</strong><small>GC currently in circulation</small></article>
+      <article class="economy-stat"><strong id="eco-gc-issued">—</strong><small>GC recorded as issued</small></article>
+      <article class="economy-stat"><strong id="eco-frozen-count">—</strong><small>Frozen YC wallets</small></article>
+      <article class="economy-stat"><strong id="eco-member-count">—</strong><small>Registered members</small></article>
+    </div>
+    <div class="economy-split">
+      <div>
+        <h3 class="economy-subhead">Find a member wallet</h3>
+        <div class="economy-tools"><input id="eco-member-query" type="search" placeholder="Search username or display name" autocomplete="off"><button class="owner-primary" id="eco-member-search" type="button">Search members</button></div>
+        <p class="economy-note">YC and GC balances are private owner-only information. Freeze actions require a reason and are recorded.</p>
+        <div id="eco-member-results" class="economy-list"><p class="owner-muted">Search for a member to inspect their wallet.</p></div>
+      </div>
+      <div>
+        <h3 class="economy-subhead">Top 10 richest members</h3>
+        <p class="economy-note">YC only. This private owner view includes balances and freeze status.</p>
+        <div id="eco-leaderboard" class="economy-list"><p class="owner-muted">Loading leaderboard…</p></div>
+      </div>
+    </div>
+    <h3 class="economy-subhead">Future rewards, fees and limits</h3>
+    <p class="economy-note">Changes apply to future claims and new transfers/bets only. Existing wallet balances and completed transactions are not rewritten.</p>
+    <form id="eco-settings-form" class="economy-tools">
+      <div class="economy-form-grid">
+        <label>YC claim amount<input id="eco-yc-amount" type="number" min="1" max="1000000" required></label>
+        <label>YC claim interval (minutes)<input id="eco-yc-interval" type="number" min="5" max="1440" required></label>
+        <label>GC claim amount<input id="eco-gc-amount" type="number" min="1" max="10000" required></label>
+        <label>GC claim interval (minutes)<input id="eco-gc-interval" type="number" min="5" max="1440" required></label>
+        <label>Minimum YC transfer<input id="eco-transfer-min" type="number" min="1" required></label>
+        <label>Maximum YC transfer<input id="eco-transfer-max" type="number" min="1" required></label>
+        <label>Sender transfer fee (%)<input id="eco-transfer-fee" type="number" min="0" max="10" step="0.01" required></label>
+        <label>Football minimum stake (YC)<input id="eco-football-min" type="number" min="1" required></label>
+        <label>Football maximum stake (YC)<input id="eco-football-max" type="number" min="1" required></label>
+        <label>Football bookmaker margin (%)<input id="eco-football-margin" type="number" min="0" max="20" step="0.01" required></label>
+        <label>Maximum accumulator selections<input id="eco-accumulator-max" type="number" min="1" max="30" required></label>
+      </div>
+      <div class="economy-form-actions"><button class="owner-primary" id="eco-save-settings" type="submit">Save future economy settings</button><button class="owner-remove" id="eco-reset-settings" type="button">Reload saved settings</button></div>
+      <p class="owner-status" id="eco-settings-status" role="status" aria-live="polite"></p>
+    </form>
+    <h3 class="economy-subhead">Economy administration history</h3>
+    <div id="eco-audit" class="economy-list"><p class="owner-muted">Loading audit history…</p></div>
+    <p class="economy-note" id="eco-updated-at"></p>
+  </section>
   <section class="owner-card owner-protection">
     <h2>Permanent Owner Protection</h2>
     <ul><li>YarnHub has exactly one Owner.</li><li>The Owner cannot be removed or downgraded through staff management.</li><li>Admins and Moderators cannot appoint another Owner.</li><li>All staff changes are recorded in a private audit log.</li></ul>
   </section>
   <p class="owner-footer"><a href="dashboard.html">Dashboard</a> · <a href="profile.html?username=emmanic">My Profile</a> · <button id="owner-logout" type="button">Logout</button></p>
 </main>
-<script type="module" src="owner.js?v=20261214-autopost1"></script>
+<script type="module" src="owner.js?v=20261219-economy1"></script>
 </body>
 </html>
