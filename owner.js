@@ -167,6 +167,7 @@ async function loadEconomyOverview(){
  $("#eco-yc-earned").textContent=fmtYC(data.yc_earned_total);
  $("#eco-yc-spent").textContent=fmtYC(data.yc_spent_total);
  $("#eco-yc-fees").textContent=fmtYC(data.yc_fees_removed);
+ $("#eco-yc-transfer-volume").textContent=fmtYC(data.yc_transfer_volume);
  $("#eco-gc-circulation").textContent=fmtGC(data.gc_circulation);
  $("#eco-gc-issued").textContent=fmtGC(data.gc_issued_total);
  $("#eco-frozen-count").textContent=Number(data.frozen_wallets||0).toLocaleString("en-NG");
