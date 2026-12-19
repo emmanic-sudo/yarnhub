@@ -109,3 +109,135 @@ $("#autopost-run").addEventListener("click",async()=>{
   await loadAutopost();
 });
 await loadAutopost();
+
+/* Owner-only YarnHub Economy Control */
+const economyCard=$("#owner-economy-card");
+economyCard.hidden=false;
+const fmtYC=n=>Number(n||0).toLocaleString("en-NG")+" YC";
+const fmtGC=n=>Number(n||0).toLocaleString("en-NG")+" GC";
+function economyStatus(text,isError=false){const el=$("#eco-settings-status");el.textContent=text;el.classList.toggle("error",isError);}
+function renderEconomyLeaderboard(rows){
+ const box=$("#eco-leaderboard");box.replaceChildren();
+ if(!rows?.length){box.append(make("p","owner-muted","No funded member wallets yet."));return;}
+ rows.forEach(person=>{
+  const row=make("article","economy-member");
+  const top=make("div","economy-member-top");
+  const details=make("div");details.append(make("strong","",(Number(person.rank_number)===1?"🥇 ":Number(person.rank_number)===2?"🥈 ":Number(person.rank_number)===3?"🥉 ":"#"+person.rank_number+" ")+(person.display_name||person.username)),make("small","","@"+person.username));
+  const balance=make("strong","",fmtYC(person.yc_balance));
+  top.append(details,balance);row.append(top);
+  if(person.wallet_frozen)row.append(make("small","economy-warning","YC wallet frozen"));
+  box.append(row);
+ });
+}
+function renderEconomyMembers(rows){
+ const box=$("#eco-member-results");box.replaceChildren();
+ if(!rows?.length){box.append(make("p","owner-muted","No matching YarnHub members found."));return;}
+ rows.forEach(person=>{
+  const row=make("article","economy-member");
+  const top=make("div","economy-member-top");
+  const details=make("div");
+  details.append(make("strong","",person.display_name||person.username),make("small","","@"+person.username+(person.member_number?" · Member ID YH"+String(person.member_number).padStart(6,"0"):"")));
+  const balance=make("strong","",fmtYC(person.yc_balance));
+  top.append(details,balance);row.append(top);
+  row.append(make("small","","Gold Coins: "+fmtGC(person.gc_balance)));
+  if(person.wallet_frozen)row.append(make("small","economy-warning","FROZEN · "+(person.freeze_reason||"Reason recorded")));
+  const actions=make("div","economy-actions");
+  const toggle=make("button",person.wallet_frozen?"owner-primary":"owner-remove",person.wallet_frozen?"Unfreeze YC wallet":"Freeze YC wallet");
+  toggle.type="button";
+  toggle.addEventListener("click",async()=>{
+   const reason=window.prompt((person.wallet_frozen?"Reason for unfreezing":"Reason for freezing")+" @"+person.username+"'s YC wallet:");
+   if(reason===null)return;
+   if(reason.trim().length<3){window.alert("Enter a reason of at least 3 characters.");return;}
+   toggle.disabled=true;
+   const {data,error}=await supabase.rpc("yarnhub_owner_set_wallet_freeze",{p_user_id:person.user_id,p_freeze:!person.wallet_frozen,p_reason:reason.trim()});
+   toggle.disabled=false;
+   if(error){window.alert("Wallet control failed: "+error.message);return;}
+   await loadEconomyMembers();
+   await loadEconomyOverview();
+   await loadEconomyAudit();
+   window.alert(data.wallet_frozen?"YC wallet frozen.":"YC wallet unfrozen.");
+  });
+  actions.append(toggle);row.append(actions);box.append(row);
+ });
+}
+async function loadEconomyOverview(){
+ const {data,error}=await supabase.rpc("yarnhub_owner_economy_overview");
+ if(error){economyStatus("Could not load economy overview: "+error.message,true);return;}
+ $("#eco-yc-circulation").textContent=fmtYC(data.yc_circulation);
+ $("#eco-yc-earned").textContent=fmtYC(data.yc_earned_total);
+ $("#eco-yc-spent").textContent=fmtYC(data.yc_spent_total);
+ $("#eco-yc-fees").textContent=fmtYC(data.yc_fees_removed);
+ $("#eco-gc-circulation").textContent=fmtGC(data.gc_circulation);
+ $("#eco-gc-issued").textContent=fmtGC(data.gc_issued_total);
+ $("#eco-frozen-count").textContent=Number(data.frozen_wallets||0).toLocaleString("en-NG");
+ $("#eco-member-count").textContent=Number(data.member_count||0).toLocaleString("en-NG");
+ $("#eco-updated-at").textContent="Economy settings last updated: "+(data.updated_at?new Date(data.updated_at).toLocaleString():"Not recorded");
+ fillEconomySettings(data.settings||{});
+}
+function fillEconomySettings(s){
+ $("#eco-yc-amount").value=s.yc_claim_amount??200;
+ $("#eco-yc-interval").value=s.yc_claim_interval_minutes??30;
+ $("#eco-gc-amount").value=s.gc_claim_amount??3;
+ $("#eco-gc-interval").value=s.gc_claim_interval_minutes??30;
+ $("#eco-transfer-min").value=s.transfer_min_yc??100;
+ $("#eco-transfer-max").value=s.transfer_max_yc??100000;
+ $("#eco-transfer-fee").value=s.transfer_sender_fee_percent??2;
+ $("#eco-football-min").value=s.football_min_stake_yc??100;
+ $("#eco-football-max").value=s.football_max_stake_yc??50000;
+ $("#eco-football-margin").value=s.football_bookmaker_margin_percent??5;
+ $("#eco-accumulator-max").value=s.football_max_accumulator_selections??30;
+}
+async function loadEconomyMembers(){
+ const query=$("#eco-member-query").value.trim();
+ const {data,error}=await supabase.rpc("yarnhub_owner_economy_find_members",{p_query:query,p_limit:20,p_offset:0});
+ if(error){$("#eco-member-results").textContent="Member search failed: "+error.message;return;}
+ renderEconomyMembers(data);
+}
+async function loadEconomyLeaderboard(){
+ const {data,error}=await supabase.rpc("yarnhub_owner_economy_leaderboard");
+ if(error){$("#eco-leaderboard").textContent="Leaderboard unavailable: "+error.message;return;}
+ renderEconomyLeaderboard(data);
+}
+async function loadEconomyAudit(){
+ const {data,error}=await supabase.rpc("yarnhub_owner_economy_audit",{p_limit:30});
+ const box=$("#eco-audit");box.replaceChildren();
+ if(error){box.append(make("p","owner-muted","Audit history unavailable: "+error.message));return;}
+ if(!data?.length){box.append(make("p","owner-muted","No economy administration actions recorded yet."));return;}
+ data.forEach(item=>{
+  const row=make("article","economy-audit-row");
+  row.append(make("strong","",String(item.action||"").replaceAll("_"," ").toUpperCase()));
+  row.append(make("small","",(item.username?"Member @"+item.username+" · ":"")+(item.reason||"No reason provided")+" · "+new Date(item.created_at).toLocaleString()));
+  box.append(row);
+ });
+}
+$("#eco-member-search").addEventListener("click",loadEconomyMembers);
+$("#eco-member-query").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();loadEconomyMembers();}});
+$("#eco-settings-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=$("#eco-save-settings");button.disabled=true;economyStatus("Saving future economy settings…");
+ const args={
+  p_yc_claim_amount:Number($("#eco-yc-amount").value),
+  p_yc_claim_interval_minutes:Number($("#eco-yc-interval").value),
+  p_gc_claim_amount:Number($("#eco-gc-amount").value),
+  p_gc_claim_interval_minutes:Number($("#eco-gc-interval").value),
+  p_transfer_min_yc:Number($("#eco-transfer-min").value),
+  p_transfer_max_yc:Number($("#eco-transfer-max").value),
+  p_transfer_sender_fee_percent:Number($("#eco-transfer-fee").value),
+  p_football_min_stake_yc:Number($("#eco-football-min").value),
+  p_football_max_stake_yc:Number($("#eco-football-max").value),
+  p_football_bookmaker_margin_percent:Number($("#eco-football-margin").value),
+  p_football_max_accumulator_selections:Number($("#eco-accumulator-max").value)
+ };
+ try{
+  const {data,error}=await supabase.rpc("yarnhub_owner_economy_update_settings",args);
+  if(error)throw error;
+  economyStatus("Saved. These settings apply to future claims and new transfers/bets.");
+  fillEconomySettings(data.settings||{});
+  await loadEconomyOverview();await loadEconomyAudit();
+ }catch(error){economyStatus(error.message||"Settings could not be saved.",true);}
+ finally{button.disabled=false;}
+});
+$("#eco-reset-settings").addEventListener("click",async()=>{
+ $("#eco-reset-settings").disabled=true;await loadEconomyOverview();$("#eco-reset-settings").disabled=false;economyStatus("Reloaded the saved economy settings.");
+});
+await Promise.all([loadEconomyOverview(),loadEconomyMembers(),loadEconomyLeaderboard(),loadEconomyAudit()]);
