@@ -14,7 +14,7 @@ let goldHistoryRows=[],goldHistoryPage=0;
 function renderGoldHistory(){
  const target=$("#gold-history");target.replaceChildren();
  const total=goldHistoryRows.length,start=goldHistoryPage*5,visible=goldHistoryRows.slice(start,start+5);
- if(!total){target.textContent="No Gold Coin transactions in the last 48 hours.";return;}
+ if(!total){target.textContent="No Gold Coin transactions yet.";return;}
  visible.forEach(tx=>{const row=document.createElement("div");row.className="gold-history-row";const left=document.createElement("span");left.textContent=(tx.source||"Gold Coin activity").replaceAll("_"," ")+" · "+new Date(tx.created_at).toLocaleString();const right=document.createElement("strong");right.textContent=(tx.amount>0?"+":"")+fmt(tx.amount)+" GC";row.append(left,right);target.append(row);});
  const nav=document.createElement("div");nav.className="wallet-history-pagination";nav.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:13px";
  const info=document.createElement("span");info.textContent="Showing "+(start+1)+"–"+Math.min(start+5,total)+" of "+total;
@@ -26,7 +26,7 @@ function renderGoldHistory(){
  next.addEventListener("click",()=>{goldHistoryPage++;renderGoldHistory();});
  controls.append(prev,next);nav.append(info,controls);target.append(nav);
 }
-async function loadHistory(){const {data,error}=await supabase.rpc("yarnhub_get_my_wallet_transactions");const target=$("#gold-history");target.replaceChildren();if(error){target.textContent="Transaction history is unavailable.";return;}goldHistoryRows=(data||[]).filter(x=>x.currency==="gold_coins"&&new Date(x.created_at).getTime()>=Date.now()-48*60*60*1000);goldHistoryPage=0;renderGoldHistory();const latest=goldHistoryRows[0];lastClaim.textContent=latest?"Last Gold Coin activity: "+new Date(latest.created_at).toLocaleString():"No Gold Coin activity in the last 48 hours.";}
+async function loadHistory(){const {data,error}=await supabase.rpc("yarnhub_my_wallet_history",{p_limit:100,p_offset:0,p_currency:"gold_coins"});const target=$("#gold-history");target.replaceChildren();if(error){target.textContent="Transaction history is unavailable.";return;}goldHistoryRows=data||[];goldHistoryPage=0;renderGoldHistory();const latest=goldHistoryRows[0];lastClaim.textContent=latest?"Last Gold Coin activity: "+new Date(latest.created_at).toLocaleString():"No Gold Coin activity in the last 48 hours.";}
 try{await refreshStatus();await loadHistory();}catch(e){status.textContent=e.message;lastClaim.textContent="Unable to load claim information.";}
 button.addEventListener("click",async()=>{button.disabled=true;status.textContent="Collecting your Gold Coins…";try{const result=await callGold("gold_claim");balance.textContent=fmt(result?.balance)+" GC";await refreshStatus();if(result?.ok){await loadHistory();window.location.href="claim-success.html?reward=gold";}else status.textContent="Your next claim is not ready yet.";}catch(e){status.textContent=e.message||"Please try again.";button.disabled=false;}});
 $("#logout-button").addEventListener("click",async()=>{try{await callGold("logout");}catch(e){alert("Could not start your 30-minute reward wait. Check your connection and try again.");return;}await supabase.auth.signOut();window.location.replace("index.html");});
@@ -53,3 +53,8 @@ function showGoldPage(page,updateHash=true){
 }
 goldPageTabs.forEach(tab=>tab.addEventListener("click",()=>showGoldPage(tab.dataset.goldPage)));
 showGoldPage(location.hash.slice(1)||"overview",false);
+
+async function refreshWalletBalances(){const {data,error}=await supabase.rpc("yarnhub_my_wallet");if(error)throw error;$("#gc-current-balance").textContent=fmt(data.gold_coins)+" GC";$("#yc-current-balance").textContent=fmt(data.yarnhub_coins)+" YC";}
+$("#gc-convert-amount")?.addEventListener("input",()=>{const n=Math.max(0,Math.floor(Number($("#gc-convert-amount").value)||0));$("#yc-convert-preview").textContent=fmt(n*10)+" YC";});
+$("#gc-convert-button")?.addEventListener("click",async()=>{const amount=Number($("#gc-convert-amount").value),button=$("#gc-convert-button"),message=$("#gc-convert-status");if(!Number.isSafeInteger(amount)||amount<1){message.textContent="Enter at least 1 GC.";return;}if(!confirm("Convert "+fmt(amount)+" GC into "+fmt(amount*10)+" YC? This conversion cannot be reversed."))return;button.disabled=true;message.textContent="Converting securely…";try{const {data,error}=await supabase.rpc("yarnhub_convert_gc_to_yc",{p_gc_amount:amount});if(error)throw error;message.textContent="Conversion complete: "+fmt(data.gc_spent)+" GC converted into "+fmt(data.yc_received)+" YC.";$("#gc-convert-amount").value="";$("#yc-convert-preview").textContent="0 YC";await refreshWalletBalances();await refreshStatus();await loadHistory();}catch(error){message.textContent=error.message||"Conversion could not be completed.";}finally{button.disabled=false;}});
+refreshWalletBalances().catch(()=>{const msg=$("#gc-convert-status");if(msg)msg.textContent="Wallet balances are temporarily unavailable.";});
