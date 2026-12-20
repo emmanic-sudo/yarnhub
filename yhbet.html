@@ -37,7 +37,23 @@ footer{text-align:center;padding:12px;background:var(--soft);font-size:.75rem;co
 <input id="match-search" type="search" placeholder="Search team or competition" aria-label="Search matches">
 </div>
 <div id="match-list" aria-live="polite"><div class="loading">Loading football fixtures…</div></div>
-</main><footer>YHbet · Powered by YarnHub</footer>
+
+<section class="market" id="bet-slip-panel">
+<h2 style="font-size:1.05rem;margin:4px 0">Bet Slip</h2>
+<div id="bet-slip-items" class="empty">Choose a market selection to build your slip.</div>
+<div class="controls">
+<select id="bet-type" aria-label="Bet type"><option value="single">Single</option><option value="accumulator">Accumulator</option><option value="bet_builder">Bet Builder</option></select>
+<input id="bet-stake" type="number" min="100" max="50000" step="1" value="100" aria-label="Stake in YC" placeholder="Stake (YC)">
+<button id="preview-bet" type="button" disabled>Preview</button>
+<button id="place-bet" type="button" disabled>Place bet</button>
+</div>
+<div id="bet-quote" class="notice">Bet placement is disabled until YHbet launch checks are complete.</div>
+</section>
+<section class="market" id="my-bets-panel">
+<h2 style="font-size:1.05rem;margin:4px 0">My Bets</h2>
+<div class="controls"><button data-bet-status="all" aria-pressed="true">All</button><button data-bet-status="open" aria-pressed="false">Open</button><button data-bet-status="won" aria-pressed="false">Won</button><button data-bet-status="lost" aria-pressed="false">Lost</button><button data-bet-status="cashed_out" aria-pressed="false">Cashed out</button><button data-bet-status="void" aria-pressed="false">Void</button></div>
+<div id="my-bets-list" class="empty">Loading your bets…</div>
+</section></main><footer>YHbet · Powered by YarnHub</footer>
 </div>
 <script type="module" src="yhbet.js?v=20261220-phase14a"></script>
 </body></html>
