@@ -456,4 +456,75 @@ async function loadFootballMarkets(){
  if(error){$("#football-test-markets").textContent="Could not load test markets: "+error.message;return;}
  renderFootballMarkets(data||[]);
 }
-await Promise.all([loadFootballTestWallets(),loadFootballMarketCatalog(),refreshApprovedFixtureOptions(),loadFootballMarkets()]);
+
+// Private test bet slip — all calls are Owner-gated server RPCs.
+let footballCurrentQuote=null;
+function renderFootballBetSelections(rows){
+ const box=$("#football-bet-selection-list");box.replaceChildren();
+ const choices=(rows||[]).filter(m=>m.status==="open").flatMap(m=>(m.selections||[]).filter(s=>s.is_active!==false&&Number(s.offered_decimal_odds)>1).map(s=>({market:m,selection:s})));
+ if(!choices.length){box.append(make("p","owner-muted","No open test market selections yet. Open a draft market above first."));return;}
+ choices.forEach(({market,selection})=>{
+  const row=make("label","economy-member");row.style.display="flex";row.style.alignItems="center";row.style.gap="10px";
+  const input=document.createElement("input");input.type="checkbox";input.value=selection.id||selection.selection_id;input.dataset.fixture=market.fixture_id||"";input.dataset.market=market.id;
+  input.style.minWidth="20px";input.addEventListener("change",()=>{footballCurrentQuote=null;$("#football-bet-place").disabled=true;$("#football-bet-quote-result").textContent="Slip changed. Preview again before placing.";});
+  const details=make("span","");details.append(make("strong","",market.fixture_label+" · "+market.market_label),make("small","",selection.selection_label+" · "+Number(selection.offered_decimal_odds).toFixed(4)+" odds"));
+  row.append(input,details);box.append(row);
+ });
+}
+async function loadFootballBetSelectionChoices(){
+ const {data,error}=await supabase.rpc("yarnhub_owner_football_markets",{p_limit:150});
+ if(error){$("#football-bet-selection-list").textContent="Could not load selections: "+error.message;return;}
+ renderFootballBetSelections(data||[]);
+}
+function syncBetWalletOptions(){
+ const source=$("#football-test-wallet-select"),target=$("#football-bet-wallet"),selected=target.value;
+ target.replaceChildren();const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Select test wallet";target.append(placeholder);
+ [...source.options].slice(1).forEach(o=>{const copy=o.cloneNode(true);target.append(copy);});
+ if(selected)target.value=selected;
+}
+async function loadFootballTestBetHistory(){
+ const walletId=$("#football-bet-wallet").value||null;
+ const {data,error}=await supabase.rpc("yarnhub_owner_football_test_bets",{p_wallet_id:walletId,p_limit:40});
+ const box=$("#football-test-bet-history");box.replaceChildren();
+ if(error){box.append(make("p","owner-muted","Could not load test bet history: "+error.message));return;}
+ if(!data?.length){box.append(make("p","owner-muted","No private test bets placed yet."));return;}
+ data.forEach(b=>{
+  const row=make("article","economy-member");row.append(make("strong","",b.bet_reference+" · "+b.status.toUpperCase()),make("small","",b.bet_type.replace("_"," ")+" · Stake "+fmtYC(b.stake_yc)+" · Odds "+Number(b.total_odds).toFixed(4)+" · Potential return "+fmtYC(b.potential_return_yc)));
+  (b.legs||[]).forEach(l=>row.append(make("small","",l.fixture+" · "+l.market+" · "+l.selection+" @ "+Number(l.odds).toFixed(4))));
+  box.append(row);
+ });
+}
+$("#football-bet-wallet").addEventListener("change",()=>{footballCurrentQuote=null;$("#football-bet-place").disabled=true;loadFootballTestBetHistory();});
+$("#football-bet-quote").addEventListener("click",async()=>{
+ const button=$("#football-bet-quote");button.disabled=true;$("#football-bet-place").disabled=true;footballCurrentQuote=null;
+ try{
+  const walletId=$("#football-bet-wallet").value;
+  const ids=[...$("#football-bet-selection-list").querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+  if(!walletId)throw new Error("Select a test wallet first.");
+  if(!ids.length)throw new Error("Select at least one outcome.");
+  const stake=Number($("#football-bet-stake").value);
+  const {data,error}=await supabase.rpc("yarnhub_owner_football_test_bet_quote",{p_wallet_id:walletId,p_bet_type:$("#football-bet-type").value,p_stake_yc:stake,p_selection_ids:ids});
+  if(error)throw error;
+  footballCurrentQuote={walletId,betType:$("#football-bet-type").value,stake,ids,quote:data};
+  const q=data;
+  $("#football-bet-quote-result").textContent="Slip valid · "+q.selection_count+" selections · Total odds "+Number(q.total_odds).toFixed(4)+" · Potential return "+fmtYC(q.potential_return_yc)+" · Profit "+fmtYC(q.potential_profit_yc)+" · Wallet balance "+fmtYC(q.wallet_balance_yc)+(q.sufficient_balance?"":" · INSUFFICIENT BALANCE");
+  $("#football-bet-place").disabled=!q.sufficient_balance;
+ }catch(error){$("#football-bet-quote-result").textContent=error.message||"Could not calculate bet slip.";}
+ finally{button.disabled=false;}
+});
+$("#football-bet-place").addEventListener("click",async()=>{
+ const button=$("#football-bet-place");if(!footballCurrentQuote)return;button.disabled=true;
+ try{
+  const q=footballCurrentQuote;
+  const {data,error}=await supabase.rpc("yarnhub_owner_football_test_bet_place",{p_wallet_id:q.walletId,p_bet_type:q.betType,p_stake_yc:q.stake,p_selection_ids:q.ids,p_idempotency_key:crypto.randomUUID()});
+  if(error)throw error;
+  footballCurrentQuote=null;$("#football-bet-quote-result").textContent="Test bet placed · "+data.bet_reference+" · "+fmtYC(data.stake_yc)+" stake · "+Number(data.total_odds).toFixed(4)+" odds · New test balance "+fmtYC(data.wallet_balance_yc);
+  $("#football-bet-selection-list").querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);
+  await loadFootballTestWallets();syncBetWalletOptions();await loadFootballTestBetHistory();
+ }catch(error){$("#football-bet-quote-result").textContent=error.message||"Bet placement failed.";}
+ finally{button.disabled=true;}
+});
+const walletObserver=new MutationObserver(syncBetWalletOptions);walletObserver.observe($("#football-test-wallet-select"),{childList:true});
+await Promise.all([loadFootballTestWallets(),loadFootballMarketCatalog(),refreshApprovedFixtureOptions(),loadFootballMarkets(),loadFootballBetSelectionChoices()]);
+syncBetWalletOptions();
+await loadFootballTestBetHistory();
