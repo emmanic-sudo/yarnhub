@@ -242,3 +242,92 @@ $("#eco-reset-settings").addEventListener("click",async()=>{
  $("#eco-reset-settings").disabled=true;await loadEconomyOverview();$("#eco-reset-settings").disabled=false;economyStatus("Reloaded the saved economy settings.");
 });
 await Promise.all([loadEconomyOverview(),loadEconomyMembers(),loadEconomyLeaderboard(),loadEconomyAudit()]);
+
+
+/* Private Football Arena fixture management — Phase 5 */
+const footballCard=$("#owner-football-card");
+footballCard.hidden=false;
+function footballMessage(text,isError=false){
+ const el=$("#football-status");el.textContent=text;el.classList.toggle("error",isError);
+}
+function renderFootballFixtures(rows){
+ const box=$("#football-fixtures");box.replaceChildren();
+ if(!rows?.length){box.append(make("p","owner-muted","No fixtures stored yet. Sync the provider or add a manual test fixture."));return;}
+ rows.forEach(f=>{
+  const row=make("article","economy-member");
+  const top=make("div","economy-member-top");
+  const teams=make("div");
+  teams.append(make("strong","",f.home_team_name+" vs "+f.away_team_name));
+  teams.append(make("small","",(f.competition_name||"Football")+" · "+new Date(f.starts_at).toLocaleString()));
+  const state=make("strong","",f.is_live?"LIVE":(f.home_score!==null&&f.away_score!==null?f.home_score+" - "+f.away_score:f.match_status||"Scheduled"));
+  top.append(teams,state);row.append(top);
+  const flags=[f.is_manual?"Manual":"Provider: "+f.provider_key,f.is_approved?"Approved":"Pending approval",f.is_suspended?"Suspended":"Open",f.provider_has_odds?"Provider reports odds":"No provider odds flag"];
+  row.append(make("small","",flags.join(" · ")));
+  const actions=make("div","economy-actions");
+  const approve=make("button",f.is_approved?"owner-remove":"owner-primary",f.is_approved?"Revoke approval":"Approve fixture");
+  approve.type="button";
+  approve.addEventListener("click",()=>changeFootballFixture(f,!f.is_approved,f.is_suspended));
+  const suspend=make("button",f.is_suspended?"owner-primary":"owner-remove",f.is_suspended?"Reopen fixture":"Suspend fixture");
+  suspend.type="button";
+  suspend.addEventListener("click",()=>changeFootballFixture(f,f.is_approved,!f.is_suspended));
+  actions.append(approve,suspend);row.append(actions);box.append(row);
+ });
+}
+async function loadFootballStatus(){
+ const {data,error}=await supabase.rpc("yarnhub_owner_football_status");
+ if(error){footballMessage("Could not load Football Arena status: "+error.message,true);return;}
+ const provider=data.provider||{};
+ $("#football-provider-state").textContent=provider.last_sync_status==="success"?"Connected":provider.last_sync_status==="not_configured"?"Not configured":String(provider.last_sync_status||"Unknown").replaceAll("_"," ");
+ $("#football-fixture-count").textContent=Number(data.fixture_count||0).toLocaleString("en-NG");
+ $("#football-pending-count").textContent=Number(data.pending_count||0).toLocaleString("en-NG");
+ $("#football-approved-count").textContent=Number(data.approved_count||0).toLocaleString("en-NG");
+ $("#football-provider-message").textContent=(provider.last_sync_message||"No provider sync recorded yet.")+(provider.last_sync_at?" · Last sync: "+new Date(provider.last_sync_at).toLocaleString():"");
+}
+async function loadFootballFixtures(){
+ const {data,error}=await supabase.rpc("yarnhub_owner_football_fixtures",{p_limit:150});
+ if(error){$("#football-fixtures").textContent="Could not load fixtures: "+error.message;return;}
+ renderFootballFixtures(data||[]);
+}
+async function changeFootballFixture(f,approved,suspended){
+ const reason=window.prompt("Reason for "+(approved?"approval":suspended?"suspension":"fixture control")+" of "+f.home_team_name+" vs "+f.away_team_name+":");
+ if(reason===null)return;
+ if(reason.trim().length<3){window.alert("Enter a reason of at least 3 characters.");return;}
+ const {error}=await supabase.rpc("yarnhub_owner_football_set_fixture",{p_fixture_id:f.id,p_approved:approved,p_suspended:suspended,p_reason:reason.trim()});
+ if(error){footballMessage(error.message,true);return;}
+ footballMessage("Fixture controls saved and recorded in the Owner audit.");
+ await Promise.all([loadFootballStatus(),loadFootballFixtures()]);
+}
+$("#football-sync").addEventListener("click",async()=>{
+ const button=$("#football-sync");button.disabled=true;footballMessage("Requesting today’s fixtures from Sportmonks…");
+ try{
+  const {data,error}=await supabase.functions.invoke("yarnhub-football-provider",{body:{action:"sync_today"}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  footballMessage("Provider sync complete. "+Number(data.imported||0)+" fixtures imported into the private test area.");
+  await Promise.all([loadFootballStatus(),loadFootballFixtures()]);
+ }catch(error){footballMessage(error.message||"Provider sync failed.",true);await loadFootballStatus();}
+ finally{button.disabled=false;}
+});
+$("#football-refresh").addEventListener("click",async()=>{
+ const button=$("#football-refresh");button.disabled=true;
+ await Promise.all([loadFootballStatus(),loadFootballFixtures()]);button.disabled=false;
+});
+$("#football-manual-form").addEventListener("submit",async event=>{
+ event.preventDefault();
+ const button=$("#football-manual-add");button.disabled=true;footballMessage("Adding private test fixture…");
+ const kickoff=new Date($("#football-manual-start").value);
+ if(Number.isNaN(kickoff.getTime())){footballMessage("Enter a valid kickoff date and time.",true);button.disabled=false;return;}
+ const {data,error}=await supabase.rpc("yarnhub_owner_football_add_manual_fixture",{
+  p_competition_name:$("#football-manual-competition").value.trim(),
+  p_home_team_name:$("#football-manual-home").value.trim(),
+  p_away_team_name:$("#football-manual-away").value.trim(),
+  p_starts_at:kickoff.toISOString(),
+  p_country_name:$("#football-manual-country").value.trim()||null
+ });
+ button.disabled=false;
+ if(error){footballMessage(error.message,true);return;}
+ $("#football-manual-form").reset();
+ footballMessage("Manual fixture added as pending approval.");
+ await Promise.all([loadFootballStatus(),loadFootballFixtures()]);
+});
+await Promise.all([loadFootballStatus(),loadFootballFixtures()]);
