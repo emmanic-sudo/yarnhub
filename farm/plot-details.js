@@ -43,13 +43,13 @@ async function refresh(){
 async function harvest(){
  const button=$("#harvest-button");button.disabled=true;say("");
  try{
-  const {data,error}=await supabase.rpc("yarnhub_harvest_and_sell",{p_plot_id:plotId});
+  const {data,error}=await supabase.rpc("yarnhub_harvest_crop",{p_plot_id:plotId});
   if(error)throw error;
   state.sold=true;state.growth_progress=0;plot.crop_key=null;paint();
-  $("#harvest-message").textContent="Sold successfully! Farm Level increased to Level "+fmt(data.level)+". +"+fmt(data.farm_points_awarded)+" Farm Points and +"+fmt(data.member_day_points_awarded)+" Member of the Day points. Your available FP is now "+fmt(data.available_fp)+".";
-  say("Sale completed successfully.");
+  $("#harvest-message").textContent="Harvest saved to your Farm Inventory. It will be available to sell four hours after harvest. You can plant another crop now.";
+  say("Harvest completed. Your field is free.");
   if(poll)clearInterval(poll);if(clock)clearInterval(clock);
-  for(const action of ["water","fertilizer","boost"]){const b=$("#"+buttons[action]);b.disabled=true;b.textContent="Crop sold";}
+  for(const action of ["water","fertilizer","boost"]){const b=$("#"+buttons[action]);b.disabled=true;b.textContent="Harvested";}
  }catch(e){say(e.message||"Could not harvest this crop.",true);button.disabled=false;await refresh().catch(()=>{});}
 }
 async function start(action){
