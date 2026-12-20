@@ -32,6 +32,12 @@ function makeShoutCard(shout){
  line.append(body);
  if(isChampionPost){const crown=document.createElement("div");crown.className="shout-champion-label";crown.textContent="🏆 YARNHUB DAILY CHAMPION";card.append(crown);}
  card.append(line);
+ if(!isSystemPost){
+  const points=document.createElement("p");
+  points.className="shout-member-points";
+  points.textContent="Points = "+Number(shout.member_day_points||0);
+  card.append(points);
+ }
  const tags=isSystemPost?[]:[...new Set([...String(shout.content||"").matchAll(/(^|[^A-Za-z0-9_])@([A-Za-z0-9_]{2,30})/g)].map(m=>m[2]))];
  if(tags.length){const tagged=document.createElement("p");tagged.className="shout-tagged-to";const label=document.createElement("strong");label.textContent="Tagged to: ";tagged.append(label);tags.forEach((username,index)=>{if(index)tagged.append(document.createTextNode(", "));const link=document.createElement("a");link.href="profile.html?username="+encodeURIComponent(username);link.textContent=username;tagged.append(link);});card.append(tagged);}
  if(shout.image_path){const image=document.createElement("img");image.className="shout-image";image.loading="lazy";image.alt="Image attached to Shout";image.src=supabase.storage.from("yarnhub-shouts").getPublicUrl(shout.image_path).data.publicUrl;card.append(image);}
@@ -48,13 +54,13 @@ function makeShoutCard(shout){
  return card;
 }
 function renderList(target,rows,empty){const el=$(target);el.replaceChildren();if(!rows?.length){const p=document.createElement("p");p.className="empty-feed";p.textContent=empty;el.append(p);return;}rows.forEach(row=>el.append(makeShoutCard(row)));}
-async function loadLatest(){const {data,error}=await supabase.rpc("yarnhub_shout_list",{p_limit:4,p_offset:0});if(error){if(!$("#shout-latest-list").children.length)renderList("#shout-latest-list",[],"Shouts are temporarily unavailable. Please refresh.");console.warn(error.message);return;}renderList("#shout-latest-list",data||[],"No Shouts yet. Be the first to publish one!");}
+async function loadLatest(){const {data,error}=await supabase.rpc("yarnhub_shout_list_with_points",{p_limit:4,p_offset:0});if(error){if(!$("#shout-latest-list").children.length)renderList("#shout-latest-list",[],"Shouts are temporarily unavailable. Please refresh.");console.warn(error.message);return;}renderList("#shout-latest-list",data||[],"No Shouts yet. Be the first to publish one!");}
 async function loadHistory(page=1){
  if(historyLoading)return;historyLoading=true;historyPage=Math.max(1,Math.min(Number(page)||1,Math.max(1,Math.ceil(historyTotal/PAGE_SIZE))));
  const list=$("#shout-history-list");if(!list.children.length)list.textContent="Your Shout history will appear here.";
  const [countResult,rowsResult,topResult]=await Promise.all([
   supabase.rpc("yarnhub_shout_count"),
-  supabase.rpc("yarnhub_shout_list",{p_limit:PAGE_SIZE,p_offset:(historyPage-1)*PAGE_SIZE}),
+  supabase.rpc("yarnhub_shout_list_with_points",{p_limit:PAGE_SIZE,p_offset:(historyPage-1)*PAGE_SIZE}),
   historyPage===1?supabase.rpc("yarnhub_shout_top"):Promise.resolve({data:null,error:null})
  ]);
  historyLoading=false;
