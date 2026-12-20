@@ -72,7 +72,7 @@ async function boot(){
  for(const action of ["water","fertilizer","boost"])$("#"+buttons[action]).addEventListener("click",()=>start(action));
  $("#harvest-button").addEventListener("click",harvest);
  await refresh();
- poll=setInterval(()=>refresh().catch(e=>say(e.message||"Could not refresh growth status.",true)),5000);
+ poll=setInterval(()=>refresh().catch(e=>say(e.message||"Could not refresh growth status.",true)),15000);
  clock=setInterval(paint,1000);
 }
 window.addEventListener("pagehide",()=>{if(poll)clearInterval(poll);if(clock)clearInterval(clock);});
