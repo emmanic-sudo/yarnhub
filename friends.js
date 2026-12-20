@@ -22,10 +22,14 @@ async function load(){
   return !blockedIds.has(other);
  });
  const ids=[...new Set(requests.map(r=>r.requester_id===user.id?r.recipient_id:r.requester_id))];
- if(ids.length){await Promise.all([loadPublicCards(ids),loadNicknameColors(ids)]);}
- const {count}=await supabase.from("profiles").select("id",{count:"exact",head:true});
  const friends=requests.filter(r=>r.status==="accepted"),incoming=requests.filter(r=>r.status==="pending"&&r.recipient_id===user.id);
- $("#stat-friends").textContent=friends.length;$("#stat-incoming").textContent=incoming.length;$("#stat-members").textContent=count??"—";$("#incoming-tab-count").textContent=incoming.length?"("+incoming.length+")":"";
+ $("#stat-friends").textContent=friends.length;$("#stat-incoming").textContent=incoming.length;$("#incoming-tab-count").textContent=incoming.length?"("+incoming.length+")":"";
+ renderAll();
+ // Paint the relationship list first; enrich names, badges and counts in parallel.
+ const enrich=Promise.all([loadPublicCards(ids),loadNicknameColors(ids)]);
+ const countTask=supabase.from("profiles").select("id",{count:"exact",head:true});
+ const [countResult]=await Promise.all([countTask,enrich]);
+ $("#stat-members").textContent=countResult.count??"—";
  renderAll();
 }
 function card(p,actions=""){
@@ -54,7 +58,7 @@ function wireAddButtons(root){
 }
 async function loadDirectory(reset=true){
  if(directoryLoading)return;
- if(reset){directoryOffset=0;directoryDone=false;directoryLoaded=true;$("#search-results").innerHTML='<p class="friend-empty">Loading YarnHub members…</p>';}
+ if(reset){directoryOffset=0;directoryDone=false;directoryLoaded=true;if(!$("#search-results").children.length)$("#search-results").innerHTML='<p class="friend-empty">Browse the YarnHub member directory.</p>';}
  if(directoryDone)return;
  directoryLoading=true;$("#directory-more").disabled=true;$("#directory-more").textContent="Loading…";
  try{
@@ -100,7 +104,7 @@ $("#directory-more").addEventListener("click",()=>loadDirectory(false));
 $("#browse-all-members").addEventListener("click",()=>loadDirectory(true));
 $("#member-search").addEventListener("submit",async e=>{
  e.preventDefault();const q=$("#member-query").value.trim();if(q.length<2){$("#search-results").innerHTML='<p class="friend-empty">Enter at least 2 characters.</p>';return;}
- $("#search-results").innerHTML='<p class="friend-empty">Searching members…</p>';
+ 
  try{
   const safe=q.replace(/[%_,]/g," ").trim();const [byUser,byName]=await Promise.all([
    supabase.from("profiles").select("id,username,display_name,country,avatar_url").ilike("username","%"+safe+"%").limit(25),
