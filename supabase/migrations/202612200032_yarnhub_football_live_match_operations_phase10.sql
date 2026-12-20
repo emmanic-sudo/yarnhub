@@ -3,12 +3,9 @@ alter table app_private.yarnhub_football_fixtures
  add column if not exists last_provider_live_update_at timestamptz;
 
 drop trigger if exists yarnhub_football_suspend_markets_live_transition on app_private.yarnhub_football_fixtures;
-CREATE OR REPLACE FUNCTION app_private.yarnhub_football_suspend_markets_on_live_transition()
- RETURNS trigger
- LANGUAGE plpgsql
- SECURITY DEFINER
- SET search_path TO ''
-AS $function$
+create or replace function app_private.yarnhub_football_suspend_markets_on_live_transition()
+returns trigger language plpgsql security definer set search_path=''
+as $$
 begin
  if (new.is_live and not old.is_live)
     or (new.match_status in ('finished','postponed','cancelled','abandoned') and new.match_status is distinct from old.match_status) then
@@ -17,10 +14,11 @@ begin
     else 'Automatically suspended after provider match-state update; Owner review required.' end
   where fixture_id=new.id and status='open';
  end if;
+ if new.match_status in ('finished','postponed','cancelled','abandoned') then new.is_suspended:=true; end if;
  if new.is_live then new.last_provider_live_update_at:=now(); end if;
  return new;
 end;
-$function$
+$$;
 
 
 CREATE OR REPLACE FUNCTION public.yarnhub_owner_football_refresh_live_market(p_market_id uuid, p_reason text)
