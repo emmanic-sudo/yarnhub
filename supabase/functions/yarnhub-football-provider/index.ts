@@ -85,6 +85,22 @@ async function fetchSportmonksCollection(token: string, path: string, include: s
   return rows;
 }
 
+async function fetchSportmonksMarketCatalogue(token: string) {
+  const endpoint = new URL("https://api.sportmonks.com/v3/odds/markets");
+  endpoint.searchParams.set("per_page", "50");
+  const response = await fetch(endpoint, {
+    headers: { Authorization: token, Accept: "application/json" },
+    signal: AbortSignal.timeout(15000),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(text(payload?.message) ?? "Sportmonks market catalogue request failed");
+    (error as any).status = response.status;
+    throw error;
+  }
+  return Array.isArray(payload?.data) ? payload.data : [];
+}
+
 async function fetchSportmonksOdds(token: string, fixtureId: number, live: boolean) {
   const path = live
     ? `odds/inplay/fixtures/${fixtureId}`
@@ -175,6 +191,19 @@ Deno.serve(async (req: Request) => {
     }).formatToParts(new Date());
     const dateParts = Object.fromEntries(lagosParts.map((part) => [part.type, part.value]));
     const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+    let providerMarketCount = 0;
+    let marketCatalogueWarning: string | null = null;
+    try {
+      const marketCatalogue = await fetchSportmonksMarketCatalogue(token);
+      const { data: catalogueData, error: catalogueError } = await supabase.rpc("yarnhub_owner_football_ingest_market_catalog", {
+        p_catalogue: marketCatalogue,
+      });
+      if (catalogueError) throw catalogueError;
+      providerMarketCount = Number(catalogueData?.markets_upserted ?? 0);
+    } catch (catalogueError) {
+      marketCatalogueWarning = (catalogueError instanceof Error ? catalogueError.message : "Market catalogue unavailable").slice(0, 240);
+    }
+
     const scheduled = await fetchSportmonksFixtures(token, today);
     const liveRows = await fetchSportmonksCollection(token, "livescores/inplay", "participants;league;state;scores;events;periods");
     const byExternalId = new Map<number, any>();
@@ -240,6 +269,8 @@ Deno.serve(async (req: Request) => {
       event_records_upserted: eventRows,
       prematch_quotes_staged: prematchQuotes,
       inplay_quotes_staged: inplayQuotes,
+      provider_markets_discovered: providerMarketCount,
+      market_catalogue_warning: marketCatalogueWarning,
       odds_access: oddsRestricted > 0 ? "some odds endpoints were restricted or rate-limited; see subscription access" : "no restriction reported on checked odds requests",
       odds_requests_checked: oddsChecked,
       note: "Events and odds are stored in the private Owner review feed. No provider quote is automatically opened for betting and no member wallet is accessed.",
