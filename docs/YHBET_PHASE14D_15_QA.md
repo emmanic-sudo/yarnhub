@@ -35,7 +35,7 @@
 - Bet Builder Cash Out remains disabled; Singles and Accumulators can request a 20-second offer when every leg has fresh, open provider prices.
 
 ## Current launch gates
-- `football_arena_enabled=false`; public betting is intentionally disabled.
+- `football_arena_private_test_only=false`; YHbet is no longer marked test-only. `football_arena_enabled=false`, so member wagering remains intentionally disabled.
 - No provider market is currently open and there are zero member bets. The real-feed market publishing test was rolled back.
 - In-play odds are not available on the current provider plan.
 - Nigerian regulatory/licensing obligations have not yet been assessed. Do not enable real member wagering until this is checked.
