@@ -9,24 +9,39 @@ $("#inside-back").href=room==="jack-n-mate"?"chat.html":room==="online-cricket"?
 const {data:{session}}=await supabase.auth.getSession();
 if(!session){location.replace("index.html");throw new Error("Sign in required");}
 const nicknameColors=new Map();
-async function loadNicknameColors(ids){if(!ids.length)return;const {data,error}=await supabase.rpc("yarnhub_get_nickname_colors",{p_user_ids:ids});if(!error){nicknameColors.clear();(data||[]).forEach(x=>nicknameColors.set(x.user_id,x.nickname_color));}}
+let renderVersion=0;
+async function loadNicknameColors(ids){
+ const missing=ids.filter(id=>!nicknameColors.has(id));
+ if(!missing.length)return;
+ const {data,error}=await supabase.rpc("yarnhub_get_nickname_colors",{p_user_ids:missing});
+ if(!error)(data||[]).forEach(x=>nicknameColors.set(x.user_id,x.nickname_color));
+}
 const channel=supabase.channel("presence-"+room,{config:{presence:{key:session.user.id}}});
 channel.on("presence",{event:"sync"},render).subscribe(async status=>{
  if(status==="SUBSCRIBED"){
-  const {data:me}=await supabase.from("profiles").select("username,display_name").eq("id",session.user.id).single();
-  const {data:myRole}=await supabase.rpc("yarnhub_get_my_chat_role");
+  const [meResult,roleResult]=await Promise.all([
+   supabase.from("profiles").select("username,display_name").eq("id",session.user.id).single(),
+   supabase.rpc("yarnhub_get_my_chat_role")
+  ]);
+  const me=meResult.data,myRole=roleResult.data;
   const role=typeof myRole==="string"?myRole:(myRole?.role||"member");
   await channel.track({user_id:session.user.id,username:me?.username||"member",display_name:me?.display_name||me?.username||"Member",role});
  }
 });
 async function render(){
+ const version=++renderVersion;
  const state=channel.presenceState()||{};
  const members=Object.values(state).flat().filter((m,i,a)=>m.user_id&&a.findIndex(x=>x.user_id===m.user_id)===i);
+ if(!members.length){
+  $("#inside-count").textContent="0 members online";
+  const list=$("#inside-list");list.replaceChildren();
+  const p=document.createElement("p");p.className="inside-empty";p.textContent="Nobody is inside this room right now.";list.append(p);return;
+ }
+ members.sort((a,b)=>(a.display_name||a.username||"").localeCompare(b.display_name||b.username||""));
  $("#inside-count").textContent=members.length+" member"+(members.length===1?"":"s")+" online";
  await loadNicknameColors(members.map(m=>m.user_id));
+ if(version!==renderVersion)return;
  const list=$("#inside-list");list.replaceChildren();
- if(!members.length){const p=document.createElement("p");p.className="inside-empty";p.textContent="Nobody is inside this room right now.";list.append(p);return;}
- members.sort((a,b)=>(a.display_name||a.username||"").localeCompare(b.display_name||b.username||""));
  members.forEach(m=>{
   const row=document.createElement("div");row.className="inside-person";
   const avatar=document.createElement("div");avatar.className="inside-avatar";avatar.textContent=(m.display_name||m.username||"M").trim().charAt(0).toUpperCase();
