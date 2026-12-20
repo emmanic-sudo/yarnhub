@@ -10,8 +10,10 @@ export async function mountShoutNotifications(supabase,session){
   ]);
   const items=[];
   if(!shoutResult.error){
-   for(const n of shoutResult.data||[])const isFootball=String(n.notification_type||"").startsWith("football_");
+   for(const n of shoutResult.data||[]){
+    const isFootball=String(n.notification_type||"").startsWith("football_");
     items.push({kind:isFootball?"football":"shout",id:n.id,message:n.message,created_at:n.created_at,is_read:n.is_read,shout_id:n.shout_id,href:isFootball?(n.link_url||"notifications.html"):"shout.html?shout="+encodeURIComponent(n.shout_id||"")+"#history"});
+   }
   }else console.warn("YarnHub Shout notifications:",shoutResult.error.message);
   if(!friendResult.error){
    const relevant=(friendResult.data||[]).filter(r=>(r.status==="pending"&&r.recipient_id===session.user.id)||(r.status==="accepted"&&r.requester_id===session.user.id));
