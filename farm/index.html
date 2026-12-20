@@ -1,9 +1,97 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#26143D"><title>YarnHub Community Farm</title><link rel="stylesheet" href="farm.css?v=13"></head>
-<body><div class="farm-shell"><header class="farm-header"><a class="farm-brand" href="../dashboard.html">Yarn<span>Hub</span> Community Farm</a><p>Grow together. Harvest your progress.</p><nav class="farm-nav" aria-label="Farm navigation"><a href="index.html" aria-current="page">Farm Home</a><a href="my-farm.html">My Farm</a><a href="farm-news.html">Farm News</a><a href="crop-selection.html">Select Crop</a><a href="robbery.html">Farm Robbery</a><a href="security-dog.html">Security Dog</a><a href="farm-help.html">Farm Help</a><a href="send-telegram.html">Send Telegram</a><a href="telegrams.html">Telegram Inbox</a><a href="../dashboard.html">YarnHub Home</a></nav></header>
-<main class="farm-main"><section class="farm-hero"><p class="farm-kicker">YOUR FARMING JOURNEY STARTS HERE</p><h1 id="farm-title">Community Farm</h1><p id="farm-subtitle">Loading your farm…</p></section>
-<section class="farm-card" id="farm-create-card" hidden><h2>Create your farm</h2><p class="farm-muted">Choose a unique farm name. Your farm starts with 3 empty plots. You can change your name feature later.</p><form class="farm-form" id="farm-create-form"><label for="farm-name">Farm name</label><input id="farm-name" name="farm_name" minlength="3" maxlength="24" autocomplete="off" placeholder="e.g. Green Valley Farm" required><button class="farm-button" type="submit">Create my farm</button><div class="farm-message" id="farm-message" role="status" aria-live="polite"></div></form></section>
-<section class="farm-card" id="farm-overview" hidden><h2>Your farm overview</h2><div class="farm-stats"><div class="farm-stat"><strong id="farm-level">1</strong><span>Farm Level</span></div><div class="farm-stat"><strong id="farm-fp">0</strong><span>Available FP</span></div><div class="farm-stat"><strong id="farm-lifetime">0</strong><span>Lifetime FP</span></div></div><p class="farm-muted" id="farm-name-display"></p></section>
-<section class="farm-card"><h2>Farm sections</h2><div class="farm-actions"><a class="farm-link" href="farm-news.html">📰 Farm News<small>Latest farm announcements · 24-hour posts</small></a><a class="farm-link" href="my-farm.html">🌱 My Farm<small>Open your 3 starter plots</small></a><a class="farm-link" href="crop-selection.html">🌾 Select Crop<small>View crops and unlock levels</small></a><a class="farm-link" href="animals.html">🐄 Animal Farm<small>Buy and care for one animal</small></a><a class="farm-link" href="animal-inventory.html">🥛 Animal Product Store<small>Collect and convert products to Gold Coins</small></a><a class="farm-link" href="robbery.html">🚨 Farm Robbery<small>Steal eligible harvests from other farms</small></a><a class="farm-link" href="security-dog.html">🐕 Security Dog<small>Farm protection feature — coming soon</small></a><a class="farm-link" href="leaderboard.html">🏆 Farm Leaderboard<small>See the top community farmers</small></a><a class="farm-link" href="achievements.html">🏅 Farm Achievements<small>Unlock badges as you farm</small></a><a class="farm-link" href="farm-help.html">📖 Farm Help<small>Read the farming guide</small></a><a class="farm-link" href="send-telegram.html">✉️ Send Telegram<small>Preview a member and send a crop Telegram</small></a><a class="farm-link" href="telegrams.html">📨 Telegram Inbox<small>Receive, accept, reject and track sent Telegrams</small></a></div></section>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#26143D">
+<meta name="description" content="Your YarnHub Farm dashboard. Grow crops, manage harvests and follow your farming progress.">
+<title>Farm Dashboard — YarnHub</title>
+<link rel="stylesheet" href="farm.css?v=14">
+<style>
+.farm-dashboard{display:grid;gap:12px}
+.farm-welcome{padding:20px 16px;border:1px solid #E8DFF0;border-radius:16px;background:linear-gradient(135deg,#F5EEFA,#FFF8F0)}
+.farm-welcome h1{margin:5px 0;font-size:clamp(1.55rem,6vw,2.1rem);line-height:1.15;color:#26143D}
+.farm-welcome p{margin:5px 0;color:#665A70}
+.farm-eyebrow{font-size:.7rem;font-weight:900;letter-spacing:.13em;color:#7041C5}
+.farm-dashboard-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.farm-dashboard-stat{padding:13px;border:1px solid #E8DFF0;border-radius:12px;background:#fff;min-width:0}
+.farm-dashboard-stat strong{display:block;font-size:1.35rem;color:#7041C5;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.farm-dashboard-stat span{font-size:.75rem;color:#665A70}
+.farm-current-crop{display:grid;grid-template-columns:48px minmax(0,1fr);gap:11px;align-items:center;padding:13px;border:1px solid #E8DFF0;border-radius:12px;background:#fff}
+.farm-current-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:12px;background:#F5EEFA;font-size:1.65rem}
+.farm-current-crop strong{display:block;color:#26143D}
+.farm-current-crop small{display:block;color:#665A70;margin-top:3px}
+.farm-dashboard-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.farm-dashboard-link{display:flex;min-height:94px;flex-direction:column;justify-content:center;gap:4px;padding:12px;border:1px solid #E8DFF0;border-radius:12px;background:#fff;color:#26143D;text-decoration:none}
+.farm-dashboard-link:focus-visible,.farm-dashboard-link:hover{outline:2px solid #7041C5;outline-offset:2px}
+.farm-dashboard-link .farm-link-icon{font-size:1.35rem}
+.farm-dashboard-link strong{font-size:.9rem}
+.farm-dashboard-link small{font-size:.72rem;line-height:1.35;color:#665A70}
+.farm-dashboard-note{padding:12px;border-radius:11px;background:#F5EEFA;color:#665A70;font-size:.8rem}
+@media(max-width:360px){.farm-dashboard-links{grid-template-columns:1fr}.farm-dashboard-stats{gap:7px}.farm-dashboard-stat{padding:10px}}
+@media(min-width:620px){.farm-dashboard-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<div class="farm-shell">
+<header class="farm-header">
+<a class="farm-brand" href="../dashboard.html">Yarn<span>Hub</span> Farm</a>
+<p>AFRICA CONNECTS HERE · Your farming space</p>
+<nav class="farm-nav" aria-label="Farm navigation">
+<a href="index.html" aria-current="page">Dashboard</a><a href="my-farm.html">My Farm</a><a href="crop-selection.html">Crops</a><a href="animals.html">Animals</a><a href="leaderboard.html">Rankings</a><a href="../dashboard.html">YarnHub Home</a>
+</nav>
+</header>
+<main class="farm-main farm-dashboard">
+<section class="farm-welcome">
+<div class="farm-eyebrow">YOUR FARMING JOURNEY</div>
+<h1 id="farm-title">Welcome to your Farm</h1>
+<p id="farm-subtitle">Loading your farm…</p>
+</section>
 
-</main><footer class="farm-footer">YarnHub · Africa connects here · <a href="../dashboard.html">Return to dashboard</a></footer></div><script type="module" src="farm.js?v=2"></script></body></html>
+<section class="farm-card" id="farm-create-card" hidden>
+<h2>Start your farm</h2>
+<p class="farm-muted">Choose a name for your farm and begin your farming journey.</p>
+<form class="farm-form" id="farm-create-form">
+<label for="farm-name">Farm name</label>
+<input id="farm-name" name="farm_name" minlength="3" maxlength="24" autocomplete="off" placeholder="e.g. Green Valley Farm" required>
+<button class="farm-button" type="submit">Create my farm</button>
+<div class="farm-message" id="farm-message" role="status" aria-live="polite"></div>
+</form>
+</section>
+
+<section id="farm-overview" hidden>
+<div class="farm-dashboard-stats">
+<div class="farm-dashboard-stat"><strong id="farm-level">1</strong><span>Farm Level</span></div>
+<div class="farm-dashboard-stat"><strong id="farm-fp">0</strong><span>Available FP</span></div>
+</div>
+</section>
+
+<section class="farm-card" id="farm-current-card" hidden>
+<h2>Current plantation</h2>
+<div id="farm-current-crop" class="farm-current-crop">
+<div class="farm-current-icon">🌱</div><div><strong>Checking your crop…</strong><small>Your farm status will appear here.</small></div>
+</div>
+<p style="margin:10px 0 0"><a class="farm-button" href="my-farm.html">Open My Farm</a></p>
+</section>
+
+<section class="farm-card" id="farm-sections" hidden>
+<h2>Explore your Farm</h2>
+<div class="farm-dashboard-links">
+<a class="farm-dashboard-link" href="my-farm.html"><span class="farm-link-icon">🌱</span><strong>My Farm</strong><small>Manage your growing crop and harvest.</small></a>
+<a class="farm-dashboard-link" href="crop-selection.html"><span class="farm-link-icon">🌾</span><strong>Crop Catalogue</strong><small>See available and permanently unlocked crops.</small></a>
+<a class="farm-dashboard-link" href="animals.html"><span class="farm-link-icon">🐄</span><strong>Animal Farm</strong><small>Manage your animals using their existing rules.</small></a>
+<a class="farm-dashboard-link" href="animal-inventory.html"><span class="farm-link-icon">🥛</span><strong>Animal Products</strong><small>View and manage animal products.</small></a>
+<a class="farm-dashboard-link" href="leaderboard.html"><span class="farm-link-icon">🏆</span><strong>Farm Rankings</strong><small>See the community farming leaderboard.</small></a>
+<a class="farm-dashboard-link" href="achievements.html"><span class="farm-link-icon">🏅</span><strong>Achievements</strong><small>Review your farming milestones.</small></a>
+<a class="farm-dashboard-link" href="farm-news.html"><span class="farm-link-icon">📰</span><strong>Farm News</strong><small>Read the latest farm announcements.</small></a>
+<a class="farm-dashboard-link" href="farm-help.html"><span class="farm-link-icon">📖</span><strong>Farm Guide</strong><small>Learn how the Farm works.</small></a>
+<a class="farm-dashboard-link" href="telegrams.html"><span class="farm-link-icon">📨</span><strong>Telegram Inbox</strong><small>Check your farm messages.</small></a>
+</div>
+</section>
+<p class="farm-dashboard-note" id="farm-dashboard-note" hidden>Planting and crop growth are free. FP is used for crop accelerators and the existing FP-to-Gold conversion system. Animal timers remain separate.</p>
+</main>
+<footer class="farm-footer">YarnHub · Africa connects here · <a href="../dashboard.html">Return to YarnHub</a></footer>
+</div>
+<script type="module" src="farm.js?v=3"></script>
+</body>
+</html>
