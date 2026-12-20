@@ -1594,3 +1594,8 @@ body :is(.fa-shell,.custom-shell,.profile-shell,.yhbet-shell,.md-shell) :is(.mut
 /* ShoutBox action icons: clean, borderless controls */
 .shout-page .shout-card .shout-actions .shout-action-button{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;text-decoration:none!important;-webkit-appearance:none!important;appearance:none!important}
 .shout-page .shout-card .shout-actions .shout-action-button:focus,.shout-page .shout-card .shout-actions .shout-action-button:focus-visible{outline:0!important;box-shadow:none!important;border:0!important}
+
+
+/* Force the ShoutBox page title to the true horizontal centre. */
+.shout-page .shout-hero.shout-hero-compact{display:flex!important;justify-content:center!important;align-items:center!important;text-align:center!important;width:100%!important}
+.shout-page .shout-hero.shout-hero-compact h1{display:block!important;flex:1 1 100%!important;width:100%!important;text-align:center!important;margin:0 auto!important;float:none!important;position:static!important}
