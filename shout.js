@@ -16,7 +16,10 @@ function makeShoutCard(shout){
  if(isChampionPost){card.classList.add("shout-system-achievement");}
  const line=document.createElement("p");
  line.className="shout-card-content shout-inline-content";
- const prefix=document.createTextNode("On");
+ const prefix=document.createElement("span");
+ prefix.className="shout-online-indicator";
+ prefix.setAttribute("role","img");
+ prefix.setAttribute("aria-label","Active");
  const name=isSystemPost?document.createElement("span"):document.createElement("a");
  name.className="shout-author";
  if(isSystemPost){name.textContent="YarnHub System";name.style.cssText="color:#e8c36e;font-weight:800";const badge=document.createElement("span");badge.textContent=" ✓ OFFICIAL";badge.style.cssText="display:inline-block;margin-left:6px;padding:2px 6px;border-radius:10px;background:#d5ad5c22;color:#e8c36e;font-size:.68em;font-weight:800;letter-spacing:.03em";name.append(badge);}
