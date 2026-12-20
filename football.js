@@ -19,6 +19,28 @@ async function loadBets(){const box=$("#fa-bets");box.replaceChildren();const id
 $("#fa-fixture-tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-filter]");if(!b)return;filter=b.dataset.filter;$("#fa-fixture-tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));renderFixtures();});
 $("#fa-bet-tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-status]");if(!b)return;betFilter=b.dataset.status;$("#fa-bet-tabs").querySelectorAll("button").forEach(x=>x.classList.toggle("active",x===b));loadBets();});
 $("#fa-search").addEventListener("input",renderFixtures);
+
+$("#fa-create-wallet").addEventListener("click",async()=>{
+ const b=$("#fa-create-wallet");const name=$("#fa-new-wallet-name").value.trim();
+ if(name.length<2||name.length>60){msg("Wallet name must be 2 to 60 characters.",true);return;}
+ if(!window.confirm("Create a separate private test wallet named '"+name+"'? No member wallet will be affected."))return;
+ b.disabled=true;
+ try{const {data,error}=await supabase.rpc("yarnhub_owner_football_test_wallet_create",{p_wallet_name:name});if(error)throw error;
+ $("#fa-new-wallet-name").value="";await loadData();$("#fa-wallet").value=data;updateBalance();await loadBets();msg("Private test wallet created. It has zero YC until you fund it.");
+ }catch(e){msg(e.message||"Could not create test wallet.",true);}finally{b.disabled=false;}
+});
+$("#fa-fund-wallet").addEventListener("click",async()=>{
+ const b=$("#fa-fund-wallet");const id=$("#fa-wallet").value;const amount=Number($("#fa-fund-amount").value);const reason=$("#fa-fund-reason").value.trim();
+ if(!id){msg("Choose a test wallet first.",true);return;}
+ if(!Number.isSafeInteger(amount)||amount<100||amount>1000000000){msg("Funding amount must be 100 to 1,000,000,000 YC.",true);return;}
+ if(reason.length<3){msg("Enter a funding reason (at least 3 characters).",true);return;}
+ if(!window.confirm("Fund this isolated test wallet with "+fmt(amount)+"? This is test YC only and will be recorded in the test ledger."))return;
+ b.disabled=true;
+ try{const {data,error}=await supabase.rpc("yarnhub_owner_football_test_wallet_fund",{p_wallet_id:id,p_amount_yc:amount,p_reason:reason});if(error)throw error;
+ $("#fa-fund-amount").value="";$("#fa-fund-reason").value="";await loadData();$("#fa-wallet").value=id;updateBalance();await loadBets();msg("Private test wallet funded. New balance: "+fmt(data.balance_yc));
+ }catch(e){msg(e.message||"Could not fund test wallet.",true);}finally{b.disabled=false;}
+});
+
 $("#fa-wallet").addEventListener("change",()=>{updateBalance();loadBets();invalidateQuote("Wallet changed. Preview the slip again.");});
 $("#fa-clear").addEventListener("click",()=>{selected=[];renderSlip();invalidateQuote("Slip cleared.");});
 $("#fa-bet-type").addEventListener("change",()=>invalidateQuote());
