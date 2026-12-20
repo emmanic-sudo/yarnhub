@@ -21,12 +21,18 @@ async function loadStats(){
  ]);
  $("#forum-topic-count").textContent=t.count??"—";$("#forum-reply-count").textContent=r.count??"—";$("#forum-member-count").textContent=m.count??"—";
 }
+let topicLoadVersion=0,topicSearchTimer=null;
 async function loadTopics(){
- const list=$("#forum-topic-list");list.replaceChildren(node("p","empty-feed","Loading discussions…"));
+ const list=$("#forum-topic-list"),version=++topicLoadVersion;
+ // Keep the last useful result on screen while a filter/search refresh runs.
+ if(!list.children.length)list.append(node("p","empty-feed","Recent discussions will appear here."));
+
  let q=supabase.from("forum_topics").select("id,category_id,author_id,title,body,image_url,link_url,visibility,is_pinned,is_locked,is_solved,reply_count,created_at,last_activity_at").limit(100);
  if(activeCategory!=="all")q=q.eq("category_id",activeCategory);
  const {data,error}=await q.order("last_activity_at",{ascending:false});
- if(error){list.replaceChildren(node("p","empty-feed","Could not load forum discussions. "+error.message));return;}
+ if(version!==topicLoadVersion)return;
+ if(error){if(!list.querySelector(".forum-topic-card"))list.replaceChildren(node("p","empty-feed","Discussions are temporarily unavailable. Please try again."));console.warn("YarnHub forum:",error.message);return;}
+ if(version!==topicLoadVersion)return;
  const search=$("#forum-search").value.trim().toLowerCase();
  topics=(data||[]).filter(t=>!search||(t.title+" "+t.body).toLowerCase().includes(search));
  const sort=$("#forum-sort").value;
@@ -34,6 +40,7 @@ async function loadTopics(){
  const ids=topics.map(t=>t.author_id).filter((v,i,a)=>a.indexOf(v)===i);
  profiles={};
  if(ids.length){const {data:people}=await supabase.from("profiles").select("id,username,display_name,country").in("id",ids);(people||[]).forEach(p=>profiles[p.id]=p);}
+ if(version!==topicLoadVersion)return;
  const topicIds=topics.map(t=>t.id);let likeRows=[],myBookmarks=[],myFollows=[];
  if(topicIds.length){
   const likes=await supabase.from("forum_topic_likes").select("topic_id,user_id").in("topic_id",topicIds);likeRows=likes.data||[];
@@ -112,6 +119,6 @@ $("#forum-topic-form").addEventListener("submit",async e=>{
  if(error){$("#forum-compose-message").textContent=error.message;button.disabled=false;return;}
  e.target.reset();$("#forum-compose-message").textContent="Your topic has been published.";button.disabled=false;loadTopics();loadStats();
 });
-$("#forum-search").addEventListener("input",()=>loadTopics());
+$("#forum-search").addEventListener("input",()=>{clearTimeout(topicSearchTimer);topicSearchTimer=setTimeout(()=>loadTopics(),350);});
 $("#forum-sort").addEventListener("change",()=>loadTopics());
-try{await loadCategories();await Promise.all([loadTopics(),loadStats()]);}catch(e){$("#forum-topic-list").textContent="Forum is loading. Please refresh in a moment.";}
+try{await Promise.all([loadCategories(),loadStats()]);await loadTopics();}catch(e){console.warn("YarnHub forum startup:",e);if(!$("#forum-topic-list").children.length)$("#forum-topic-list").textContent="Discussions are temporarily unavailable. Please try again.";}
