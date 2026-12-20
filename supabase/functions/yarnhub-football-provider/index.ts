@@ -239,21 +239,20 @@ Deno.serve(async (req: Request) => {
     const detailCandidates = fixtures.filter((f: any) =>
       f.external_id !== null && (
         (Array.isArray(f.raw_data?.events) && f.raw_data.events.length > 0) ||
-        (f.provider_has_odds && (f.is_live || new Date(f.starts_at).getTime() > Date.now()))
+        f.is_live ||
+        (f.starts_at && new Date(f.starts_at).getTime() > Date.now())
       )
     ).slice(0, 20);
 
     for (const fixture of detailCandidates) {
       let preOdds: any[] = [];
       let liveOdds: any[] = [];
-      if (fixture.provider_has_odds) {
-        oddsChecked += 1;
-        const odds = await fetchSportmonksOdds(token, Number(fixture.external_id), Boolean(fixture.is_live));
-        if (odds.status === 403 || odds.status === 401) oddsRestricted += 1;
-        if (odds.status === 429) oddsRestricted += 1;
-        if (fixture.is_live) liveOdds = odds.rows;
-        else preOdds = odds.rows;
-      }
+      oddsChecked += 1;
+      const odds = await fetchSportmonksOdds(token, Number(fixture.external_id), Boolean(fixture.is_live));
+      if (odds.status === 403 || odds.status === 401) oddsRestricted += 1;
+      if (odds.status === 429) oddsRestricted += 1;
+      if (fixture.is_live) liveOdds = odds.rows;
+      else preOdds = odds.rows;
       const events = Array.isArray(fixture.raw_data?.events) ? fixture.raw_data.events : [];
       const { data: detailData, error: detailError } = await supabase.rpc("yarnhub_owner_football_ingest_provider_details", {
         p_external_fixture_id: Number(fixture.external_id),
