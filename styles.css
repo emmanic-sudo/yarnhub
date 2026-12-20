@@ -1569,3 +1569,18 @@ body :is(.fa-button,.custom-buttons button,.custom-buttons a,.md-button){backgro
 body :is(.md-section-head,.profile-card h2,.custom-panel h2){background:#F5EEFA!important;color:#513078!important;border-color:#E8DFF0!important}
 body :is(.fa-shell,.custom-shell,.profile-shell,.yhbet-shell,.md-shell) :is(input,select,textarea){background:#FFFCF8!important;color:#26143D!important;border-color:#DCCFE8!important}
 body :is(.fa-shell,.custom-shell,.profile-shell,.yhbet-shell,.md-shell) :is(.muted,.sub,.hint,.description,.meta){color:#665A70!important}
+
+/* AfroPulse compact ShoutBox feed — shorter, ChatLanka-style rows. */
+.shout-feed{gap:0!important}
+.shout-card.shout-history-card{padding:7px 4px!important;margin:0!important;border:0!important;border-bottom:1px solid #E8DFF0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#26143D!important}
+.shout-card-content.shout-inline-content{display:block!important;margin:0!important;padding:0!important;color:#26143D!important;font-size:.82rem!important;line-height:1.32!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
+.shout-online-indicator{display:inline-block!important;width:7px!important;height:7px!important;min-width:7px!important;margin:0 5px 1px 0!important;border-radius:50%!important;background:#20A98F!important;box-shadow:0 0 0 2px rgba(32,199,183,.16)!important;vertical-align:middle!important}
+.shout-author{font-size:.82rem!important;color:#7041C5!important;font-weight:750!important}
+.shout-message-text{font-size:.82rem!important;color:#26143D!important;line-height:1.32!important}
+.shout-actions{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;margin:2px 0 0 12px!important;padding:0!important;line-height:1.2!important}
+.shout-action-button{padding:1px 0!important;margin:0!important;font-size:.70rem!important;line-height:1.2!important;color:#7041C5!important;background:transparent!important;border:0!important}
+.shout-tagged-to{margin:2px 0 0 12px!important;font-size:.70rem!important;line-height:1.25!important;color:#665A70!important}
+.shout-image{max-width:100%!important;max-height:220px!important;margin:5px 0 0 12px!important;border-radius:8px!important}
+.shout-champion-label{font-size:.68rem!important;margin:0 0 3px!important}
+.shout-top-meta,.shout-top-counts{font-size:.72rem!important;line-height:1.25!important;margin:3px 0!important}
+.shout-bottom-nav{font-size:.78rem!important;margin-top:8px!important}
