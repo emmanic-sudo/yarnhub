@@ -495,6 +495,9 @@ async function loadFootballTestBetHistory(){
  });
 }
 $("#football-bet-wallet").addEventListener("change",()=>{footballCurrentQuote=null;$("#football-bet-place").disabled=true;loadFootballTestBetHistory();});
+function invalidateFootballBetQuote(){footballCurrentQuote=null;$("#football-bet-place").disabled=true;$("#football-bet-quote-result").textContent="Slip details changed. Preview again before placing.";}
+$("#football-bet-type").addEventListener("change",invalidateFootballBetQuote);
+$("#football-bet-stake").addEventListener("input",invalidateFootballBetQuote);
 $("#football-bet-quote").addEventListener("click",async()=>{
  const button=$("#football-bet-quote");button.disabled=true;$("#football-bet-place").disabled=true;footballCurrentQuote=null;
  try{
