@@ -1356,8 +1356,9 @@ body.member-page{background:#edf4ee;color:#10231c}
 .yh-message.is-mine .yh-bubble{border-color:#e8bd6220;border-radius:16px 16px 5px 16px;background:#254331}
 .yh-message-meta{display:flex;align-items:center;gap:6px;padding:0 4px;color:#91a398;font-size:.66rem}
 .yh-message.is-mine .yh-message-meta{justify-content:flex-end}
-.yh-receipt{color:#9baea2}
-.yh-receipt.is-seen{color:#e8bd62}
+.yh-ticks{display:inline-flex;align-items:center;font-size:.82rem;font-weight:800;letter-spacing:-.22em;padding-right:.2em;line-height:1}
+.yh-ticks.is-sent,.yh-ticks.is-delivered{color:#9baea2}
+.yh-ticks.is-seen{color:#34b7f1}
 .yh-message-options{border:0;background:transparent;color:#9aafa2;padding:0 3px;cursor:pointer;font-size:.72rem}
 .yh-message-photo{display:block;max-width:min(260px,65vw);max-height:300px;border-radius:10px;margin-bottom:5px}
 .yh-typing-row{display:flex;align-items:center;gap:9px;padding:8px 4px 12px;color:#a8b8af;font-size:.75rem}
