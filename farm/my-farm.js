@@ -54,7 +54,7 @@ async function boot(){
  $("#farm-status").textContent="Farm Level "+fmt(farm.level)+" · Available FP "+fmt(farm.available_fp)+" · Lifetime FP "+fmt(farm.lifetime_fp);
  $("#my-farm-message").textContent="Planting is free. Water, fertilizer and boost actions grow your crops while you are offline.";
  await refreshPlotStates((plots||[]).filter(p=>p.crop_key));
- poll=setInterval(()=>refreshPlotStates((plots||[]).filter(p=>p.crop_key)).catch(e=>{$("#farm-status").textContent=e.message||"Could not refresh plot timers.";console.error("Farm timer refresh:",e);}),5000);
+ poll=setInterval(()=>refreshPlotStates((plots||[]).filter(p=>p.crop_key)).catch(e=>{$("#farm-status").textContent=e.message||"Could not refresh plot timers.";console.error("Farm timer refresh:",e);}),15000);
  clock=setInterval(paintTimers,1000);
 }
 window.addEventListener("pagehide",()=>{if(poll)clearInterval(poll);if(clock)clearInterval(clock);});
