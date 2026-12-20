@@ -21,6 +21,20 @@ export async function attachShoutLike(card,shout,supabase,session){
     if(toggleError)throw toggleError;
     liked=!!result?.[0]?.liked;
     button.textContent=(liked?"❤️ Liked [":"❤️ Like [")+Number(result?.[0]?.like_count||0)+"]";
+    if(liked){
+     const message=document.querySelector("#shout-message");
+     if(message){
+      message.replaceChildren();
+      message.className="shout-message success";
+      const confirmation=document.createElement("span");
+      confirmation.textContent="✅ You Liked The Shout";
+      const home=document.createElement("a");
+      home.href="dashboard.html";
+      home.textContent="* Home";
+      home.style.marginLeft="10px";
+      message.append(confirmation,document.createTextNode(" "),home);
+     }
+    }
    }catch(err){button.title=err.message||"Could not update Like."; }
    finally{button.disabled=!session;}
   });
