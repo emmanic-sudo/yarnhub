@@ -130,6 +130,18 @@
       <article class="economy-stat"><strong id="football-inplay-quotes">—</strong><small>In-play quotes staged</small></article>
       <article class="economy-stat"><strong id="football-event-count">—</strong><small>Match events stored</small></article>
     </div>
+    <h3 class="economy-subhead">Sportmonks market catalogue and mapping</h3>
+    <p class="economy-note">Provider market IDs must be mapped to a YarnHub market and explicit selection aliases by the Owner. Candidate mappings are not approved. No mapping automatically opens a market or enables betting.</p>
+    <div id="football-provider-market-catalogue" class="economy-list"><p class="owner-muted">Loading Sportmonks market catalogue…</p></div>
+    <form id="football-provider-mapping-form" class="economy-tools">
+      <div class="economy-form-grid">
+        <label>Sportmonks market ID<input id="football-provider-market-id" type="number" min="1" step="1" required></label>
+        <label>YarnHub market type<select id="football-provider-market-code" required></select></label>
+        <label>Mapping status<select id="football-provider-mapping-status"><option value="candidate">Save as candidate</option><option value="approved">Approve mapping</option></select></label>
+      </div>
+      <label>Selection aliases (JSON object)<textarea id="football-provider-selection-aliases" rows="4" required placeholder='{"home":"home","draw":"draw","away":"away","1":"home","x":"draw","2":"away"}'></textarea></label>
+      <button class="owner-primary" type="submit" id="football-provider-mapping-save">Save provider mapping</button>
+    </form>
     <h3 class="economy-subhead">Provider odds review feed</h3>
     <p class="economy-note">These are raw provider quotes for inspection only. They are not connected to active markets and cannot be used to place bets.</p>
     <div id="football-provider-quotes" class="economy-list"><p class="owner-muted">Loading provider odds…</p></div>
@@ -208,6 +220,6 @@
   </section>
   <p class="owner-footer"><a href="dashboard.html">Dashboard</a> · <a href="profile.html?username=emmanic">My Profile</a> · <button id="owner-logout" type="button">Logout</button></p>
 </main>
-<script type="module" src="owner.js?v=20261220-phase9b"></script>
+<script type="module" src="owner.js?v=20261220-phase9c"></script>
 </body>
 </html>
