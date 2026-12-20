@@ -17,7 +17,8 @@ async function loadConversations(){
   if(!conversations.length)list.innerHTML='<p class="inbox-empty">Could not load inbox: '+esc(error.message)+'</p>';
   console.error("Inbox conversation query:",error);return;
  }
- conversations=(data||[]).map(c=>({...c,otherId:c.user_one===user.id?c.user_two:c.user_one,last:null,unread:0}));
+ const previous=new Map(conversations.map(c=>[c.id,c]));
+ conversations=(data||[]).map(c=>{const old=previous.get(c.id);return {...c,otherId:c.user_one===user.id?c.user_two:c.user_one,last:old?.last||null,unread:old?.unread||0};});
  renderList();
  const ids=[...new Set(conversations.map(c=>c.otherId))],cids=conversations.map(c=>c.id);
  if(!ids.length){document.title="Inbox — YarnHub";return;}
@@ -25,22 +26,36 @@ async function loadConversations(){
   supabase.from("profiles").select("id,username,display_name,avatar_url,country").in("id",ids),
   supabase.rpc("yarnhub_get_member_presence",{p_user_ids:ids}),
   supabase.rpc("yarnhub_get_nickname_colors",{p_user_ids:ids}),
-  cids.length?supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,read_at,delivered_at,deleted_for_everyone_at").in("conversation_id",cids).order("created_at",{ascending:false}).limit(300):Promise.resolve({data:[],error:null})
+  supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,read_at,delivered_at,deleted_for_everyone_at").in("conversation_id",cids).order("created_at",{ascending:false}).limit(300)
  ]);
  if(version!==conversationLoadVersion)return;
  const [profileTask,presenceTask,colorTask,messageTask]=tasks;
+ const issues=[];
+ const taskError=(name,task)=>task.status==="rejected"?name+": "+(task.reason?.message||"request failed"):task.value?.error?name+": "+task.value.error.message:null;
+ for(const [name,task] of [["Member profiles",profileTask],["Presence",presenceTask],["Nickname colours",colorTask],["Messages",messageTask]]){const issue=taskError(name,task);if(issue)issues.push(issue);}
  if(profileTask.status==="fulfilled"&&!profileTask.value.error)(profileTask.value.data||[]).forEach(p=>profiles.set(p.id,p));
  if(presenceTask.status==="fulfilled"&&!presenceTask.value.error)presenceByUser=new Map((presenceTask.value.data||[]).map(row=>[row.user_id,row]));
  if(colorTask.status==="fulfilled"&&!colorTask.value.error){nicknameColors.clear();(colorTask.value.data||[]).forEach(row=>nicknameColors.set(row.user_id,row.nickname_color));}
- const ms=messageTask.status==="fulfilled"&&!messageTask.value.error?(messageTask.value.data||[]):[];
- const lastBy={},unreadBy={};
- ms.forEach(m=>{if(!lastBy[m.conversation_id])lastBy[m.conversation_id]=m;if(m.sender_id!==user.id&&!m.read_at)unreadBy[m.conversation_id]=(unreadBy[m.conversation_id]||0)+1;});
- conversations=conversations.map(c=>({...c,last:lastBy[c.id],unread:unreadBy[c.id]||0}));
+ let ms=[];
+ if(messageTask.status==="fulfilled"&&!messageTask.value.error){
+  ms=messageTask.value.data||[];
+  const lastBy={},unreadBy={};
+  ms.forEach(m=>{if(!lastBy[m.conversation_id])lastBy[m.conversation_id]=m;if(m.sender_id!==user.id&&!m.read_at)unreadBy[m.conversation_id]=(unreadBy[m.conversation_id]||0)+1;});
+  conversations=conversations.map(c=>({...c,last:lastBy[c.id]||null,unread:unreadBy[c.id]||0}));
+  const total=Object.values(unreadBy).reduce((a,b)=>a+b,0);
+  document.title=total?"("+total+") Inbox — YarnHub":"Inbox — YarnHub";
+  const notDelivered=ms.filter(m=>m.sender_id!==user.id&&!m.delivered_at);
+  if(notDelivered.length)supabase.from("messages").update({delivered_at:new Date().toISOString()}).in("id",notDelivered.map(m=>m.id)).then(({error})=>{if(error)console.warn("Inbox delivery receipts:",error.message);});
+ }
  renderList();
- const total=Object.values(unreadBy).reduce((a,b)=>a+b,0);
- document.title=total?"("+total+") Inbox — YarnHub":"Inbox — YarnHub";
- const notDelivered=ms.filter(m=>m.sender_id!==user.id&&!m.delivered_at);
- if(notDelivered.length)supabase.from("messages").update({delivered_at:new Date().toISOString()}).in("id",notDelivered.map(m=>m.id)).then(({error})=>{if(error)console.warn("Inbox delivery receipts:",error.message);});
+ const statusId="inbox-data-status";
+ document.getElementById(statusId)?.remove();
+ if(issues.length){
+  const status=document.createElement("p");status.id=statusId;status.className="inbox-empty";status.setAttribute("role","status");
+  status.textContent="Some inbox details could not refresh. Your previous conversation data is being kept. "+issues.join(" · ");
+  list.append(status);
+  console.warn("Inbox partial data refresh:",issues);
+ }
 }
 function renderList(){
  const q=search.value.trim().toLowerCase();
