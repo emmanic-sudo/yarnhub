@@ -1589,3 +1589,8 @@ body :is(.fa-shell,.custom-shell,.profile-shell,.yhbet-shell,.md-shell) :is(.mut
 /* Minimal ShoutBox member points and centred page title. */
 .shout-hero-compact h1{text-align:center!important;width:100%!important;margin-left:auto!important;margin-right:auto!important}
 .shout-member-points{margin:1px 0 0 12px!important;padding:0!important;font-size:.66rem!important;line-height:1.15!important;color:#81758B!important;font-weight:500!important}
+
+
+/* ShoutBox action icons: clean, borderless controls */
+.shout-page .shout-card .shout-actions .shout-action-button{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;text-decoration:none!important;-webkit-appearance:none!important;appearance:none!important}
+.shout-page .shout-card .shout-actions .shout-action-button:focus,.shout-page .shout-card .shout-actions .shout-action-button:focus-visible{outline:0!important;box-shadow:none!important;border:0!important}
