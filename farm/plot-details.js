@@ -27,7 +27,7 @@ function paint(){
  $("#growth-clock").textContent=pct.toFixed(pct%1?1:0)+"%";
  $("#growth-progress").style.width=pct+"%";
  $("#growth-percent").textContent=pct.toFixed(pct%1?1:0)+"% complete";
- $("#growth-state").textContent=pct>=100?"Growth complete! Your crop is moving to its separate harvest waiting stage.":"Keep tending your crop. Every completed action adds its growth points.";
+ $("#growth-state").textContent=pct>=100?"Growth complete! Your crop is moving to its separate harvest waiting stage.":"Keep tending your crop. Watering adds growth steadily from the moment it starts.";
  const active={};for(const a of state.actions||[])active[a.action_type]=a;
  for(const action of ["water","fertilizer","boost"]){
   const button=$("#"+buttons[action]),status=$("#"+action+"-status"),running=active[action],left=running?secondsLeft(running):0;
@@ -57,7 +57,7 @@ async function start(action){
  try{
   const {data,error}=await supabase.rpc("yarnhub_start_plot_action",{p_plot_id:plotId,p_action_type:action});
   if(error)throw error;syncState(data);paint();
-  say(action==="boost"?"Boost started. "+fmt(boostCosts[plot.crop_key]||0)+" FP has been used for this "+(names[plot.crop_key]||"crop")+" crop.":labels[action]+" started. Your growth reward will be added when the countdown finishes.");
+  say(action==="boost"?"Boost started. "+fmt(boostCosts[plot.crop_key]||0)+" FP has been used for this "+(names[plot.crop_key]||"crop")+" crop.":action==="water"?"Watering started. Your growth counter is moving now and will reach +10% when the 5-minute countdown finishes.":"Fertilizer started. +10% growth will be added when its 10-minute countdown finishes.");
  }catch(e){say(e.message||"Could not start this action.",true);await refresh().catch(()=>{});}
 }
 async function boot(){
