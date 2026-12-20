@@ -8,15 +8,39 @@ const initials=s=>String(s||"?").slice(0,1).toUpperCase();
 const fmt=d=>new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}).format(new Date(d));
 function lastSeen(value){if(!value)return "Offline";const seconds=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));if(seconds<60)return "Last seen just now";if(seconds<3600)return "Last seen "+Math.floor(seconds/60)+"m ago";if(seconds<86400)return "Last seen "+Math.floor(seconds/3600)+"h ago";return "Last seen "+Math.floor(seconds/86400)+"d ago";}
 async function refreshPresence(ids){if(!ids?.length)return;const {data,error}=await supabase.rpc("yarnhub_get_member_presence",{p_user_ids:ids});if(error){console.warn("Inbox presence:",error.message);return;}presenceByUser=new Map((data||[]).map(row=>[row.user_id,row]));renderList();}
+let conversationLoadVersion=0;
 async function loadConversations(){
+ const version=++conversationLoadVersion;
  const {data,error}=await supabase.from("conversations").select("id,user_one,user_two,last_message_at,created_at").order("last_message_at",{ascending:false});
- if(error){list.innerHTML='<p class="inbox-empty">Could not load inbox: '+esc(error.message)+'</p>';return;}
- conversations=data||[];const ids=[...new Set(conversations.map(c=>c.user_one===user.id?c.user_two:c.user_one))];await refreshPresence(ids);
- if(ids.length){const {data:ps}=await supabase.from("profiles").select("id,username,display_name,avatar_url,country").in("id",ids);(ps||[]).forEach(p=>profiles.set(p.id,p));await loadNicknameColors(ids);}
- const cids=conversations.map(c=>c.id);let lastBy={},unreadBy={};
- if(cids.length){const {data:ms}=await supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,read_at,delivered_at").in("conversation_id",cids).order("created_at",{ascending:false}).limit(300);(ms||[]).forEach(m=>{if(!lastBy[m.conversation_id])lastBy[m.conversation_id]=m;if(m.sender_id!==user.id&&!m.read_at)unreadBy[m.conversation_id]=(unreadBy[m.conversation_id]||0)+1;});const notDelivered=(ms||[]).filter(m=>m.sender_id!==user.id&&!m.delivered_at);if(notDelivered.length)await supabase.from("messages").update({delivered_at:new Date().toISOString()}).in("id",notDelivered.map(m=>m.id));}
- conversations=conversations.map(c=>({...c,otherId:c.user_one===user.id?c.user_two:c.user_one,last:lastBy[c.id],unread:unreadBy[c.id]||0}));
- renderList();const total=Object.values(unreadBy).reduce((a,b)=>a+b,0);document.title=total?"("+total+") Inbox — YarnHub":"Inbox — YarnHub";
+ if(version!==conversationLoadVersion)return;
+ if(error){
+  if(!conversations.length)list.innerHTML='<p class="inbox-empty">Could not load inbox: '+esc(error.message)+'</p>';
+  console.error("Inbox conversation query:",error);return;
+ }
+ conversations=(data||[]).map(c=>({...c,otherId:c.user_one===user.id?c.user_two:c.user_one,last:null,unread:0}));
+ renderList();
+ const ids=[...new Set(conversations.map(c=>c.otherId))],cids=conversations.map(c=>c.id);
+ if(!ids.length){document.title="Inbox — YarnHub";return;}
+ const tasks=await Promise.allSettled([
+  supabase.from("profiles").select("id,username,display_name,avatar_url,country").in("id",ids),
+  supabase.rpc("yarnhub_get_member_presence",{p_user_ids:ids}),
+  supabase.rpc("yarnhub_get_nickname_colors",{p_user_ids:ids}),
+  cids.length?supabase.from("messages").select("id,conversation_id,sender_id,body,created_at,read_at,delivered_at,deleted_for_everyone_at").in("conversation_id",cids).order("created_at",{ascending:false}).limit(300):Promise.resolve({data:[],error:null})
+ ]);
+ if(version!==conversationLoadVersion)return;
+ const [profileTask,presenceTask,colorTask,messageTask]=tasks;
+ if(profileTask.status==="fulfilled"&&!profileTask.value.error)(profileTask.value.data||[]).forEach(p=>profiles.set(p.id,p));
+ if(presenceTask.status==="fulfilled"&&!presenceTask.value.error)presenceByUser=new Map((presenceTask.value.data||[]).map(row=>[row.user_id,row]));
+ if(colorTask.status==="fulfilled"&&!colorTask.value.error){nicknameColors.clear();(colorTask.value.data||[]).forEach(row=>nicknameColors.set(row.user_id,row.nickname_color));}
+ const ms=messageTask.status==="fulfilled"&&!messageTask.value.error?(messageTask.value.data||[]):[];
+ const lastBy={},unreadBy={};
+ ms.forEach(m=>{if(!lastBy[m.conversation_id])lastBy[m.conversation_id]=m;if(m.sender_id!==user.id&&!m.read_at)unreadBy[m.conversation_id]=(unreadBy[m.conversation_id]||0)+1;});
+ conversations=conversations.map(c=>({...c,last:lastBy[c.id],unread:unreadBy[c.id]||0}));
+ renderList();
+ const total=Object.values(unreadBy).reduce((a,b)=>a+b,0);
+ document.title=total?"("+total+") Inbox — YarnHub":"Inbox — YarnHub";
+ const notDelivered=ms.filter(m=>m.sender_id!==user.id&&!m.delivered_at);
+ if(notDelivered.length)supabase.from("messages").update({delivered_at:new Date().toISOString()}).in("id",notDelivered.map(m=>m.id)).then(({error})=>{if(error)console.warn("Inbox delivery receipts:",error.message);});
 }
 function renderList(){
  const q=search.value.trim().toLowerCase();
