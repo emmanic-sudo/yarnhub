@@ -116,7 +116,7 @@ async function sendYarnHubRankHeartbeat(sessionOverride = null) {
 function startYarnHubRankHeartbeat(session) {
   if (!session?.user) return;
   if (!rankHeartbeatTimer) {
-    rankHeartbeatTimer = window.setInterval(() => sendYarnHubRankHeartbeat(), 10000);
+    rankHeartbeatTimer = window.setInterval(() => sendYarnHubRankHeartbeat(), 60000);
   }
   void sendYarnHubRankHeartbeat(session);
 }
