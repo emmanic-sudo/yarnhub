@@ -112,12 +112,42 @@
     <div id="eco-audit" class="economy-list"><p class="owner-muted">Loading audit history…</p></div>
     <p class="economy-note" id="eco-updated-at"></p>
   </section>
+  <section class="owner-card" id="owner-football-card" hidden>
+    <div class="owner-section-heading"><div><p class="owner-eyebrow">PRIVATE TEST ENVIRONMENT</p><h2>YarnHub Football Arena</h2></div><span class="owner-lock">🔒 Owner only</span></div>
+    <p class="owner-muted">Fixtures are imported into a private test area first. Nothing appears on the member dashboard, and this phase does not place bets or access member wallets.</p>
+    <div class="economy-grid">
+      <article class="economy-stat"><strong id="football-provider-state">—</strong><small>Sportmonks connection</small></article>
+      <article class="economy-stat"><strong id="football-fixture-count">—</strong><small>Fixtures stored</small></article>
+      <article class="economy-stat"><strong id="football-pending-count">—</strong><small>Awaiting approval</small></article>
+      <article class="economy-stat"><strong id="football-approved-count">—</strong><small>Approved for private tests</small></article>
+    </div>
+    <p class="economy-note" id="football-provider-message">Checking provider status…</p>
+    <div class="economy-form-actions">
+      <button class="owner-primary" id="football-sync" type="button">Sync today’s fixtures</button>
+      <button class="owner-remove" id="football-refresh" type="button">Refresh fixture list</button>
+    </div>
+    <p class="owner-status" id="football-status" role="status" aria-live="polite"></p>
+    <h3 class="economy-subhead">Add a manual test fixture</h3>
+    <form id="football-manual-form" class="economy-tools">
+      <div class="economy-form-grid">
+        <label>Competition<input id="football-manual-competition" required maxlength="100" placeholder="e.g. Premier League"></label>
+        <label>Country (optional)<input id="football-manual-country" maxlength="80" placeholder="e.g. England"></label>
+        <label>Home team<input id="football-manual-home" required maxlength="100"></label>
+        <label>Away team<input id="football-manual-away" required maxlength="100"></label>
+        <label>Kickoff date &amp; time<input id="football-manual-start" type="datetime-local" required></label>
+      </div>
+      <button class="owner-primary" id="football-manual-add" type="submit">Add private fixture</button>
+    </form>
+    <h3 class="economy-subhead">Private fixture approval queue</h3>
+    <div id="football-fixtures" class="economy-list"><p class="owner-muted">Loading fixtures…</p></div>
+    <p class="economy-note">Only approved fixtures can proceed to later private testing. Provider odds are not yet enabled. Markets remain disabled until data coverage and settlement can be verified.</p>
+  </section>
   <section class="owner-card owner-protection">
     <h2>Permanent Owner Protection</h2>
     <ul><li>YarnHub has exactly one Owner.</li><li>The Owner cannot be removed or downgraded through staff management.</li><li>Admins and Moderators cannot appoint another Owner.</li><li>All staff changes are recorded in a private audit log.</li></ul>
   </section>
   <p class="owner-footer"><a href="dashboard.html">Dashboard</a> · <a href="profile.html?username=emmanic">My Profile</a> · <button id="owner-logout" type="button">Logout</button></p>
 </main>
-<script type="module" src="owner.js?v=20261219-economy1"></script>
+<script type="module" src="owner.js?v=20261220-football1"></script>
 </body>
 </html>
