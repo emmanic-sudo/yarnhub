@@ -529,9 +529,32 @@ function renderFootballMarkets(rows){
  const box=$("#football-test-markets");box.replaceChildren();
  if(!rows?.length){box.append(make("p","owner-muted","No private test markets created yet."));return;}
  rows.forEach(m=>{
-  const item=make("article","economy-member");item.append(make("strong","",m.fixture_label+" · "+m.market_label),make("small","",m.status.toUpperCase()+" · Manual test odds (not provider verified)"));
-  (m.selections||[]).forEach(s=>item.append(make("small","",s.selection_label+": provider test "+Number(s.provider_decimal_odds).toFixed(2)+" → offered "+Number(s.offered_decimal_odds).toFixed(2))));
+  const item=make("article","economy-member");item.append(make("strong","",m.fixture_label+" · "+m.market_label),make("small","",m.status.toUpperCase()+" · "+(m.odds_source==="provider"?"Sportmonks provider odds":"Manual test odds (not provider verified)")));
+  (m.selections||[]).forEach(s=>item.append(make("small","",s.selection_label+": "+Number(s.provider_decimal_odds).toFixed(2)+" → offered "+Number(s.offered_decimal_odds).toFixed(2)+(s.is_active===false?" · unavailable":""))));
   const actions=make("div","economy-actions");
+  if(m.odds_source==="provider"){
+   const refresh=make("button","owner-remove","Refresh provider odds");refresh.type="button";
+   refresh.addEventListener("click",async()=>{
+    const reason=window.prompt("Reason for refreshing this provider market. It will remain suspended until you review and reopen it:");
+    if(reason===null)return;if(reason.trim().length<3){footballControlMessage("Enter a reason of at least 3 characters.",true);return;}
+    refresh.disabled=true;
+    const {data,error}=await supabase.rpc("yarnhub_owner_football_refresh_provider_market",{p_market_id:m.id,p_reason:reason.trim()});
+    refresh.disabled=false;if(error){footballControlMessage(error.message,true);return;}
+    footballControlMessage((data.message||"Provider odds refreshed.")+" Updated: "+data.updated_selections+" · Missing: "+data.missing_selections);
+    await loadFootballMarkets();await loadFootballBetSelectionChoices();
+   });actions.append(refresh);
+   if(m.status==="open"){
+    const ingest=make("button","owner-remove","Ingest fresh Cash Out odds");ingest.type="button";
+    ingest.addEventListener("click",async()=>{
+     const reason=window.prompt("Reason for ingesting the latest provider prices for private Cash Out testing:");
+     if(reason===null)return;if(reason.trim().length<3){footballControlMessage("Enter a reason of at least 3 characters.",true);return;}
+     ingest.disabled=true;
+     const {data,error}=await supabase.rpc("yarnhub_owner_football_test_cashout_ingest_staged_odds",{p_market_id:m.id,p_reason:reason.trim()});
+     ingest.disabled=false;if(error){footballControlMessage(error.message,true);return;}
+     footballControlMessage(data.success?"Fresh "+data.quotes_ingested+" provider odds snapshots ingested for "+data.feed_type+" Cash Out testing.":"Cash Out odds unavailable: "+(data.reason||"No fresh feed."));
+    });actions.append(ingest);
+   }
+  }
   ["open","suspended","closed","draft"].forEach(status=>{
    if(status===m.status)return;const button=make("button",status==="open"?"owner-primary":"owner-remove",status==="open"?"Open for private tests":status==="suspended"?"Suspend":"Set "+status);button.type="button";
    button.addEventListener("click",async()=>{
