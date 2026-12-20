@@ -69,6 +69,7 @@ function mapSportmonksFixture(item: any) {
     away_team_name: text(away?.name) ?? text(away?.short_code) ?? null,
     starts_at: item?.starting_at_timestamp != null && numeric(item.starting_at_timestamp) !== null ? new Date(numeric(item.starting_at_timestamp)! * 1000).toISOString() : (text(item?.starting_at) ? new Date(String(item.starting_at).replace(" ", "T") + (String(item.starting_at).endsWith("Z") ? "" : "Z")).toISOString() : null),
     provider_state_id: numeric(item?.state_id),
+    provider_state_name: stateName,
     match_status: normalizeSportmonksState(stateName),
     home_score: numeric(homeScore),
     away_score: numeric(awayScore),
@@ -142,6 +143,35 @@ async function fetchSportmonksOdds(token: string, fixtureId: number, live: boole
       ? Object.values(payload.data)
       : [];
   return { rows, status: response.status, error: null };
+}
+
+
+async function fetchSportmonksHistoricalFixtures(token: string, startDate: string, endDate: string) {
+  const rows: any[] = [];
+  for (let page = 1; page <= 5; page += 1) {
+    const endpoint = new URL(`https://api.sportmonks.com/v3/football/fixtures/between/${startDate}/${endDate}`);
+    endpoint.searchParams.set("include", "participants;league;state;scores");
+    endpoint.searchParams.set("per_page", "100");
+    endpoint.searchParams.set("page", String(page));
+    const response = await fetch(endpoint, {
+      headers: { Authorization: token, Accept: "application/json" },
+      signal: AbortSignal.timeout(25000),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(text(payload?.message) ?? "Sportmonks historical fixtures request failed");
+      (error as any).status = response.status;
+      throw error;
+    }
+    if (Array.isArray(payload?.data)) rows.push(...payload.data);
+    const hasMore = Boolean(payload?.pagination?.has_more ?? payload?.meta?.pagination?.has_more);
+    if (!hasMore || !Array.isArray(payload?.data) || payload.data.length === 0 || rows.length >= 500) break;
+  }
+  return rows.slice(0, 500).map(mapSportmonksFixture).filter((fixture: any) =>
+    fixture.external_id !== null && fixture.match_status === "finished" &&
+    fixture.home_score !== null && fixture.away_score !== null &&
+    fixture.home_team_name && fixture.away_team_name && fixture.starts_at
+  );
 }
 
 async function fetchSportmonksFixtures(token: string, date: string) {
@@ -265,6 +295,38 @@ Deno.serve(async (req: Request) => {
       }
     }
     const fixtures = Array.from(byExternalId.values()).slice(0, 500);
+
+    let historicalBackfill: any = { available: false, reason: "manual_or_non_cron_run" };
+    if (isCron) {
+      try {
+        const { data: historyStatus, error: historyStatusError } = await supabase.rpc("yarnhub_provider_cron_dispatch", {
+          p_secret: cronSecret, p_action: "history_status", p_payload: {},
+        });
+        if (historyStatusError) throw historyStatusError;
+        if (historyStatus?.available) {
+          const historyRows = await fetchSportmonksHistoricalFixtures(token, historyStatus.start_date, historyStatus.end_date);
+          const { data: historyImport, error: historyImportError } = await supabase.rpc("yarnhub_provider_cron_dispatch", {
+            p_secret: cronSecret, p_action: "historical_results", p_payload: { fixtures: historyRows },
+          });
+          if (historyImportError) throw historyImportError;
+          const imported = Number(historyImport?.imported_confirmed_results ?? 0);
+          const { data: historyAdvance, error: historyAdvanceError } = await supabase.rpc("yarnhub_provider_cron_dispatch", {
+            p_secret: cronSecret, p_action: "history_complete", p_payload: { imported },
+          });
+          if (historyAdvanceError) throw historyAdvanceError;
+          historicalBackfill = { ...historyStatus, ...historyImport, advance: historyAdvance };
+        } else {
+          historicalBackfill = historyStatus ?? historicalBackfill;
+        }
+      } catch (historyError) {
+        const message = (historyError instanceof Error ? historyError.message : "Historical backfill failed").slice(0, 350);
+        await supabase.rpc("yarnhub_provider_cron_dispatch", {
+          p_secret: cronSecret, p_action: "history_error", p_payload: { message },
+        });
+        historicalBackfill = { available: false, error: message };
+      }
+    }
+
     stage = "database_import";
     let importedData: any = null;
     if (isCron) {
@@ -375,6 +437,7 @@ Deno.serve(async (req: Request) => {
       automatic_market_operations: autoMarketResult,
       scheduled_run: isCron,
       cron_import_summary: cronRun,
+      historical_backfill: historicalBackfill,
       provider_markets_discovered: providerMarketCount,
       market_catalogue_warning: marketCatalogueWarning,
       odds_access: oddsRestricted > 0 ? "some odds endpoints were restricted or rate-limited; see subscription access" : "no restriction reported on checked odds requests",
