@@ -1,6 +1,6 @@
 import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
 const $=s=>document.querySelector(s),conversationId=new URLSearchParams(location.search).get("id");
-let user,peer,conversation,channel,typingTimer=null,typingActive=false,loading=false,nicknameColors=new Map(),canSendMessages=false;
+let user,peer,conversation,channel,typingTimer=null,remoteTypingTimer=null,presencePollTimer=null,typingActive=false,remoteTyping=false,loading=false,nicknameColors=new Map(),canSendMessages=false;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials=s=>String(s||"Y").trim().slice(0,1).toUpperCase();
 const time=d=>new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit"}).format(new Date(d));
@@ -52,21 +52,43 @@ function startTyping(){
  clearTimeout(typingTimer);
  typingTimer=setTimeout(()=>{typingActive=false;typing(false);},1800);
 }
+async function refreshPeerPresence(){
+ if(!peer?.username)return;
+ const {data,error}=await supabase.rpc("yarnhub_get_profile_wallet_presence",{p_username:peer.username});
+ if(error||!data){
+  if(!remoteTyping)setStatus("Status unavailable");
+  if(error)console.warn("Private chat presence:",error.message);
+  return;
+ }
+ if(remoteTyping)return;
+ const online=data.is_online===true;
+ const activity=online&&data.activity_label?data.activity_label:null;
+ setStatus(online?(activity||"Online now"):"Offline",online);
+}
 function connectLive(){
  channel=supabase.channel("yh-private-chat-"+conversation.id,{config:{presence:{key:user.id}}})
- .on("presence",{event:"sync"},()=>{
-  const state=channel.presenceState();
-  const online=Object.values(state).flat().some(member=>member.user_id===peer.id);
-  setStatus(online?"Online now":"Offline",online);
- })
+ .on("presence",{event:"sync"},()=>{void refreshPeerPresence();})
  .on("broadcast",{event:"typing"},({payload})=>{
   if(payload?.user_id!==peer.id)return;
-  $("#typing-row").hidden=!payload.typing;
-  if(payload.typing){setStatus("Typing…");bottom();}
-  else{const state=channel.presenceState(),online=Object.values(state).flat().some(member=>member.user_id===peer.id);setStatus(online?"Online now":"Offline",online);}
+  remoteTyping=payload.typing===true;
+  $("#typing-row").hidden=!remoteTyping;
+  clearTimeout(remoteTypingTimer);
+  if(remoteTyping){
+   setStatus("Typing…",true);bottom();
+   remoteTypingTimer=setTimeout(()=>{remoteTyping=false;$("#typing-row").hidden=true;void refreshPeerPresence();},4500);
+  }else{void refreshPeerPresence();}
  })
  .on("postgres_changes",{event:"*",schema:"public",table:"messages",filter:"conversation_id=eq."+conversation.id},()=>loadMessages())
- .subscribe(async state=>{if(state==="SUBSCRIBED"){await channel.track({user_id:user.id,online_at:new Date().toISOString()});setStatus("Checking…");}});
+ .subscribe(async state=>{
+  if(state==="SUBSCRIBED"){
+   await channel.track({user_id:user.id,online_at:new Date().toISOString()});
+   await refreshPeerPresence();
+   if(presencePollTimer)clearInterval(presencePollTimer);
+   presencePollTimer=setInterval(()=>{if(document.visibilityState==="visible")void refreshPeerPresence();},15000);
+  }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){
+   if(!remoteTyping)setStatus("Reconnecting…");
+  }
+ });
 }
 async function sendMessage(event){
  event?.preventDefault();
@@ -125,6 +147,6 @@ async function boot(){
    alert(error?error.message:"Member blocked.");if(!error)location.href="inbox.html";
   }
  });
- window.addEventListener("pagehide",()=>{clearTimeout(typingTimer);if(channel){typing(false);supabase.removeChannel(channel);}});
+ window.addEventListener("pagehide",()=>{clearTimeout(typingTimer);clearTimeout(remoteTypingTimer);if(presencePollTimer)clearInterval(presencePollTimer);if(channel){typing(false);supabase.removeChannel(channel);}});
 }
 boot();
