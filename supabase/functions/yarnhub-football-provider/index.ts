@@ -281,6 +281,11 @@ Deno.serve(async (req: Request) => {
       inplayQuotes += Number(detailData?.inplay_quotes_staged ?? 0);
     }
 
+    const { data: autoMarketResult, error: autoMarketError } = await supabase.rpc("yarnhub_owner_football_auto_publish_provider_markets", {
+      p_limit: 1000,
+    });
+    if (autoMarketError) throw autoMarketError;
+
     return json({
       success: true,
       provider: "sportmonks",
@@ -289,11 +294,12 @@ Deno.serve(async (req: Request) => {
       event_records_upserted: eventRows,
       prematch_quotes_staged: prematchQuotes,
       inplay_quotes_staged: inplayQuotes,
+      automatic_market_operations: autoMarketResult,
       provider_markets_discovered: providerMarketCount,
       market_catalogue_warning: marketCatalogueWarning,
       odds_access: oddsRestricted > 0 ? "some odds endpoints were restricted or rate-limited; see subscription access" : "no restriction reported on checked odds requests",
       odds_requests_checked: oddsChecked,
-      note: "Events and odds are stored in the private Owner review feed. No provider quote is automatically opened for betting and no member wallet is accessed.",
+      note: "Approved mappings with complete, fresh provider quotes are automatically published. Incomplete or stale markets remain suspended; member wallets are not accessed during provider sync.",
     });
   } catch (error) {
     const status = Number((error as any)?.status ?? 0);
