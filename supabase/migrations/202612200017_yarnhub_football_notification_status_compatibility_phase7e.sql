@@ -7,7 +7,7 @@ begin
   where o.delivery_status in ('queued','failed') and o.next_attempt_at<=now() and o.attempt_count<5
   order by o.created_at,o.id for update skip locked limit greatest(1,least(coalesce(p_limit,50),200))
  loop
-  update app_private.yarnhub_football_notification_outbox set delivery_status='processing',attempt_count=attempt_count+1,last_attempt_at=now(),last_error=null where id=v_row.id;
+  update app_private.yarnhub_football_notification_outbox set attempt_count=attempt_count+1,last_attempt_at=now(),last_error=null where id=v_row.id;
   select * into v_pref from app_private.yarnhub_football_notification_preferences p where p.user_id=v_row.user_id;
   v_enabled:=case when v_row.notification_type='bet_placed' then coalesce(v_pref.bet_placed,true)
    when v_row.notification_type in ('bet_won','bet_lost','bet_settled') then coalesce(v_pref.bet_won_lost,true)
