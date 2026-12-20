@@ -147,7 +147,7 @@ async function loadShoutModerationLink(){
 }
 async function loadOwner(){
  const r=await timeout(client.rpc("yarnhub_is_platform_owner"),"Owner permission");
- if(r.error)throw r.error;if(r.data===true){$("#fresh-owner").style.display="block";const yhbet=$("#fresh-yhbet-nav");if(yhbet)yhbet.hidden=false;}
+ if(r.error)throw r.error;if(r.data===true){$("#fresh-owner").style.display="block";}
 }
 const logout=$("#fresh-logout");
 logout.addEventListener("click",()=>{location.href="logout.html";});
