@@ -86,19 +86,26 @@ async function fetchSportmonksCollection(token: string, path: string, include: s
 }
 
 async function fetchSportmonksMarketCatalogue(token: string) {
-  const endpoint = new URL("https://api.sportmonks.com/v3/odds/markets");
-  endpoint.searchParams.set("per_page", "50");
-  const response = await fetch(endpoint, {
-    headers: { Authorization: token, Accept: "application/json" },
-    signal: AbortSignal.timeout(15000),
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(text(payload?.message) ?? "Sportmonks market catalogue request failed");
-    (error as any).status = response.status;
-    throw error;
+  const rows: any[] = [];
+  for (let page = 1; page <= 20; page += 1) {
+    const endpoint = new URL("https://api.sportmonks.com/v3/odds/markets");
+    endpoint.searchParams.set("per_page", "50");
+    endpoint.searchParams.set("page", String(page));
+    const response = await fetch(endpoint, {
+      headers: { Authorization: token, Accept: "application/json" },
+      signal: AbortSignal.timeout(15000),
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const error = new Error(text(payload?.message) ?? "Sportmonks market catalogue request failed");
+      (error as any).status = response.status;
+      throw error;
+    }
+    if (Array.isArray(payload?.data)) rows.push(...payload.data);
+    const hasMore = Boolean(payload?.pagination?.has_more ?? payload?.meta?.pagination?.has_more);
+    if (!hasMore || !Array.isArray(payload?.data) || payload.data.length === 0) break;
   }
-  return Array.isArray(payload?.data) ? payload.data : [];
+  return rows.slice(0, 1000);
 }
 
 async function fetchSportmonksOdds(token: string, fixtureId: number, live: boolean) {
