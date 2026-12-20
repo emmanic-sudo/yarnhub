@@ -32,10 +32,11 @@ async function loadWallet(){
  if(data.yc_wallet_frozen){const notice=$("#wallet-freeze");notice.hidden=false;notice.textContent="Your YC wallet is temporarily frozen. Spending and transfers are disabled. Reason: "+(data.yc_freeze_reason||"Contact YarnHub support.");}
 }
 async function loadHistory(){
- $("#wallet-history").innerHTML='<div class="empty">Loading transactions…</div>';
+ if(!rows.length&&!$("#wallet-history").children.length)$("#wallet-history").innerHTML='<div class="empty">Your transaction history will appear here.</div>';
+ $("#wallet-status").textContent=rows.length?"Updating transaction history…":"";
  const {data,error}=await supabase.rpc("yarnhub_my_wallet_history",{p_limit:pageSize,p_offset:page*pageSize,p_currency:filter||null});
  if(error){$("#wallet-history").textContent="Transaction history is temporarily unavailable.";$("#wallet-status").textContent=error.message;return;}
- rows=data||[];totalLoaded=rows.length;render();
+ rows=data||[];totalLoaded=rows.length;render();$("#wallet-status").textContent="";
 }
 const {data:{session}}=await supabase.auth.getSession();
 if(!session){window.location.replace("index.html");throw new Error("Sign in required");}
