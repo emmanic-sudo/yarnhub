@@ -1491,3 +1491,11 @@ input::placeholder,textarea::placeholder{color:#B58D83}
 .inbox-dialog{background:#fff!important;color:var(--yh-text)!important}
 .inbox-dialog::backdrop{background:#572B2533!important}
 @media(max-width:600px){.site-header{background:#FFF4EC}.panel{box-shadow:0 6px 20px #9f4b3210}}
+
+
+/* YarnHub low-bandwidth and small-device performance defaults. Keep page structure visible while data refreshes. */
+html{scroll-behavior:auto}
+img{max-width:100%;height:auto}
+button,a,input,select,textarea{touch-action:manipulation}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+@media(max-width:480px){body{background-image:none!important}.panel,.card,.section,.content-card{box-shadow:none!important}}
