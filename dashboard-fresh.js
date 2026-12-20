@@ -129,10 +129,12 @@ async function addShoutTools(card,shout){
  }catch(error){console.warn("Shout interaction counts unavailable:",error);}
 }
 async function loadShouts(){
- const feed=$("#fresh-shout-feed");feed.replaceChildren();
+ const feed=$("#fresh-shout-feed");
+ if(!feed.children.length){const note=document.createElement("div");note.className="fresh-empty";note.textContent="Recent Shouts will appear here.";feed.append(note);}
  const r=await timeout(client.rpc("yarnhub_shout_list",{p_limit:4,p_offset:0}),"Recent Shouts");
  if(r.error)throw r.error;
- if(!r.data?.length){const empty=document.createElement("div");empty.className="fresh-empty";empty.textContent="No Shouts yet. Be the first to share something with YarnHub.";feed.append(empty);return;}
+ if(!r.data?.length){const empty=document.createElement("div");empty.className="fresh-empty";empty.textContent="No Shouts yet. Be the first to share something with YarnHub.";feed.replaceChildren(empty);return;}
+ feed.replaceChildren();
  for(const shout of r.data){
   const card=document.createElement("article");card.className="fresh-shout";
   const isSystemPost=shout.username==="system_1";
