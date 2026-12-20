@@ -5,13 +5,16 @@ const feed=$("#cb-feed"), staffPanel=$("#cb-staff-panel");
 const escapeTime=(value)=>{const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString([], {dateStyle:"medium",timeStyle:"short"});};
 function node(tag,className,text){const el=document.createElement(tag);if(className)el.className=className;if(text!==undefined)el.textContent=text;return el;}
 function renderEmpty(target,message){target.replaceChildren(node("div","cb-empty",message));}
+let feedRequest=0;
 async function loadFeed(){
- renderEmpty(feed,"Loading confessions…");
+ const request=++feedRequest;
  const {data,error}=await supabase.from("yarnhub_confessions").select("id,body,category,published_at,expires_at").eq("status","approved").gt("expires_at",new Date().toISOString()).order("published_at",{ascending:false}).limit(50);
- if(error){renderEmpty(feed,"We couldn’t load confessions. Please refresh.");console.error(error);return;}
+ if(request!==feedRequest)return;
+ if(error){if(!feed.querySelector(".cb-card"))renderEmpty(feed,"We couldn’t load confessions. Please refresh.");console.error(error);return;}
  if(!data?.length){renderEmpty(feed,"No confessions have been published yet. Be the first to share something.");return;}
  const ids=data.map(x=>x.id);
  const summary=await supabase.rpc("yarnhub_confession_reaction_summary",{p_confession_ids:ids});
+ if(request!==feedRequest)return;
  const summaries=new Map((summary.data||[]).map(x=>[x.confession_id,x]));
  feed.replaceChildren();
  for(const confession of data){
