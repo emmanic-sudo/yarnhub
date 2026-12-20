@@ -180,3 +180,25 @@ input::placeholder,textarea::placeholder{color:#81758B!important}
 .farm-highlight,.farm-featured{background:linear-gradient(125deg,#F5EEFA,#FFF8F0)!important;color:#26143D!important;border-color:#E8DFF0!important}
 .farm-table th{background:#F5EEFA!important;color:#513078!important}.farm-table td,.farm-table th{border-color:#E8DFF0!important}
 .farm-footer{border-color:#E8DFF0!important}
+
+
+/* AfroPulse legacy Farm palette normalisation. Keep all Farm layout and gameplay styles intact. */
+:root{color-scheme:light;--farm-bg:#FFF8F0;--farm-panel:#FFFFFF;--farm-panel2:#F5EEFA;--farm-line:#E8DFF0;--farm-gold:#FFC857;--farm-green:#20C7B7;--farm-text:#26143D;--farm-muted:#665A70}
+html,body{background:#FFF8F0!important;color:#26143D!important}
+body :is(h1,h2,h3,h4){color:#26143D!important}
+body :is(.farm-shell,.farm-card,.farm-plot,.farm-animal-card,.farm-crop-card,.farm-stat,.farm-panel,.farm-news-item,.farm-achievement,.farm-telegram-card,.farm-leaderboard-row,.farm-inventory-item,.farm-help-card,.farm-actions .farm-link,[class*="farm-"][class*="card"]){background:#FFFFFF!important;color:#26143D!important;border-color:#E8DFF0!important}
+body .farm-header{background:linear-gradient(115deg,#26143D,#3A2054)!important;color:#FFF8F0!important}
+body .farm-brand,body .farm-header p{color:#FFF8F0!important}body .farm-brand span{color:#FFC857!important}
+body .farm-nav a{background:rgba(255,255,255,.12)!important;color:#FFF8F0!important;border-color:rgba(255,255,255,.16)!important}
+body .farm-nav a[aria-current=page]{background:#FFC857!important;color:#26143D!important}
+body .farm-hero,.farm-highlight,.farm-featured{background:linear-gradient(125deg,#F5EEFA,#FFF8F0)!important;color:#26143D!important;border-color:#E8DFF0!important}
+body .farm-hero h1{color:#26143D!important}body .farm-hero p,body .farm-muted,body .farm-footer{color:#665A70!important}
+body .farm-card h2,body .farm-card h3,body .farm-animal-card h3,body .farm-crop-card h3{color:#513078!important}
+body .farm-button,body button.farm-button,body .farm-form button,body .farm-action{background:#7041C5!important;color:#FFFFFF!important;border-color:#7041C5!important}
+body .farm-button.secondary,body .farm-action.secondary{background:#F5EEFA!important;color:#513078!important;border-color:#E8DFF0!important}
+body input,body select,body textarea{background:#FFFCF8!important;color:#26143D!important;border-color:#DCCFE8!important}
+body .farm-message,body .farm-empty,body .farm-loading,body .farm-notice,body .farm-status{background:#F5EEFA!important;color:#665A70!important;border-color:#E8DFF0!important}
+body .farm-wallet,body .animal-wallet,body .farm-summary,body .farm-level-card{background:#F5EEFA!important;color:#26143D!important;border-color:#E8DFF0!important}
+body .farm-wallet strong,body .animal-wallet strong,body .farm-stat strong,body .farm-points,body .farm-gold{color:#7041C5!important}
+body .farm-progress,body .farm-progress-track{background:#E8DFF0!important}body .farm-progress-fill,body .farm-progress-bar{background:linear-gradient(90deg,#7041C5,#20C7B7)!important}
+body .farm-table th{background:#F5EEFA!important;color:#513078!important}body .farm-table td,body .farm-table th{border-color:#E8DFF0!important}
