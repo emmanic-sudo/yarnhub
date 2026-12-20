@@ -178,3 +178,38 @@ for each row execute function app_private.yarnhub_football_suspend_markets_on_li
 
 revoke all on function public.yarnhub_owner_football_refresh_live_market(uuid,text) from public,anon;
 grant execute on function public.yarnhub_owner_football_refresh_live_market(uuid,text) to authenticated;
+
+
+CREATE OR REPLACE FUNCTION public.yarnhub_owner_football_live_centre(p_limit integer DEFAULT 30)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare v_rows jsonb;
+begin
+ if auth.uid() is null or not app_private.yarnhub_is_platform_owner() then raise exception 'Permanent Owner access required' using errcode='insufficient_privilege'; end if;
+ if p_limit<1 or p_limit>100 then raise exception 'Invalid live match limit'; end if;
+ select coalesce(jsonb_agg(x.item order by x.starts_at), '[]'::jsonb) into v_rows
+ from (
+  select f.starts_at,jsonb_build_object(
+   'fixture_id',f.id,'competition',f.competition_name,'home_team',f.home_team_name,'away_team',f.away_team_name,
+   'home_score',f.home_score,'away_score',f.away_score,'match_status',f.match_status,
+   'provider_state_name',f.provider_state_name,'last_update',coalesce(f.last_provider_live_update_at,f.synced_at),
+   'events',coalesce((select jsonb_agg(ev.item order by ev.sort_at desc) from (
+    select coalesce(e.occurred_at,e.created_at) sort_at,
+     jsonb_build_object('type',e.event_type,'minute',e.minute,'extra_minute',e.extra_minute,'team',e.team_name,'player',e.player_name,'detail',e.detail) item
+    from app_private.yarnhub_football_fixture_events e where e.fixture_id=f.id
+    order by coalesce(e.occurred_at,e.created_at) desc limit 12
+   ) ev),'[]'::jsonb)
+  ) item
+  from app_private.yarnhub_football_fixtures f
+  where f.is_approved and f.is_live and not f.is_suspended
+  order by f.starts_at limit p_limit
+ ) x;
+ return jsonb_build_object('matches',v_rows,'count',jsonb_array_length(v_rows),'updated_at',now());
+end;
+$function$
+
+revoke all on function public.yarnhub_owner_football_live_centre(integer) from public,anon;
+grant execute on function public.yarnhub_owner_football_live_centre(integer) to authenticated;
