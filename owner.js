@@ -288,6 +288,33 @@ async function loadFootballFixtures(){
  if(error){$("#football-fixtures").textContent="Could not load fixtures: "+error.message;return;}
  renderFootballFixtures(data||[]);
 }
+async function loadFootballProviderFeed(){
+ const {data,error}=await supabase.rpc("yarnhub_owner_football_provider_feed",{p_limit:60});
+ if(error){$("#football-provider-quotes").textContent="Provider feed unavailable: "+error.message;$("#football-provider-events").textContent="Provider events unavailable.";return;}
+ const summary=data?.summary||{};
+ $("#football-prematch-quotes").textContent=Number(summary.prematch_quotes||0).toLocaleString("en-NG");
+ $("#football-inplay-quotes").textContent=Number(summary.inplay_quotes||0).toLocaleString("en-NG");
+ $("#football-event-count").textContent=Number(summary.events||0).toLocaleString("en-NG");
+ const quoteBox=$("#football-provider-quotes");quoteBox.replaceChildren();
+ if(!data?.quotes?.length) quoteBox.append(make("p","owner-muted","No provider odds have been staged yet. Sync fixtures to check available feeds."));
+ (data?.quotes||[]).forEach(q=>{
+  const row=make("article","economy-member");
+  row.append(make("strong","",q.home_team_name+" vs "+q.away_team_name));
+  row.append(make("small","",(q.feed_type==="inplay"?"IN-PLAY":"PRE-MATCH")+" · "+(q.market_name||("Provider market "+q.external_market_id))+" · "+q.selection_label+" · "+q.decimal_odds));
+  row.append(make("small","",(q.bookmaker_name||"Bookmaker not identified")+" · "+(q.is_suspended||q.is_stopped?"Suspended/stopped":"Provider reports active")+" · "+new Date(q.received_at).toLocaleString()));
+  quoteBox.append(row);
+ });
+ const eventBox=$("#football-provider-events");eventBox.replaceChildren();
+ if(!data?.events?.length) eventBox.append(make("p","owner-muted","No provider match events stored yet."));
+ (data?.events||[]).forEach(e=>{
+  const row=make("article","economy-member");
+  const minute=e.minute===null?"":String(e.minute)+(e.extra_minute?"+"+e.extra_minute:"")+"′ · ";
+  row.append(make("strong","",e.home_team_name+" vs "+e.away_team_name));
+  row.append(make("small","",minute+e.event_type+" · "+(e.team_name||"Team unknown")+(e.player_name?" · "+e.player_name:"")));
+  if(e.detail)row.append(make("small","",e.detail));
+  eventBox.append(row);
+ });
+}
 async function changeFootballFixture(f,approved,suspended){
  const reason=window.prompt("Reason for "+(approved?"approval":suspended?"suspension":"fixture control")+" of "+f.home_team_name+" vs "+f.away_team_name+":");
  if(reason===null)return;
@@ -295,7 +322,7 @@ async function changeFootballFixture(f,approved,suspended){
  const {error}=await supabase.rpc("yarnhub_owner_football_set_fixture",{p_fixture_id:f.id,p_approved:approved,p_suspended:suspended,p_reason:reason.trim()});
  if(error){footballMessage(error.message,true);return;}
  footballMessage("Fixture controls saved and recorded in the Owner audit.");
- await Promise.all([loadFootballStatus(),loadFootballFixtures()]);
+ await Promise.all([loadFootballStatus(),loadFootballFixtures(),loadFootballProviderFeed()]);
 }
 $("#football-sync").addEventListener("click",async()=>{
  const button=$("#football-sync");button.disabled=true;footballMessage("Requesting today’s fixtures from Sportmonks…");
@@ -303,8 +330,8 @@ $("#football-sync").addEventListener("click",async()=>{
   const {data,error}=await supabase.functions.invoke("yarnhub-football-provider",{body:{action:"sync_today"}});
   if(error)throw error;
   if(data?.error)throw new Error(data.error);
-  footballMessage("Provider sync complete. "+Number(data.imported||0)+" fixtures imported into the private test area.");
-  await Promise.all([loadFootballStatus(),loadFootballFixtures()]);
+  footballMessage("Provider sync complete. "+Number(data.imported||0)+" fixtures imported; "+Number(data.event_records_upserted||0)+" match events stored; "+Number(data.prematch_quotes_staged||0)+" pre-match and "+Number(data.inplay_quotes_staged||0)+" in-play quotes staged.");
+  await Promise.all([loadFootballStatus(),loadFootballFixtures(),loadFootballProviderFeed()]);
  }catch(error){
   let detail=error.message||"Provider sync failed.";
   try{
@@ -321,7 +348,7 @@ $("#football-sync").addEventListener("click",async()=>{
 });
 $("#football-refresh").addEventListener("click",async()=>{
  const button=$("#football-refresh");button.disabled=true;
- await Promise.all([loadFootballStatus(),loadFootballFixtures()]);button.disabled=false;
+ await Promise.all([loadFootballStatus(),loadFootballFixtures(),loadFootballProviderFeed()]);button.disabled=false;
 });
 $("#football-manual-form").addEventListener("submit",async event=>{
  event.preventDefault();
@@ -339,9 +366,9 @@ $("#football-manual-form").addEventListener("submit",async event=>{
  if(error){footballMessage(error.message,true);return;}
  $("#football-manual-form").reset();
  footballMessage("Manual fixture added as pending approval.");
- await Promise.all([loadFootballStatus(),loadFootballFixtures()]);
+ await Promise.all([loadFootballStatus(),loadFootballFixtures(),loadFootballProviderFeed()]);
 });
-await Promise.all([loadFootballStatus(),loadFootballFixtures()]);
+await Promise.all([loadFootballStatus(),loadFootballFixtures(),loadFootballProviderFeed()]);
 
 /* Football Arena Phase 6B — private test wallets and manual test markets */
 function footballControlMessage(message,isError=false){footballMessage(message,isError);}
