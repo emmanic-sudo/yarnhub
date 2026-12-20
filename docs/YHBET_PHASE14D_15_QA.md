@@ -11,7 +11,7 @@
 
 ## Actual provider data verified
 - Latest successful sync returned HTTP 200 and imported/refreshed 10 fixtures.
-- At the latest inventory check: 10 fixtures, all 10 automatically approved; 17,826 staged odds rows; 202 provider market catalogue entries.
+- At the latest inventory check: 10 fixtures, all 10 automatically approved; 35,652 staged odds rows; 202 provider market catalogue entries.
 - Sportmonks catalogue contains 12 markets with its winning-calculation flag. Only two exact market types are currently mapped and enabled:
   - Market ID 1, Fulltime Result → YHbet Match Winner (Home/Draw/Away).
   - Market ID 14, Both Teams To Score → YHbet Both Teams to Score (Yes/No).
