@@ -11,7 +11,7 @@
 .shell{width:min(900px,calc(100% - 16px));margin:12px auto 28px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
 header{padding:16px;background:var(--soft);border-bottom:1px solid var(--line)}
 .brand{font-size:1.35rem;font-weight:950;color:var(--accent);text-decoration:none}.sub{color:var(--muted);font-size:.82rem}
-nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}nav a,.pill{padding:6px 10px;border-radius:8px;background:#fff;color:var(--accent);text-decoration:none;font-size:.82rem;border:1px solid var(--line)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}nav a[aria-current=page]{background:var(--accent);color:#fff}.page-heading{font-size:1.05rem;margin:4px 0 10px}nav a,.pill{padding:6px 10px;border-radius:8px;background:#fff;color:var(--accent);text-decoration:none;font-size:.82rem;border:1px solid var(--line)}
 main{padding:12px}.hero{padding:16px;border:1px solid var(--line);border-radius:12px;background:linear-gradient(135deg,#fff,#FFF4EC)}
 h1{font-size:1.25rem;margin:0 0 5px}.notice{margin-top:12px;padding:11px;border-radius:10px;background:#FFF4EC;border:1px solid var(--line);font-size:.84rem;color:var(--muted)}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.controls input{flex:1;min-width:160px;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit}
@@ -23,16 +23,16 @@ h1{font-size:1.25rem;margin:0 0 5px}.notice{margin-top:12px;padding:11px;border-
 .empty,.loading{padding:20px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--muted);background:#fff}
 footer{text-align:center;padding:12px;background:var(--soft);font-size:.75rem;color:var(--muted)}
 @media(max-width:520px){.shell{margin:6px auto}.teams{font-size:.9rem}.controls button{flex:1}}
-</style>
+body[data-yhbet-page="slip"] #match-controls,body[data-yhbet-page="slip"] #match-list,body[data-yhbet-page="slip"] #my-bets-panel{display:none}body[data-yhbet-page="my-bets"] #match-controls,body[data-yhbet-page="my-bets"] #match-list,body[data-yhbet-page="my-bets"] #bet-slip-panel{display:none}body[data-yhbet-page="live"] #bet-slip-panel,body[data-yhbet-page="live"] #my-bets-panel,body[data-yhbet-page="upcoming"] #bet-slip-panel,body[data-yhbet-page="upcoming"] #my-bets-panel,body[data-yhbet-page="finished"] #bet-slip-panel,body[data-yhbet-page="finished"] #my-bets-panel{display:none}body[data-yhbet-page="live"] #match-controls,body[data-yhbet-page="upcoming"] #match-controls,body[data-yhbet-page="finished"] #match-controls{display:none}</style>
 </head>
-<body class="member-page">
+<body class="member-page" data-yhbet-page="all">
 <div class="shell">
 <header><a class="brand" href="dashboard.html">⚽ YHbet</a><div class="sub">Football Arena by YarnHub</div>
-<nav><a href="dashboard.html">YarnHub Home</a><a href="wallet.html">My Wallet</a><a href="notifications.html">Notifications</a></nav></header>
+<nav class="yhbet-nav"><a href="yhbet.html">All Matches</a><a href="yhbet-live.html">Live</a><a href="yhbet-upcoming.html">Upcoming</a><a href="yhbet-finished.html">Finished</a><a href="yhbet-slip.html">Bet Slip</a><a href="yhbet-my-bets.html">My Bets</a><a href="wallet.html">Wallet</a><a href="dashboard.html">Home</a></nav></header>
 <main>
 <section class="hero"><h1>YHbet public match board</h1><div class="sub">Members can view published fixtures and automatically generated Emmanic odds here.</div>
 <div class="notice" id="bet-status">Public match board is available to YarnHub members. Emmanic calculates and publishes odds automatically when match data passes its quality checks. YC betting is currently closed; no member balance is being staked.</div></section>
-<div class="controls" aria-label="Match filters">
+<div class="controls" id="match-controls" aria-label="Match filters">
 <button data-filter="all" aria-pressed="true">All</button><button data-filter="live" aria-pressed="false">Live</button><button data-filter="upcoming" aria-pressed="false">Upcoming</button><button data-filter="finished" aria-pressed="false">Finished</button>
 <input id="match-search" type="search" placeholder="Search team or competition" aria-label="Search matches">
 </div>
@@ -55,5 +55,5 @@ footer{text-align:center;padding:12px;background:var(--soft);font-size:.75rem;co
 <div id="my-bets-list" class="empty">Loading your bets…</div>
 </section></main><footer>YHbet · YarnHub Football Arena · Odds published automatically when verified</footer>
 </div>
-<script type="module" src="yhbet.js?v=20261220-phase17d-public"></script>
+<script type="module" src="yhbet.js?v=20261220-pages1"></script>
 </body></html>
