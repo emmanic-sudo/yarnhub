@@ -288,6 +288,26 @@ async function loadFootballFixtures(){
  if(error){$("#football-fixtures").textContent="Could not load fixtures: "+error.message;return;}
  renderFootballFixtures(data||[]);
 }
+$("#football-provider-mapping-form").addEventListener("submit",async event=>{
+ event.preventDefault();const button=$("#football-provider-mapping-save");button.disabled=true;
+ try{
+  let aliases;try{aliases=JSON.parse($("#football-provider-selection-aliases").value);}catch{throw new Error("Selection aliases must be valid JSON.");}
+  if(!aliases||Array.isArray(aliases)||typeof aliases!=="object")throw new Error("Selection aliases must be a JSON object.");
+  const reason=window.prompt("Reason for saving this Sportmonks market mapping:");
+  if(reason===null)return;if(reason.trim().length<3)throw new Error("Enter a reason of at least 3 characters.");
+  const {error}=await supabase.rpc("yarnhub_owner_football_set_market_mapping",{
+   p_external_market_id:Number($("#football-provider-market-id").value),
+   p_market_code:$("#football-provider-market-code").value,
+   p_selection_aliases:aliases,
+   p_approved:$("#football-provider-mapping-status").value==="approved",
+   p_reason:reason.trim()
+  });
+  if(error)throw error;
+  footballControlMessage("Provider market mapping saved. Only explicitly approved aliases will be marked mapped.");
+  await loadFootballProviderFeed();
+ }catch(error){footballControlMessage(error.message||"Could not save provider mapping.",true);}
+ finally{button.disabled=false;}
+});
 async function loadFootballProviderFeed(){
  const {data,error}=await supabase.rpc("yarnhub_owner_football_provider_feed",{p_limit:60});
  if(error){$("#football-provider-quotes").textContent="Provider feed unavailable: "+error.message;$("#football-provider-events").textContent="Provider events unavailable.";return;}
@@ -313,6 +333,25 @@ async function loadFootballProviderFeed(){
   row.append(make("small","",minute+e.event_type+" · "+(e.team_name||"Team unknown")+(e.player_name?" · "+e.player_name:"")));
   if(e.detail)row.append(make("small","",e.detail));
   eventBox.append(row);
+ });
+ const catalogueBox=$("#football-provider-market-catalogue");catalogueBox.replaceChildren();
+ const mappingSelect=$("#football-provider-market-code");mappingSelect.replaceChildren();
+ (footballMarketCatalog||[]).forEach(m=>{const option=document.createElement("option");option.value=m.market_code;option.textContent=m.market_name;mappingSelect.append(option);});
+ if(!data?.market_catalogue?.length) catalogueBox.append(make("p","owner-muted","No provider market catalogue discovered yet. Run provider sync."));
+ (data?.market_catalogue||[]).forEach(m=>{
+  const item=make("article","economy-member");
+  item.append(make("strong","",m.market_name+" · ID "+m.external_market_id));
+  item.append(make("small","",m.developer_name||"No developer name · "+m.mapping_status));
+  item.append(make("small","",m.mapping_status+" · "+(m.yarnhub_market_code||"Not mapped")));
+  if(m.selection_aliases)item.append(make("small","",JSON.stringify(m.selection_aliases)));
+  const button=make("button","owner-remove","Load mapping");
+  button.type="button";button.addEventListener("click",()=>{
+   $("#football-provider-market-id").value=m.external_market_id;
+   if(m.yarnhub_market_code)mappingSelect.value=m.yarnhub_market_code;
+   $("#football-provider-selection-aliases").value=m.selection_aliases?JSON.stringify(m.selection_aliases,null,2):"";
+   $("#football-provider-mapping-status").value=m.mapping_status==="approved"?"approved":"candidate";
+  });
+  item.append(button);catalogueBox.append(item);
  });
 }
 async function changeFootballFixture(f,approved,suspended){
@@ -348,7 +387,7 @@ $("#football-sync").addEventListener("click",async()=>{
 });
 $("#football-refresh").addEventListener("click",async()=>{
  const button=$("#football-refresh");button.disabled=true;
- await Promise.all([loadFootballStatus(),loadFootballFixtures(),loadFootballProviderFeed()]);button.disabled=false;
+ await Promise.all([loadFootballStatus(),loadFootballFixtures(),loadFootballMarketCatalog(),loadFootballProviderFeed()]);button.disabled=false;
 });
 $("#football-manual-form").addEventListener("submit",async event=>{
  event.preventDefault();
@@ -368,7 +407,7 @@ $("#football-manual-form").addEventListener("submit",async event=>{
  footballMessage("Manual fixture added as pending approval.");
  await Promise.all([loadFootballStatus(),loadFootballFixtures(),loadFootballProviderFeed()]);
 });
-await Promise.all([loadFootballStatus(),loadFootballFixtures(),loadFootballProviderFeed()]);
+await Promise.all([loadFootballStatus(),loadFootballFixtures(),loadFootballMarketCatalog(),loadFootballProviderFeed()]);
 
 /* Football Arena Phase 6B — private test wallets and manual test markets */
 function footballControlMessage(message,isError=false){footballMessage(message,isError);}
