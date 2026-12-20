@@ -11,16 +11,32 @@ function render(m){
  const body=esc(m.body||"").replace(/\n/g,"<br>");
  const photo=m.signedUrl?'<a href="'+esc(m.signedUrl)+'" target="_blank" rel="noopener"><img class="yh-message-photo" src="'+esc(m.signedUrl)+'" alt="Shared photo"></a>':"";
  const content=deleted?'<em class="yh-deleted">This message was deleted.</em>':photo+(body?'<div>'+body+'</div>':"");
- const receipt=mine?(m.read_at?"✓✓ Seen":m.delivered_at?"✓✓ Delivered":"✓ Sent"):"";
- return '<article class="yh-message '+(mine?"is-mine":"is-peer")+'"><div class="yh-bubble">'+content+'</div><div class="yh-message-meta"><time>'+time(m.created_at)+'</time>'+(receipt?'<span class="yh-receipt '+(m.read_at?"is-seen":"")+'">'+receipt+'</span>':"")+'<button type="button" class="yh-message-options" data-options="'+m.id+'" aria-label="Message options">•••</button></div></article>';
+ const receipt=mine?(m.read_at?'<span class="yh-ticks is-seen" aria-label="Read">✓✓</span>':m.delivered_at?'<span class="yh-ticks is-delivered" aria-label="Delivered">✓✓</span>':'<span class="yh-ticks is-sent" aria-label="Sent">✓</span>'):"";
+ return '<article class="yh-message '+(mine?"is-mine":"is-peer")+'"><div class="yh-bubble">'+content+'</div><div class="yh-message-meta"><time>'+time(m.created_at)+'</time>'+receipt+'<button type="button" class="yh-message-options" data-options="'+m.id+'" aria-label="Message options">•••</button></div></article>';
 }
 async function loadMessages(){
  if(loading||!conversation)return;loading=true;
  const box=$("#chat-messages"),wasBottom=box.scrollHeight-box.scrollTop-box.clientHeight<110;
  const {data,error}=await supabase.from("messages").select("id,sender_id,body,image_path,created_at,read_at,delivered_at,deleted_for_everyone_at").eq("conversation_id",conversation.id).order("created_at",{ascending:true}).limit(200);
  if(error){box.innerHTML='<p class="yh-chat-error">Could not load messages. '+esc(error.message)+'</p>';loading=false;return;}
- const rows=data||[],unread=rows.filter(m=>m.sender_id!==user.id&&!m.read_at);
- if(unread.length)await supabase.from("messages").update({read_at:new Date().toISOString(),delivered_at:new Date().toISOString()}).in("id",unread.map(m=>m.id));
+ const rows=data||[];
+ const incoming=rows.filter(m=>m.sender_id!==user.id);
+ const notDelivered=incoming.filter(m=>!m.delivered_at);
+ if(notDelivered.length){
+  const deliveredAt=new Date().toISOString();
+  const {error:deliveryError}=await supabase.from("messages").update({delivered_at:deliveredAt}).in("id",notDelivered.map(m=>m.id)).is("delivered_at",null);
+  if(deliveryError)console.warn("Message delivery receipt:",deliveryError.message);
+  else notDelivered.forEach(m=>{m.delivered_at=deliveredAt;});
+ }
+ if(document.visibilityState==="visible"){
+  const notRead=incoming.filter(m=>!m.read_at);
+  if(notRead.length){
+   const readAt=new Date().toISOString();
+   const {error:readError}=await supabase.from("messages").update({read_at:readAt}).in("id",notRead.map(m=>m.id)).is("read_at",null);
+   if(readError)console.warn("Message read receipt:",readError.message);
+   else notRead.forEach(m=>{m.read_at=readAt;m.delivered_at=m.delivered_at||readAt;});
+  }
+ }
  const output=[];
  for(const m of rows){if(m.image_path){const {data:signed}=await supabase.storage.from("inbox-media").createSignedUrl(m.image_path,3600);m.signedUrl=signed?.signedUrl||"";}output.push(render(m));}
  box.innerHTML=output.join("")||'<div class="yh-first-message"><span>✦</span><strong>Say hello!</strong><p>This is the beginning of your private conversation.</p></div>';
