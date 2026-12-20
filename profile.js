@@ -494,7 +494,7 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
   const base=a.getAttribute("href").split("?")[0];
   a.href=base+"?username="+encodeURIComponent(member.username);
  });
- const ownerTitle=$("#profile-owner-title");ownerTitle.hidden=member.platform_role!=="owner";
+ const ownerTitle=$("#profile-owner-title");ownerTitle.hidden=member.platform_role!=="owner";const adminBadge=$("#profile-admin-badge");if(adminBadge)adminBadge.hidden=member.platform_role!=="admin";
  privacySettings=payload.privacy_settings||{};profileAccess=payload;
  document.title=(member.display_name||member.username)+"'s Profile | YarnHub";
  $("#profile-title").textContent=(member.display_name||member.username)+"'s Profile";
