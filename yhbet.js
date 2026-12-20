@@ -1,0 +1,15 @@
+const $=s=>document.querySelector(s);
+let client=null,fixtures=[],filter="all";
+const list=$("#match-list");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function visible(f){const q=$("#match-search").value.trim().toLowerCase();const text=[f.competition_name,f.country_name,f.home_team_name,f.away_team_name].join(" ").toLowerCase();if(q&&!text.includes(q))return false;if(filter==="live")return f.is_live;if(filter==="upcoming")return !f.is_live&&!["finished","cancelled","abandoned","postponed"].includes(f.match_status);if(filter==="finished")return ["finished","cancelled","abandoned"].includes(f.match_status);return true;}
+function render(){list.replaceChildren();const rows=fixtures.filter(visible);if(!rows.length){const box=document.createElement("div");box.className="empty";box.textContent=fixtures.length?"No matches match this filter.":"No published fixtures are available yet. Match listings will appear automatically when verified fixtures are published.";list.append(box);return;}
+for(const f of rows){const card=document.createElement("article");card.className="match";const state=f.is_live?"LIVE":String(f.match_status||"scheduled").replaceAll("_"," ").toUpperCase();card.innerHTML=`<div class="match-head"><span>${esc(f.competition_name||"Football")} · ${esc(f.country_name||"")}</span><strong>${esc(state)}</strong></div><div class="teams"><span>${esc(f.home_team_name)}</span><span class="score">${f.home_score==null?"VS":esc(f.home_score+" - "+f.away_score)}</span><span>${esc(f.away_team_name)}</span></div>`;
+const when=document.createElement("div");when.className="market";when.textContent=new Date(f.starts_at).toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"});card.append(when);
+const markets=Array.isArray(f.markets)?f.markets:[];for(const m of markets){const section=document.createElement("section");section.className="market";const h=document.createElement("h3");h.textContent=m.market_label;section.append(h);const outcomes=document.createElement("div");outcomes.className="outcomes";for(const s of (m.selections||[])){const o=document.createElement("span");o.className="outcome";o.textContent=s.selection_label+" · "+Number(s.decimal_odds).toFixed(2);outcomes.append(o);}section.append(outcomes);card.append(section);}
+list.append(card);
+}}
+async function boot(){try{const mod=await import("./yarnhub-client.js?v=20261213-online-grace");client=mod.supabase;const auth=await client.auth.getSession();if(auth.error)throw auth.error;if(!auth.data?.session){list.textContent="Please sign in to access YHbet.";return;}const r=await client.rpc("yarnhub_yhbet_fixtures",{p_limit:150});if(r.error)throw r.error;fixtures=r.data||[];render();}catch(e){console.error("YHbet load:",e);list.textContent="YHbet could not load right now. Please refresh and try again.";}}
+document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click",()=>{filter=b.dataset.filter;document.querySelectorAll("[data-filter]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));render();}));
+$("#match-search").addEventListener("input",render);
+boot();
