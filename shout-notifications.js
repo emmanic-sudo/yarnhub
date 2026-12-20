@@ -15,6 +15,22 @@ export async function mountShoutNotifications(supabase,session){
     items.push({kind:isFootball?"football":"shout",id:n.id,message:n.message,created_at:n.created_at,is_read:n.is_read,shout_id:n.shout_id,href:isFootball?(n.link_url||"notifications.html"):"shout.html?shout="+encodeURIComponent(n.shout_id||"")+"#history"});
    }
   }else console.warn("YarnHub Shout notifications:",shoutResult.error.message);
+  const followResult=await supabase.from("member_follows").select("follower_id,created_at").eq("followed_id",session.user.id).order("created_at",{ascending:false}).limit(30);
+  if(!followResult.error){
+   const followRows=followResult.data||[];
+   const followIds=[...new Set(followRows.map(r=>r.follower_id))];
+   let followProfiles=[];
+   if(followIds.length){
+    const profileResult=await supabase.from("profiles").select("id,username,display_name").in("id",followIds);
+    if(!profileResult.error)followProfiles=profileResult.data||[];
+   }
+   const byFollower=new Map(followProfiles.map(p=>[p.id,p]));
+   for(const r of followRows){
+    const person=byFollower.get(r.follower_id);
+    const name=person?.display_name||person?.username||"A YarnHub member";
+    items.push({kind:"follow",id:r.follower_id+"-"+r.created_at,message:name+" started following you.",created_at:r.created_at,is_read:false,href:person?.username?"profile.html?username="+encodeURIComponent(person.username):"followers.html"});
+   }
+  }else console.warn("YarnHub follow notifications:",followResult.error.message);
   if(!friendResult.error){
    const relevant=(friendResult.data||[]).filter(r=>(r.status==="pending"&&r.recipient_id===session.user.id)||(r.status==="accepted"&&r.requester_id===session.user.id));
    const memberIds=[...new Set(relevant.map(r=>r.status==="pending"?r.requester_id:r.recipient_id))];
@@ -35,7 +51,7 @@ export async function mountShoutNotifications(supabase,session){
   const unread=items.filter(n=>!n.is_read).length;const count=document.querySelector("#notifications-count");if(count)count.textContent=unread+"/"+items.length;
   if(!items.length){list.textContent="You're all caught up.";return;}
   for(const n of items.slice(0,20)){
-   const item=document.createElement("article");item.className="shout-notification"+((n.kind==="shout"||n.kind==="football")&&!n.is_read?" is-unread":"");
+   const item=document.createElement("article");item.className="shout-notification"+(!n.is_read?" is-unread":"");
    const link=document.createElement("a");link.className="dashboard-notification-link";link.href=n.href;link.textContent=n.message;item.append(link);
    const date=document.createElement("time");date.dateTime=n.created_at;date.textContent=formatDate(n.created_at);item.append(date);
    if((n.kind==="shout"||n.kind==="football")&&!n.is_read){
