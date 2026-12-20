@@ -1499,3 +1499,35 @@ img{max-width:100%;height:auto}
 button,a,input,select,textarea{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 @media(max-width:480px){body{background-image:none!important}.panel,.card,.section,.content-card{box-shadow:none!important}}
+
+
+/* YarnHub AfroPulse — colour refresh only; existing layouts and spacing are preserved. */
+:root{color-scheme:light;--bg-page:#FFF8F0;--bg-card:#FFFFFF;--bg-pill:#F5EEFA;--border-subtle:#E8DFF0;--text-main:#26143D;--text-muted:#665A70;--accent-gold:#FFC857;--link-color:#7041C5;--link-hover:#513078;--accent-mint:#20C7B7;--bg:var(--bg-page);--panel:var(--bg-card);--panel2:var(--bg-pill);--text:var(--text-main);--muted:var(--text-muted);--accent:var(--link-color);--green:var(--accent-mint);--line:var(--border-subtle)}
+html,body{background-color:#FFF8F0!important;color:#26143D!important}body{background-image:radial-gradient(ellipse at 50% -18%,rgba(139,92,246,.10),transparent 52%)!important}
+a:not(.button):not(.brand):not(.member-brand):not(.fresh-brand){color:#7041C5}
+.panel,.service,.dash-grid a,.inbox-layout,.inbox-sidebar,.chat-panel,.inbox-dialog,.friends-head,.friend-stat,.friend-panel,.friend-card,.forum-categories-panel,.forum-compose,.forum-topic-section,.forum-topic-card,.member-day-section,.hub-section,.fresh-section,.fresh-highlight,.fresh-wallet-card,.fresh-stat,.fresh-quote,.fresh-shout,.fresh-menu a,.fresh-empty,.wallet-panel,.wallet-balance,.wallet-row,.shell,.match{background:#FFFFFF!important;color:#26143D!important;border-color:#E8DFF0!important}
+.site-header,.member-top,.member-footer,.yh-chat-header{background:linear-gradient(115deg,#26143D,#3A2054)!important;color:#FFF8F0!important;border-color:#49345E!important}
+.brand,.member-brand{color:#FFF8F0!important}.brand-accent,.member-brand span:last-child{color:#FFC857!important}
+.brand-mark{background:linear-gradient(135deg,#8B5CF6,#7041C5)!important;color:#fff!important}
+.dash-nav a,.member-nav a,.inbox-tabs button,.subtle-button,.friend-tabs button,.friend-tabs a,.friend-actions button,.wallet-links a,.wallet-button{background:#F5EEFA!important;color:#513078!important;border-color:#E8DFF0!important}
+.member-nav a:first-child{color:#FFC857!important}
+.button.primary,.primary,.friend-actions .friend-primary,.yh-send{background:#7041C5!important;color:#fff!important;border-color:#7041C5!important}
+.button.secondary,.secondary{background:#F5EEFA!important;color:#513078!important;border-color:#E8DFF0!important}
+input,select,textarea,.inbox-search,.friend-search input,.message-composer textarea{background:#FFFCF8!important;color:#26143D!important;border-color:#DCCFE8!important}
+input::placeholder,textarea::placeholder{color:#81758B!important}
+.empty-feed,.empty,.loading,.notice,.friend-empty,.inbox-empty{background:#F5EEFA!important;color:#665A70!important;border-color:#E8DFF0!important}
+.message-bubble,.yh-bubble{background:#F0E8FA!important;color:#26143D!important;border-color:#E8DFF0!important}
+.message.mine .message-bubble,.yh-message.is-mine .yh-bubble{background:#7041C5!important;color:#fff!important}
+.conversation-row.selected,.conversation-row:hover{background:#F0E8FA!important;color:#26143D!important}
+.online-dot,.profile-presence.is-online .profile-presence-dot{background:#20A98F!important;box-shadow:0 0 0 3px rgba(32,199,183,.18)!important}
+.auth-message.success,.friend-message,.member-day-points{color:#167B69!important}.auth-message.error{color:#C43E4D!important}
+.bonus-claim{background:#FFC857!important;color:#26143D!important;border-color:#E5B342!important}
+.profile-page{background:#FFF8F0!important;color:#26143D!important}.profile-page .profile-shell,.profile-page .profile-card,.profile-page .profile-intro,.profile-page .profile-action-row,.profile-page .guestbook-entry{background:#fff!important;color:#26143D!important;border-color:#E8DFF0!important}
+.profile-page .profile-titlebar{background:#7041C5!important;color:#fff!important}.profile-page .profile-titlebar h1,.profile-page .profile-titlebar p{color:#fff!important}
+.profile-page .profile-tabs{background:#F5EEFA!important;border-color:#E8DFF0!important}.profile-page .profile-tab{background:#fff!important;color:#513078!important;border-color:#E8DFF0!important}.profile-page .profile-tab.is-active,.profile-page .profile-save{background:#7041C5!important;color:#fff!important}
+.profile-page .profile-card h2{background:#F5EEFA!important;color:#513078!important;border-color:#E8DFF0!important}
+.profile-page .profile-stats-grid{background:#F5EEFA!important;border-color:#E8DFF0!important}.profile-page .profile-stats-grid>div{background:#fff!important;color:#26143D!important}
+.profile-page .profile-stats-grid strong,.profile-page .profile-info-row strong,.profile-page .profile-property-links a,.profile-page .profile-text-link{color:#7041C5!important}
+.yh-chat-header,.yh-chat-composer{background:#26143D!important;color:#FFF8F0!important}.yh-chat-back,.yh-chat-menu,.yh-attach{background:#3A2054!important;color:#FFF8F0!important;border-color:#57416C!important}
+.yh-chat-composer textarea{background:#fff!important;color:#26143D!important;border-color:#DCCFE8!important}.yh-send{background:#FFC857!important;color:#26143D!important}
+@media(prefers-reduced-motion:reduce){body *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
