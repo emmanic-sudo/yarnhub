@@ -65,6 +65,15 @@ body{background:var(--fa-bg);color:var(--fa-text);font:15px/1.5 system-ui,sans-s
 <p class="fa-kicker">YOUR PRIVATE TEST WALLET</p><h2>Bet slip</h2>
 <label class="fa-field">Test wallet<select id="fa-wallet"><option value="">Loading wallets…</option></select></label>
 <p id="fa-balance" class="fa-note">Choose a test wallet.</p>
+<div class="fa-market">
+<p class="fa-kicker">TEST WALLET MANAGEMENT</p>
+<label class="fa-field">New test wallet name<input id="fa-new-wallet-name" maxlength="60" placeholder="e.g. QA Wallet 01"></label>
+<button class="fa-button" id="fa-create-wallet" type="button">Create isolated wallet</button>
+<label class="fa-field">Fund selected test wallet (YC)<input id="fa-fund-amount" type="number" min="100" max="1000000000" step="1" placeholder="Amount to fund"></label>
+<label class="fa-field">Funding reason<input id="fa-fund-reason" maxlength="160" placeholder="e.g. Phase 18E lifecycle QA"></label>
+<button class="fa-button" id="fa-fund-wallet" type="button">Fund selected test wallet</button>
+<p class="fa-note">These controls affect only the separate private test wallet, never a member's YC balance. Funding is permanently recorded in the test ledger and audit history.</p>
+</div>
 <label class="fa-field">Bet type<select id="fa-bet-type"><option value="single">Single</option><option value="accumulator">Accumulator</option><option value="bet_builder">Bet Builder (one match)</option></select></label>
 <div id="fa-slip"><p class="fa-empty">Choose an outcome from an open market.</p></div>
 <label class="fa-field">Stake (YC)<input id="fa-stake" type="number" min="100" max="50000" step="1" value="100"></label>
