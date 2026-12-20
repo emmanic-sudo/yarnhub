@@ -519,7 +519,7 @@ $("#football-bet-place").addEventListener("click",async()=>{
  const button=$("#football-bet-place");if(!footballCurrentQuote)return;button.disabled=true;
  try{
   const q=footballCurrentQuote;
-  const {data,error}=await supabase.rpc("yarnhub_owner_football_test_bet_place",{p_wallet_id:q.walletId,p_bet_type:q.betType,p_stake_yc:q.stake,p_selection_ids:q.ids,p_idempotency_key:crypto.randomUUID()});
+  const {data,error}=await supabase.rpc("yarnhub_owner_football_test_bet_place",{p_wallet_id:q.walletId,p_bet_type:q.betType,p_stake_yc:q.stake,p_selection_ids:q.ids,p_idempotency_key:crypto.randomUUID(),p_expected_total_odds:q.quote.total_odds});
   if(error)throw error;
   footballCurrentQuote=null;$("#football-bet-quote-result").textContent="Test bet placed · "+data.bet_reference+" · "+fmtYC(data.stake_yc)+" stake · "+Number(data.total_odds).toFixed(4)+" odds · New test balance "+fmtYC(data.wallet_balance_yc);
   $("#football-bet-selection-list").querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);
