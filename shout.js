@@ -1,5 +1,5 @@
 import { supabase } from "./yarnhub-client.js?v=20261213-online-grace";
-import { attachShoutLike } from "./shout-likes.js?v=20261211-2";
+import { attachShoutLike } from "./shout-likes.js?v=20261220-clickable-count";
 import { checkShoutTagPermission, updateShoutTagHint, renderShoutTags } from "./shout-tags.js?v=20261211-2";
 
 const $=s=>document.querySelector(s),PAGE_SIZE=10;
