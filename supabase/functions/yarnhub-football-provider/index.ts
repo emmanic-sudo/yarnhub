@@ -64,8 +64,8 @@ function mapSportmonksFixture(item: any) {
   };
 }
 
-async function fetchSportmonksFixtures(token: string) {
-  const endpoint = new URL("https://api.sportmonks.com/v3/football/livescores");
+async function fetchSportmonksFixtures(token: string, date: string) {
+  const endpoint = new URL(`https://api.sportmonks.com/v3/football/fixtures/date/${date}`);
   endpoint.searchParams.set("include", "participants;league;state;scores");
   const response = await fetch(endpoint, {
     headers: { Authorization: token, Accept: "application/json" },
@@ -125,8 +125,15 @@ Deno.serve(async (req: Request) => {
     }, 503);
   }
 
+  let stage = "sportmonks_fetch";
   try {
-    const fixtures = await fetchSportmonksFixtures(token);
+    const lagosParts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Africa/Lagos", year: "numeric", month: "2-digit", day: "2-digit",
+    }).formatToParts(new Date());
+    const dateParts = Object.fromEntries(lagosParts.map((part) => [part.type, part.value]));
+    const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+    const fixtures = await fetchSportmonksFixtures(token, today);
+    stage = "database_import";
     const { data, error } = await supabase.rpc("yarnhub_owner_import_football_fixtures", {
       p_provider_key: "sportmonks",
       p_fixtures: fixtures,
@@ -141,17 +148,24 @@ Deno.serve(async (req: Request) => {
     });
   } catch (error) {
     const status = Number((error as any)?.status ?? 0);
+    const errorMessage = error instanceof Error
+      ? error.message
+      : text((error as any)?.message) ?? text((error as any)?.details) ?? text((error as any)?.hint) ?? "Unknown provider/import error";
+    const safeMessage = errorMessage.slice(0, 500);
     const providerStatus = status === 429 ? "rate_limited" : "error";
-    await supabase.rpc("yarnhub_owner_football_provider_error", {
+    console.error("YarnHub football provider failure", { stage, status: status || null, message: safeMessage });
+    const { error: logError } = await supabase.rpc("yarnhub_owner_football_provider_error", {
       p_provider_key: "sportmonks",
       p_status: providerStatus,
-      p_message: error instanceof Error ? error.message : "Provider request failed.",
+      p_message: `${stage}: ${safeMessage}`,
       p_http_status: status || null,
     });
     return json({
-      error: error instanceof Error ? error.message : "Football provider request failed.",
+      error: safeMessage,
+      stage,
       provider: "sportmonks",
       http_status: status || null,
+      log_error: logError?.message ?? null,
     }, status === 429 ? 429 : 502);
   }
 });
