@@ -14,6 +14,17 @@
 
 /* Football Arena Phase 6B private controls */
 #owner-football-card textarea{width:100%;min-height:110px;padding:11px;border:1px solid #45685a;border-radius:9px;background:#0e211b;color:#f4fff7;font:inherit;resize:vertical}#owner-football-card select,#owner-football-card input{min-width:0}#football-test-wallet-list article,#football-market-catalog article,#football-test-markets article{padding:12px 0;border-bottom:1px solid #294338}#football-test-wallet-list strong,#football-market-catalog strong,#football-test-markets strong{display:block}#football-test-wallet-list small,#football-market-catalog small,#football-test-markets small{display:block;color:#a8c1b0;font-size:.76rem;margin-top:4px;overflow-wrap:anywhere}
+ 
+.owner-page-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:0 0 18px;padding:10px;border:1px solid #315044;border-radius:14px;background:#0d2119}
+.owner-page-nav a{display:flex;align-items:center;justify-content:center;min-height:42px;padding:8px 10px;border:1px solid #315044;border-radius:9px;background:#142d22;color:#dcefe2;text-align:center;text-decoration:none;font-size:.82rem;font-weight:750}
+.owner-page-nav a[aria-current="page"]{background:#d7b45e;border-color:#f0d58f;color:#17251d}
+body[data-owner-section="overview"] #staff-management,body[data-owner-section="overview"] #staff-list-card,body[data-owner-section="overview"] #owner-autopost-card,body[data-owner-section="overview"] #owner-economy-card,body[data-owner-section="overview"] #owner-football-card{display:none!important}
+body[data-owner-section="staff"] #owner-autopost-card,body[data-owner-section="staff"] #owner-economy-card,body[data-owner-section="staff"] #owner-football-card,body[data-owner-section="staff"] #owner-protection{display:none!important}
+body[data-owner-section="automation"] #staff-management,body[data-owner-section="automation"] #staff-list-card,body[data-owner-section="automation"] #owner-economy-card,body[data-owner-section="automation"] #owner-football-card,body[data-owner-section="automation"] #owner-protection{display:none!important}
+body[data-owner-section="economy"] #staff-management,body[data-owner-section="economy"] #staff-list-card,body[data-owner-section="economy"] #owner-autopost-card,body[data-owner-section="economy"] #owner-football-card,body[data-owner-section="economy"] #owner-protection{display:none!important}
+body[data-owner-section="football"] #staff-management,body[data-owner-section="football"] #staff-list-card,body[data-owner-section="football"] #owner-autopost-card,body[data-owner-section="football"] #owner-economy-card,body[data-owner-section="football"] #owner-protection{display:none!important}
+body:not([data-owner-section="overview"]) #owner-protection{display:none!important}
+@media(max-width:650px){.owner-page-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:8px}.owner-page-nav a{font-size:.76rem;min-height:40px}.owner-page-nav a:last-child{grid-column:1/-1}}
 </style>
 </head>
 <body class="owner-page">
@@ -28,6 +39,13 @@
     <p>Manage the people trusted to help run YarnHub. Only the permanent Owner can make these changes.</p>
     <div class="owner-identity"><span class="owner-crown">♛</span><div><strong id="owner-display-name">Checking Owner access…</strong><small id="owner-userid"></small></div><span class="owner-pill">OWNER</span></div>
   </section>
+  <nav class="owner-page-nav" aria-label="Owner control pages">
+    <a href="owner.html?section=overview" data-owner-link="overview">Overview</a>
+    <a href="owner.html?section=staff" data-owner-link="staff">Staff &amp; Roles</a>
+    <a href="owner.html?section=automation" data-owner-link="automation">Forum Automation</a>
+    <a href="owner.html?section=economy" data-owner-link="economy">Economy</a>
+    <a href="owner.html?section=football" data-owner-link="football">Football Arena</a>
+  </nav>
   <section class="owner-card" id="staff-management" hidden>
     <div class="owner-section-heading"><div><p class="owner-eyebrow">ACCESS CONTROL</p><h2>Appoint Staff</h2></div><span class="owner-lock">🔒 Owner only</span></div>
     <p class="owner-muted">Enter a member's exact YarnHub UserID. Members must already have an account.</p>
@@ -218,7 +236,7 @@
     <h3 class="economy-subhead">Private test bet history</h3>
     <div id="football-test-bet-history" class="economy-list"><p class="owner-muted">No test bets loaded.</p></div>
   </section>
-  <section class="owner-card owner-protection">
+  <section class="owner-card owner-protection" id="owner-protection">
     <h2>Permanent Owner Protection</h2>
     <ul><li>YarnHub has exactly one Owner.</li><li>The Owner cannot be removed or downgraded through staff management.</li><li>Admins and Moderators cannot appoint another Owner.</li><li>All staff changes are recorded in a private audit log.</li></ul>
   </section>
