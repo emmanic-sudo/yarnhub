@@ -61,7 +61,7 @@ async function loadHistory(page=1){
  const [countResult,rowsResult,topResult]=await Promise.all([
   supabase.rpc("yarnhub_shout_count"),
   supabase.rpc("yarnhub_shout_list_with_points",{p_limit:PAGE_SIZE,p_offset:(historyPage-1)*PAGE_SIZE}),
-  historyPage===1?supabase.rpc("yarnhub_shout_top"):Promise.resolve({data:null,error:null})
+  historyPage===1?supabase.rpc("yarnhub_shout_top_with_points"):Promise.resolve({data:null,error:null})
  ]);
  historyLoading=false;
  if(countResult.error||rowsResult.error){renderList("#shout-history-list",[], "Shout History is temporarily unavailable.");setMessage((countResult.error||rowsResult.error).message,"error");return;}
