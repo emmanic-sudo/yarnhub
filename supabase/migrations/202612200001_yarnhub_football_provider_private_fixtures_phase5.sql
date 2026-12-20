@@ -1,0 +1,3 @@
+-- Applied migration: yarnhub_football_provider_private_fixtures_phase5
+-- Private provider, competition, team, fixture, event and market catalog tables.
+-- Owner-only RPCs are defined in the live migration history.
