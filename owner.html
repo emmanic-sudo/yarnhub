@@ -175,6 +175,22 @@
     <h3 class="economy-subhead">Private test markets</h3>
     <div id="football-test-markets" class="economy-list"><p class="owner-muted">Loading test markets…</p></div>
     <p class="economy-note">Test odds use the configured 5% adjustment on the profit portion of decimal odds. Draft markets stay closed until you explicitly open them. Opening is limited to approved, unsuspended, not-started fixtures.</p>
+
+    <h3 class="economy-subhead">Build and place a private test bet</h3>
+    <p class="economy-note">Choose an isolated test wallet, select open market outcomes, preview the slip, then place it. This never uses a member wallet.</p>
+    <div class="economy-form-grid">
+      <label>Test wallet<select id="football-bet-wallet" required><option value="">Select test wallet</option></select></label>
+      <label>Bet type<select id="football-bet-type"><option value="single">Single</option><option value="accumulator">Accumulator</option><option value="bet_builder">Bet Builder (one match)</option></select></label>
+      <label>Stake (YC)<input id="football-bet-stake" type="number" min="100" max="50000" step="1" value="100"></label>
+    </div>
+    <div id="football-bet-selection-list" class="economy-list"><p class="owner-muted">Loading open test selections…</p></div>
+    <div class="economy-form-actions">
+      <button class="owner-primary" id="football-bet-quote" type="button">Preview bet slip</button>
+      <button class="owner-remove" id="football-bet-place" type="button" disabled>Place private test bet</button>
+    </div>
+    <div id="football-bet-quote-result" class="economy-note" aria-live="polite">Select outcomes and preview your slip.</div>
+    <h3 class="economy-subhead">Private test bet history</h3>
+    <div id="football-test-bet-history" class="economy-list"><p class="owner-muted">No test bets loaded.</p></div>
   </section>
   <section class="owner-card owner-protection">
     <h2>Permanent Owner Protection</h2>
