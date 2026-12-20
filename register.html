@@ -64,6 +64,7 @@
     <label for="reg-birthday">Date of birth</label>
     <input id="reg-birthday" name="birthday" type="date" autocomplete="bday" min="1900-01-01" required aria-describedby="birthday-hint">
     <p id="birthday-hint" class="form-hint">Choose your date of birth using the calendar. You cannot select a future date.</p>
+    <script>(function(){var e=document.getElementById("reg-birthday");if(e){var d=new Date(),m=String(d.getMonth()+1).padStart(2,"0"),day=String(d.getDate()).padStart(2,"0");e.max=d.getFullYear()+"-"+m+"-"+day;}}());</script>
     <label for="reg-sex">Sex</label>
     <select id="reg-sex" name="sex" required><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Prefer not to say">Prefer not to say</option></select>
     <label for="reg-country">Country</label>
