@@ -9,6 +9,14 @@ if(ownerError||isOwner!==true){
   document.querySelector(".owner-shell").innerHTML='<section class="owner-card owner-denied"><h1>Owner access required</h1><p>This control panel is restricted to YarnHub’s permanent Owner account.</p><a class="owner-primary owner-button-link" href="dashboard.html">Return to dashboard</a></section>';
   throw new Error("Owner access required");
 }
+const ownerSections=["overview","staff","automation","economy","football"];
+const requestedSection=new URLSearchParams(location.search).get("section")||"overview";
+const ownerSection=ownerSections.includes(requestedSection)?requestedSection:"overview";
+document.body.dataset.ownerSection=ownerSection;
+document.querySelectorAll("[data-owner-link]").forEach(link=>{
+  if(link.dataset.ownerLink===ownerSection)link.setAttribute("aria-current","page");
+  else link.removeAttribute("aria-current");
+});
 $("#owner-display-name").textContent=profile?.display_name||profile?.username||"YarnHub Owner";
 $("#owner-userid").textContent="@"+(profile?.username||"");
 $("#staff-management").hidden=false;
