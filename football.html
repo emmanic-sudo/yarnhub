@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFF4EC">
+<meta name="robots" content="noindex,nofollow">
+<title>YarnHub Football Arena — Private Test</title>
+<link rel="stylesheet" href="styles.css?v=20261218-tropical-sunset-phase1">
+<style>
+:root{--fa-bg:#FFF4EC;--fa-card:#fff;--fa-soft:#FCE1D5;--fa-line:#F3C8BC;--fa-text:#572B25;--fa-muted:#956C65;--fa-accent:#E87962;--fa-green:#2F9B67}
+body{background:var(--fa-bg);color:var(--fa-text);font:15px/1.5 system-ui,sans-serif}
+.fa-shell{max-width:980px;margin:0 auto;padding:12px}
+.fa-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 4px}
+.fa-brand{font-weight:950;font-size:1.25rem;color:var(--fa-text);text-decoration:none}.fa-brand span{color:var(--fa-accent)}
+.fa-card{background:var(--fa-card);border:1px solid var(--fa-line);border-radius:15px;padding:15px;margin:12px 0;box-shadow:0 5px 18px #572b2509}
+.fa-hero{background:linear-gradient(130deg,#fff,#FCE1D5);padding:20px;border-radius:16px;border:1px solid var(--fa-line)}
+.fa-hero h1{margin:0;font-size:1.65rem}.fa-kicker{font-size:.7rem;letter-spacing:.14em;font-weight:900;color:var(--fa-accent);margin:0 0 5px}
+.fa-note{font-size:.8rem;color:var(--fa-muted)}.fa-warning{padding:9px 12px;background:#fff4df;border:1px solid #efd39c;border-radius:10px;color:#7a5216;font-size:.82rem}
+.fa-actions{display:flex;gap:8px;flex-wrap:wrap}.fa-button{border:1px solid var(--fa-line);border-radius:9px;padding:9px 12px;background:#fff;color:var(--fa-text);font:inherit;font-weight:750;cursor:pointer}.fa-button.primary{background:var(--fa-accent);color:white;border-color:var(--fa-accent)}.fa-button:disabled{opacity:.55;cursor:not-allowed}
+.fa-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.fa-tabs button{border:1px solid var(--fa-line);background:#fff;border-radius:20px;padding:7px 12px;color:var(--fa-text);font:inherit}.fa-tabs button.active{background:var(--fa-accent);border-color:var(--fa-accent);color:white}
+.fa-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:12px;align-items:start}
+.fa-match{border:1px solid var(--fa-line);border-radius:12px;padding:12px;margin:9px 0;background:#fff}
+.fa-match-head{display:flex;justify-content:space-between;gap:10px;align-items:center}.fa-match-teams{font-weight:850}.fa-match-score{font-size:1.25rem;font-weight:950;color:var(--fa-accent);white-space:nowrap}
+.fa-match-meta{font-size:.75rem;color:var(--fa-muted);margin-top:3px}
+.fa-market{margin-top:11px;padding-top:9px;border-top:1px solid #f3c8bc}.fa-market-title{font-weight:850;font-size:.88rem;margin-bottom:7px}
+.fa-outcomes{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:6px}
+.fa-outcome{border:1px solid var(--fa-line);border-radius:8px;background:#fff8f4;padding:8px;text-align:left;color:var(--fa-text);cursor:pointer;min-width:0}
+.fa-outcome strong{display:block;color:var(--fa-accent);font-size:.92rem}.fa-outcome small{display:block;font-size:.73rem;overflow-wrap:anywhere}
+.fa-outcome.selected{border:2px solid var(--fa-accent);background:#fff0e9}
+.fa-field{display:grid;gap:5px;margin:9px 0;font-size:.82rem;font-weight:700}.fa-field input,.fa-field select{width:100%;min-height:43px;border:1px solid var(--fa-line);border-radius:9px;padding:9px;background:#fff;color:var(--fa-text);font:inherit}
+.fa-slip-item,.fa-bet-row,.fa-live-row{padding:10px 0;border-bottom:1px solid var(--fa-line)}.fa-slip-item:last-child,.fa-bet-row:last-child{border:0}
+.fa-status{font-size:.72rem;font-weight:900;color:var(--fa-green)}.fa-error{color:#b42318}.fa-empty{padding:12px;background:#fff8f4;border-radius:9px;color:var(--fa-muted);font-size:.85rem}
+.fa-footer{text-align:center;padding:20px;color:var(--fa-muted);font-size:.75rem}
+@media(max-width:720px){.fa-grid{grid-template-columns:1fr}.fa-shell{padding:9px}.fa-hero h1{font-size:1.35rem}}
+</style>
+</head>
+<body>
+<main class="fa-shell">
+<header class="fa-top"><a class="fa-brand" href="owner.html">Yarn<span>Hub</span></a><a href="owner.html">← Owner Panel</a></header>
+<section class="fa-hero">
+<p class="fa-kicker">PRIVATE OWNER TEST ENVIRONMENT</p>
+<h1>⚽ Football Arena</h1>
+<p>Explore approved fixtures, inspect test odds, build a slip and test the isolated YC wallet.</p>
+<div class="fa-warning">TEST MODE ONLY — This page is hidden from members. Every bet uses an Owner-funded test wallet. No real member YC or Gold Coins can be used. Manual prices are test odds, not live bookmaker prices.</div>
+<p id="fa-access" class="fa-note" role="status">Verifying Owner access…</p>
+</section>
+<section class="fa-card">
+<div class="fa-actions"><button class="fa-button primary" id="fa-refresh">Refresh Arena</button><a class="fa-button" href="owner.html">Provider &amp; market controls</a></div>
+<p id="fa-message" class="fa-note" aria-live="polite">Loading private Arena…</p>
+</section>
+<section class="fa-card">
+<p class="fa-kicker">LIVE MATCH CENTRE</p><h2>Live now</h2>
+<div id="fa-live"><p class="fa-empty">Loading live matches…</p></div>
+</section>
+<div class="fa-grid">
+<section class="fa-card">
+<p class="fa-kicker">FIXTURES &amp; MARKETS</p><h2>Match list</h2>
+<div class="fa-tabs" id="fa-fixture-tabs"><button class="active" data-filter="all">All</button><button data-filter="live">Live</button><button data-filter="upcoming">Upcoming</button><button data-filter="finished">Finished</button></div>
+<label class="fa-field">Find team or competition<input id="fa-search" type="search" placeholder="Search fixtures…"></label>
+<div id="fa-fixtures"><p class="fa-empty">Loading fixtures…</p></div>
+</section>
+<aside>
+<section class="fa-card">
+<p class="fa-kicker">YOUR PRIVATE TEST WALLET</p><h2>Bet slip</h2>
+<label class="fa-field">Test wallet<select id="fa-wallet"><option value="">Loading wallets…</option></select></label>
+<p id="fa-balance" class="fa-note">Choose a test wallet.</p>
+<label class="fa-field">Bet type<select id="fa-bet-type"><option value="single">Single</option><option value="accumulator">Accumulator</option><option value="bet_builder">Bet Builder (one match)</option></select></label>
+<div id="fa-slip"><p class="fa-empty">Choose an outcome from an open market.</p></div>
+<label class="fa-field">Stake (YC)<input id="fa-stake" type="number" min="100" max="50000" step="1" value="100"></label>
+<div class="fa-actions"><button class="fa-button" id="fa-clear">Clear slip</button><button class="fa-button primary" id="fa-quote">Preview slip</button></div>
+<div id="fa-quote-result" class="fa-note" aria-live="polite">Minimum stake 100 YC · Maximum 50,000 YC · Max return 200,000,000 YC.</div>
+<button class="fa-button primary" id="fa-place" disabled style="width:100%;margin-top:9px">Place private test bet</button>
+</section>
+<section class="fa-card">
+<p class="fa-kicker">MY TEST BETS</p><h2>Bet history</h2>
+<div class="fa-tabs" id="fa-bet-tabs"><button class="active" data-status="all">All</button><button data-status="open">Open</button><button data-status="won">Won</button><button data-status="lost">Lost</button><button data-status="cashed_out">Cashed Out</button><button data-status="void">Void</button></div>
+<div id="fa-bets"><p class="fa-empty">Select a test wallet to view its bets.</p></div>
+</section>
+</aside>
+</div>
+<footer class="fa-footer">YarnHub Football Arena · Private test only · Structure and develop by Emmanic</footer>
+</main>
+<script type="module" src="football.js?v=20261220-phase11"></script>
+</body></html>
