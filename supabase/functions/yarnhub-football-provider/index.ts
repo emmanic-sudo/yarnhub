@@ -171,24 +171,34 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "POST required" }, 405);
 
+  const requestBody = await req.json().catch(() => ({}));
+  const cronSecret = req.headers.get("x-yhbet-cron-secret");
+  const isCron = Boolean(cronSecret);
+  const refreshCatalogue = Boolean((requestBody as any)?.refresh_catalogue);
   const authorization = req.headers.get("Authorization") ?? "";
   const jwt = authorization.replace(/^Bearer\s+/i, "");
-  if (!jwt || jwt === authorization) return json({ error: "Sign in as the YarnHub Owner first." }, 401);
+  if (!isCron && (!jwt || jwt === authorization)) return json({ error: "Sign in as the YarnHub Owner first." }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
   if (!supabaseUrl || !supabaseKey) return json({ error: "Supabase function environment is incomplete." }, 500);
 
   const supabase = createClient(supabaseUrl, supabaseKey, {
-    global: { headers: { Authorization: authorization } },
+    global: authorization ? { headers: { Authorization: authorization } } : {},
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const { data: userData, error: authError } = await supabase.auth.getUser(jwt);
-  if (authError || !userData?.user) return json({ error: "A valid signed-in session is required." }, 401);
-
-  const { data: ownerStatus, error: ownerError } = await supabase.rpc("yarnhub_owner_football_status");
-  if (ownerError || !ownerStatus) return json({ error: "Permanent Owner access required." }, 403);
+  if (isCron) {
+    const { data: cronAuthorized, error: cronAuthError } = await supabase.rpc("yarnhub_provider_cron_authorized", {
+      p_secret: cronSecret,
+    });
+    if (cronAuthError || cronAuthorized !== true) return json({ error: "Scheduled provider credential rejected." }, 401);
+  } else {
+    const { data: userData, error: authError } = await supabase.auth.getUser(jwt);
+    if (authError || !userData?.user) return json({ error: "A valid signed-in session is required." }, 401);
+    const { data: ownerStatus, error: ownerError } = await supabase.rpc("yarnhub_owner_football_status");
+    if (ownerError || !ownerStatus) return json({ error: "Permanent Owner access required." }, 403);
+  }
 
   const token = Deno.env.get("SPORTMONKS_API_TOKEN");
   if (!token) {
@@ -214,18 +224,28 @@ Deno.serve(async (req: Request) => {
     const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
     let providerMarketCount = 0;
     let marketCatalogueWarning: string | null = null;
-    try {
-      const marketCatalogue = await fetchSportmonksMarketCatalogue(token);
-      const { data: catalogueData, error: catalogueError } = await supabase.rpc("yarnhub_owner_football_ingest_market_catalog", {
-        p_catalogue: marketCatalogue,
-      });
-      if (catalogueError) throw catalogueError;
-      providerMarketCount = Number(catalogueData?.markets_upserted ?? 0);
-    } catch (catalogueError) {
-      marketCatalogueWarning = (catalogueError instanceof Error ? catalogueError.message : "Market catalogue unavailable").slice(0, 240);
+    let marketCatalogue: any[] = [];
+    if (refreshCatalogue || !isCron) {
+      try {
+        marketCatalogue = await fetchSportmonksMarketCatalogue(token);
+        if (!isCron) {
+          const { data: catalogueData, error: catalogueError } = await supabase.rpc("yarnhub_owner_football_ingest_market_catalog", {
+            p_catalogue: marketCatalogue,
+          });
+          if (catalogueError) throw catalogueError;
+          providerMarketCount = Number(catalogueData?.markets_upserted ?? 0);
+        }
+      } catch (catalogueError) {
+        marketCatalogueWarning = (catalogueError instanceof Error ? catalogueError.message : "Market catalogue unavailable").slice(0, 240);
+      }
     }
 
-    const scheduled = await fetchSportmonksFixtures(token, today);
+    const scheduledRows: any[] = [];
+    for (let dayOffset = 0; dayOffset < 5; dayOffset += 1) {
+      const date = new Date(Date.now() + dayOffset * 86400000).toISOString().slice(0, 10);
+      scheduledRows.push(...await fetchSportmonksFixtures(token, date));
+    }
+    const scheduled = scheduledRows;
     const liveRows = await fetchSportmonksCollection(token, "livescores/inplay", "participants;league;state;scores;events;periods");
     const byExternalId = new Map<number, any>();
     for (const item of scheduled) byExternalId.set(Number(item.external_id), item);
@@ -238,14 +258,19 @@ Deno.serve(async (req: Request) => {
     }
     const fixtures = Array.from(byExternalId.values()).slice(0, 500);
     stage = "database_import";
-    const { data, error } = await supabase.rpc("yarnhub_owner_import_football_fixtures", {
-      p_provider_key: "sportmonks",
-      p_fixtures: fixtures,
-      p_http_status: 200,
-    });
-    if (error) throw error;
+    let importedData: any = null;
+    if (!isCron) {
+      const { data, error } = await supabase.rpc("yarnhub_owner_import_football_fixtures", {
+        p_provider_key: "sportmonks",
+        p_fixtures: fixtures,
+        p_http_status: 200,
+      });
+      if (error) throw error;
+      importedData = data;
+    }
 
     let eventRows = 0;
+    const detailPayloads: any[] = [];
     let prematchQuotes = 0;
     let inplayQuotes = 0;
     let oddsRestricted = 0;
@@ -256,7 +281,7 @@ Deno.serve(async (req: Request) => {
         f.is_live ||
         (f.starts_at && new Date(f.starts_at).getTime() > Date.now())
       )
-    ).slice(0, 20);
+    ).sort((a: any, b: any) => Number(Boolean(b.is_live)) - Number(Boolean(a.is_live))).slice(0, 10);
 
     for (const fixture of detailCandidates) {
       let preOdds: any[] = [];
@@ -268,38 +293,65 @@ Deno.serve(async (req: Request) => {
       if (fixture.is_live) liveOdds = odds.rows;
       else preOdds = odds.rows;
       const events = Array.isArray(fixture.raw_data?.events) ? fixture.raw_data.events : [];
-      const { data: detailData, error: detailError } = await supabase.rpc("yarnhub_owner_football_ingest_provider_details", {
-        p_external_fixture_id: Number(fixture.external_id),
-        p_provider_key: "sportmonks",
-        p_events: events,
-        p_prematch_odds: preOdds,
-        p_inplay_odds: liveOdds,
+      detailPayloads.push({
+        external_fixture_id: Number(fixture.external_id),
+        events,
+        prematch_odds: preOdds,
+        inplay_odds: liveOdds,
       });
-      if (detailError) throw detailError;
-      eventRows += Number(detailData?.events_upserted ?? 0);
-      prematchQuotes += Number(detailData?.prematch_quotes_staged ?? 0);
-      inplayQuotes += Number(detailData?.inplay_quotes_staged ?? 0);
+      if (!isCron) {
+        const { data: detailData, error: detailError } = await supabase.rpc("yarnhub_owner_football_ingest_provider_details", {
+          p_external_fixture_id: Number(fixture.external_id),
+          p_provider_key: "sportmonks",
+          p_events: events,
+          p_prematch_odds: preOdds,
+          p_inplay_odds: liveOdds,
+        });
+        if (detailError) throw detailError;
+        eventRows += Number(detailData?.events_upserted ?? 0);
+        prematchQuotes += Number(detailData?.prematch_quotes_staged ?? 0);
+        inplayQuotes += Number(detailData?.inplay_quotes_staged ?? 0);
+      }
     }
 
-    const { data: autoMarketResult, error: autoMarketError } = await supabase.rpc("yarnhub_owner_football_auto_publish_provider_markets", {
-      p_limit: 1000,
-    });
-    if (autoMarketError) throw autoMarketError;
+    let cronRun: any = null;
+    let autoMarketResult: any = null;
+    if (isCron) {
+      const { data: cronData, error: cronError } = await supabase.rpc("yarnhub_provider_cron_run", {
+        p_secret: cronSecret,
+        p_fixtures: fixtures,
+        p_details: detailPayloads,
+        p_catalogue: marketCatalogue,
+      });
+      if (cronError) throw cronError;
+      cronRun = cronData;
+      importedData = cronData?.import;
+      autoMarketResult = cronData?.automatic_market_operations;
+      providerMarketCount = Number(cronData?.catalogue?.markets_upserted ?? 0);
+    } else {
+      const { data: autoData, error: autoError } = await supabase.rpc("yarnhub_owner_football_auto_publish_provider_markets", {
+        p_limit: 1000,
+      });
+      if (autoError) throw autoError;
+      autoMarketResult = autoData;
+    }
 
     return json({
       success: true,
       provider: "sportmonks",
-      imported: Number(data?.imported ?? 0),
+      imported: Number(importedData?.imported ?? 0),
       live_fixtures_seen: liveRows.length,
       event_records_upserted: eventRows,
       prematch_quotes_staged: prematchQuotes,
       inplay_quotes_staged: inplayQuotes,
       automatic_market_operations: autoMarketResult,
+      scheduled_run: isCron,
+      cron_import_summary: cronRun,
       provider_markets_discovered: providerMarketCount,
       market_catalogue_warning: marketCatalogueWarning,
       odds_access: oddsRestricted > 0 ? "some odds endpoints were restricted or rate-limited; see subscription access" : "no restriction reported on checked odds requests",
       odds_requests_checked: oddsChecked,
-      note: "Approved mappings with complete, fresh provider quotes are automatically published. Incomplete or stale markets remain suspended; member wallets are not accessed during provider sync.",
+      note: "Fixtures and fresh odds are imported automatically. Only complete, approved market mappings can publish; stale markets are suspended. Provider sync never debits or credits member wallets.",
     });
   } catch (error) {
     const status = Number((error as any)?.status ?? 0);
