@@ -47,6 +47,12 @@ export async function mountShoutNotifications(supabase,session){
    }
   }else console.warn("YarnHub friend notifications:",friendResult.error.message);
   items.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+  // Opening the Notifications page marks relationship alerts as seen on this device.
+  // Shout/football alerts retain their server-backed Mark read action.
+  let seen=[];try{seen=JSON.parse(localStorage.getItem("yarnhub_seen_relationship_notifications")||"[]");if(!Array.isArray(seen))seen=[];}catch(_){seen=[];}
+  for(const n of items){if(n.kind==="follow"||n.kind==="friend"){seen.push(n.kind+":"+(n.kind==="friend"?n.id:n.id));n.is_read=true;}}
+  seen=[...new Set(seen)].slice(-500);
+  try{localStorage.setItem("yarnhub_seen_relationship_notifications",JSON.stringify(seen));}catch(_){}
   list.replaceChildren();
   const unread=items.filter(n=>!n.is_read).length;const count=document.querySelector("#notifications-count");if(count)count.textContent=unread+"/"+items.length;
   if(!items.length){list.textContent="You're all caught up.";return;}
