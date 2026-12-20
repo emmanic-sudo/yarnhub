@@ -165,7 +165,10 @@ async function fetchSportmonksHistoricalFixtures(token: string, startDate: strin
     }
     if (Array.isArray(payload?.data)) rows.push(...payload.data);
     const hasMore = Boolean(payload?.pagination?.has_more ?? payload?.meta?.pagination?.has_more);
-    if (!hasMore || !Array.isArray(payload?.data) || payload.data.length === 0 || rows.length >= 500) break;
+    if (!hasMore || !Array.isArray(payload?.data) || payload.data.length === 0) break;
+    if (page === 5 || rows.length >= 500) {
+      throw new Error("Historical date window exceeds the safe 500-fixture import limit; refusing to advance and skip results.");
+    }
   }
   return rows.slice(0, 500).map(mapSportmonksFixture).filter((fixture: any) =>
     fixture.external_id !== null && fixture.match_status === "finished" &&
