@@ -1,2 +1,156 @@
-// Source for deployed yarnhub-football-provider Edge Function.
-// The live deployment is versioned in Supabase; see function source for full implementation.
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+function text(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function numeric(value: unknown): number | null {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function mapSportmonksFixture(item: any) {
+  const participants = Array.isArray(item?.participants) ? item.participants : [];
+  const home = participants.find((p: any) =>
+    String(p?.meta?.location || p?.location || "").toLowerCase() === "home"
+  ) ?? participants[0];
+  const away = participants.find((p: any) =>
+    String(p?.meta?.location || p?.location || "").toLowerCase() === "away"
+  ) ?? participants[1];
+  const stateName = text(item?.state?.name) ?? text(item?.state_name) ?? "scheduled";
+  const stateLower = stateName.toLowerCase();
+  const scores = Array.isArray(item?.scores) ? item.scores : [];
+  const current = scores.filter((s: any) =>
+    String(s?.description || "").toUpperCase() === "CURRENT"
+  );
+  const homeScore = current.find((s: any) =>
+    String(s?.score?.participant || s?.participant || "").toLowerCase() === "home"
+  )?.score?.goals ?? null;
+  const awayScore = current.find((s: any) =>
+    String(s?.score?.participant || s?.participant || "").toLowerCase() === "away"
+  )?.score?.goals ?? null;
+  const league = item?.league ?? {};
+  return {
+    external_id: numeric(item?.id),
+    competition_external_id: numeric(item?.league_id ?? league?.id),
+    competition_name: text(league?.name) ?? text(item?.league_name) ?? "Football",
+    country_name: text(league?.country?.name) ?? text(league?.country_name),
+    home_team_external_id: numeric(home?.id),
+    home_team_name: text(home?.name) ?? text(home?.short_code) ?? null,
+    away_team_external_id: numeric(away?.id),
+    away_team_name: text(away?.name) ?? text(away?.short_code) ?? null,
+    starts_at: numeric(item?.starting_at_timestamp) !== null ? new Date(numeric(item.starting_at_timestamp)! * 1000).toISOString() : (text(item?.starting_at) ? new Date(String(item.starting_at).replace(" ", "T") + (String(item.starting_at).endsWith("Z") ? "" : "Z")).toISOString() : null),
+    provider_state_id: numeric(item?.state_id),
+    match_status: stateName,
+    home_score: numeric(homeScore),
+    away_score: numeric(awayScore),
+    is_live: /live|in play|inplay|half time|extra time|penalty/i.test(stateLower),
+    provider_has_odds: Boolean(item?.has_odds),
+    raw_data: item,
+  };
+}
+
+async function fetchSportmonksFixtures(token: string) {
+  const endpoint = new URL("https://api.sportmonks.com/v3/football/livescores");
+  endpoint.searchParams.set("include", "participants;league;state;scores");
+  const response = await fetch(endpoint, {
+    headers: { Authorization: token, Accept: "application/json" },
+    signal: AbortSignal.timeout(20000),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(text(payload?.message) ?? "Sportmonks request failed");
+    (error as any).status = response.status;
+    throw error;
+  }
+  const rows = Array.isArray(payload?.data)
+    ? payload.data
+    : payload?.data && typeof payload.data === "object"
+      ? Object.values(payload.data)
+      : [];
+  return rows.slice(0, 500).map(mapSportmonksFixture).filter((f: any) =>
+    f.external_id !== null && f.home_team_name && f.away_team_name && f.starts_at
+  );
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (req.method !== "POST") return json({ error: "POST required" }, 405);
+
+  const authorization = req.headers.get("Authorization") ?? "";
+  const jwt = authorization.replace(/^Bearer\s+/i, "");
+  if (!jwt || jwt === authorization) return json({ error: "Sign in as the YarnHub Owner first." }, 401);
+
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  if (!supabaseUrl || !supabaseKey) return json({ error: "Supabase function environment is incomplete." }, 500);
+
+  const supabase = createClient(supabaseUrl, supabaseKey, {
+    global: { headers: { Authorization: authorization } },
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+
+  const { data: userData, error: authError } = await supabase.auth.getUser(jwt);
+  if (authError || !userData?.user) return json({ error: "A valid signed-in session is required." }, 401);
+
+  const { data: ownerStatus, error: ownerError } = await supabase.rpc("yarnhub_owner_football_status");
+  if (ownerError || !ownerStatus) return json({ error: "Permanent Owner access required." }, 403);
+
+  const token = Deno.env.get("SPORTMONKS_API_TOKEN");
+  if (!token) {
+    await supabase.rpc("yarnhub_owner_football_provider_error", {
+      p_provider_key: "sportmonks",
+      p_status: "not_configured",
+      p_message: "SPORTMONKS_API_TOKEN is not configured as a server-side secret.",
+      p_http_status: null,
+    });
+    return json({
+      error: "Sportmonks is not connected yet. Add SPORTMONKS_API_TOKEN as a Supabase Edge Function secret; never paste it into YarnHub or chat.",
+      provider: "sportmonks",
+      connected: false,
+    }, 503);
+  }
+
+  try {
+    const fixtures = await fetchSportmonksFixtures(token);
+    const { data, error } = await supabase.rpc("yarnhub_owner_import_football_fixtures", {
+      p_provider_key: "sportmonks",
+      p_fixtures: fixtures,
+      p_http_status: 200,
+    });
+    if (error) throw error;
+    return json({
+      success: true,
+      provider: "sportmonks",
+      imported: Number(data?.imported ?? 0),
+      note: "Provider feed imported into the private Owner test area. No member wallets were accessed.",
+    });
+  } catch (error) {
+    const status = Number((error as any)?.status ?? 0);
+    const providerStatus = status === 429 ? "rate_limited" : "error";
+    await supabase.rpc("yarnhub_owner_football_provider_error", {
+      p_provider_key: "sportmonks",
+      p_status: providerStatus,
+      p_message: error instanceof Error ? error.message : "Provider request failed.",
+      p_http_status: status || null,
+    });
+    return json({
+      error: error instanceof Error ? error.message : "Football provider request failed.",
+      provider: "sportmonks",
+      http_status: status || null,
+    }, status === 429 ? 429 : 502);
+  }
+});
