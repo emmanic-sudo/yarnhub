@@ -4,6 +4,7 @@ const $=s=>document.querySelector(s);
 const roomSlug=document.body.dataset.room||"jack-n-mate";
 let session,profile,role="member",chatChannel,presenceChannel,roomMessages=[],roundPoll,clockPoll,activeEndsAt=null,lastSettledRound="",presenceHeartbeat,lastActivity=Date.now();
 let knownPresenceIds=null,nicknameColors=new Map();
+const roomPresenceCache=new Map();
 async function loadNicknameColors(ids){const list=[...new Set((ids||[]).filter(Boolean))];if(!list.length)return;const {data,error}=await supabase.rpc("yarnhub_get_nickname_colors",{p_user_ids:list});if(!error)(data||[]).forEach(x=>nicknameColors.set(x.user_id,x.nickname_color));}
 let lastJackmateStatus=null;
 let lastObservedRoundId=null;
@@ -139,12 +140,23 @@ function markRoomActivity(){lastActivity=Date.now();}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){markRoomActivity();if(presenceChannel)presenceChannel.track({user_id:session.user.id,username:profile.username,display_name:profile.display_name,role,last_activity:new Date(lastActivity).toISOString(),seen_at:new Date().toISOString()});}});
 function renderPresence(){
  const state=presenceChannel?.presenceState()||{};
- const members=Object.values(state).flat().filter((v,i,a)=>a.findIndex(x=>x.user_id===v.user_id)===i);
+ const liveMembers=Object.values(state).flat().filter((v,i,a)=>a.findIndex(x=>x.user_id===v.user_id)===i);
+ const now=Date.now();
+ liveMembers.forEach(member=>{
+  if(!member.user_id)return;
+  const seenAt=Date.parse(member.seen_at||"")||now;
+  roomPresenceCache.set(member.user_id,{...member,seen_at:new Date(seenAt).toISOString()});
+ });
+ for(const [id,member] of roomPresenceCache){
+  if(now-(Date.parse(member.seen_at)||0)>=300000)roomPresenceCache.delete(id);
+ }
+ const members=[...roomPresenceCache.values()];
  $("#room-online-count").textContent=members.length+" online";
  const list=$("#room-members");if(!list)return;list.replaceChildren();
  if(!members.length){list.textContent="No one else is here yet.";return;}
  loadNicknameColors(members.map(m=>m.user_id)).then(()=>{members.forEach(m=>{const chip=document.createElement("span");chip.className="jm-member-chip";chip.textContent=m.display_name||m.username;if(nicknameColors.has(m.user_id))chip.style.color=nicknameColors.get(m.user_id);list.append(chip);});});
 }
+setInterval(renderPresence,10000);
 $("#room-chat-form")?.addEventListener("submit",async e=>{
  e.preventDefault();const input=$("#room-chat-input"),body=input.value.trim();if(!body)return;
  const btn=e.submitter;btn.disabled=true;
