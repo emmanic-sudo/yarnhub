@@ -10,7 +10,8 @@ export async function mountShoutNotifications(supabase,session){
   ]);
   const items=[];
   if(!shoutResult.error){
-   for(const n of shoutResult.data||[])items.push({kind:"shout",id:n.id,message:n.message,created_at:n.created_at,is_read:n.is_read,shout_id:n.shout_id,href:"shout.html?shout="+encodeURIComponent(n.shout_id||"")+"#history"});
+   for(const n of shoutResult.data||[])const isFootball=String(n.notification_type||"").startsWith("football_");
+    items.push({kind:isFootball?"football":"shout",id:n.id,message:n.message,created_at:n.created_at,is_read:n.is_read,shout_id:n.shout_id,href:isFootball?(n.link_url||"notifications.html"):"shout.html?shout="+encodeURIComponent(n.shout_id||"")+"#history"});
   }else console.warn("YarnHub Shout notifications:",shoutResult.error.message);
   if(!friendResult.error){
    const relevant=(friendResult.data||[]).filter(r=>(r.status==="pending"&&r.recipient_id===session.user.id)||(r.status==="accepted"&&r.requester_id===session.user.id));
@@ -32,10 +33,10 @@ export async function mountShoutNotifications(supabase,session){
   const unread=items.filter(n=>!n.is_read).length;const count=document.querySelector("#notifications-count");if(count)count.textContent=unread+"/"+items.length;
   if(!items.length){list.textContent="You're all caught up.";return;}
   for(const n of items.slice(0,20)){
-   const item=document.createElement("article");item.className="shout-notification"+(n.kind==="shout"&&!n.is_read?" is-unread":"");
+   const item=document.createElement("article");item.className="shout-notification"+((n.kind==="shout"||n.kind==="football")&&!n.is_read?" is-unread":"");
    const link=document.createElement("a");link.className="dashboard-notification-link";link.href=n.href;link.textContent=n.message;item.append(link);
    const date=document.createElement("time");date.dateTime=n.created_at;date.textContent=formatDate(n.created_at);item.append(date);
-   if(n.kind==="shout"&&!n.is_read){
+   if((n.kind==="shout"||n.kind==="football")&&!n.is_read){
     const read=document.createElement("button");read.type="button";read.className="shout-reply-button";read.textContent="Mark read";
     read.addEventListener("click",async()=>{read.disabled=true;const {error}=await supabase.rpc("yarnhub_shout_notification_read",{p_notification_id:n.id});if(!error){item.classList.remove("is-unread");read.remove();}else{read.disabled=false;console.warn("Could not mark notification read:",error.message);}});
     item.append(read);
