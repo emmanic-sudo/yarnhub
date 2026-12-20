@@ -308,6 +308,26 @@ $("#football-provider-mapping-form").addEventListener("submit",async event=>{
  }catch(error){footballControlMessage(error.message||"Could not save provider mapping.",true);}
  finally{button.disabled=false;}
 });
+const selectedProviderOdds=new Set();
+function updateProviderImportButton(){
+ const button=$("#football-import-provider-market");
+ button.disabled=selectedProviderOdds.size<2;
+ button.textContent="Import selected odds as draft test market ("+selectedProviderOdds.size+")";
+}
+$("#football-import-provider-market").addEventListener("click",async()=>{
+ if(selectedProviderOdds.size<2)return;
+ const reason=window.prompt("Reason for importing these approved provider odds into a private draft test market:");
+ if(reason===null)return;if(reason.trim().length<3){footballControlMessage("Enter a reason of at least 3 characters.",true);return;}
+ const button=$("#football-import-provider-market");button.disabled=true;
+ try{
+  const {data,error}=await supabase.rpc("yarnhub_owner_football_import_provider_market",{p_feed_ids:Array.from(selectedProviderOdds),p_reason:reason.trim()});
+  if(error)throw error;
+  selectedProviderOdds.clear();
+  footballControlMessage("Provider odds imported into a private DRAFT test market. Review selections and open it manually when ready.");
+  await Promise.all([loadFootballProviderFeed(),loadFootballMarkets()]);
+ }catch(error){footballControlMessage(error.message||"Could not import provider odds.",true);}
+ finally{updateProviderImportButton();}
+});
 async function loadFootballProviderFeed(){
  const {data,error}=await supabase.rpc("yarnhub_owner_football_provider_feed",{p_limit:60});
  if(error){$("#football-provider-quotes").textContent="Provider feed unavailable: "+error.message;$("#football-provider-events").textContent="Provider events unavailable.";return;}
@@ -319,11 +339,18 @@ async function loadFootballProviderFeed(){
  if(!data?.quotes?.length) quoteBox.append(make("p","owner-muted","No provider odds have been staged yet. Sync fixtures to check available feeds."));
  (data?.quotes||[]).forEach(q=>{
   const row=make("article","economy-member");
+  const selectable=q.feed_type==="pre_match"&&q.mapping_status==="approved"&&q.mapped_selection_key&&!q.is_suspended&&!q.is_stopped;
+  if(selectable){
+   const pick=document.createElement("input");pick.type="checkbox";pick.checked=selectedProviderOdds.has(Number(q.feed_id));pick.setAttribute("aria-label","Select provider odds row "+q.feed_id);
+   pick.addEventListener("change",()=>{if(pick.checked)selectedProviderOdds.add(Number(q.feed_id));else selectedProviderOdds.delete(Number(q.feed_id));updateProviderImportButton();});
+   row.append(pick);
+  }
   row.append(make("strong","",q.home_team_name+" vs "+q.away_team_name));
   row.append(make("small","",(q.feed_type==="inplay"?"IN-PLAY":"PRE-MATCH")+" · "+(q.market_name||("Provider market "+q.external_market_id))+" · "+q.selection_label+" · "+q.decimal_odds));
   row.append(make("small","",(q.bookmaker_name||"Bookmaker not identified")+" · "+(q.is_suspended||q.is_stopped?"Suspended/stopped":"Provider reports active")+" · Mapping: "+q.mapping_status+(q.yarnhub_market_code?" · "+q.yarnhub_market_code:"")+(q.mapped_selection_key?" / "+q.mapped_selection_key:"")+(q.mapping_status==="approved"&&!q.mapped_selection_key?" · selection alias missing":"")+" · "+new Date(q.received_at).toLocaleString()));
   quoteBox.append(row);
  });
+ updateProviderImportButton();
  const eventBox=$("#football-provider-events");eventBox.replaceChildren();
  if(!data?.events?.length) eventBox.append(make("p","owner-muted","No provider match events stored yet."));
  (data?.events||[]).forEach(e=>{
