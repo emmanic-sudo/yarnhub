@@ -61,8 +61,9 @@
     <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" pattern="[a-z0-9_-]{6,}" required>
     <label for="reg-password-again">Password Again</label>
     <input id="reg-password-again" name="password_again" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="6" pattern="[a-z0-9_-]{6,}" required>
-    <label for="reg-birthday">Birthday (YYYY-MM-DD)</label>
-    <input id="reg-birthday" name="birthday" type="text" inputmode="numeric" placeholder="YYYY-MM-DD" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" maxlength="10" required>
+    <label for="reg-birthday">Date of birth</label>
+    <input id="reg-birthday" name="birthday" type="date" autocomplete="bday" min="1900-01-01" required aria-describedby="birthday-hint">
+    <p id="birthday-hint" class="form-hint">Choose your date of birth using the calendar. You cannot select a future date.</p>
     <label for="reg-sex">Sex</label>
     <select id="reg-sex" name="sex" required><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Prefer not to say">Prefer not to say</option></select>
     <label for="reg-country">Country</label>
