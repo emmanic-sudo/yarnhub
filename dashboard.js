@@ -78,6 +78,16 @@ async function loadFriends(){
  setText("#friends-nav-count","("+friends+" friends · "+requests+" requests)");
  setText("#friends-menu-count","["+friends+" friends]: "+requests+" requests");
 }
+async function loadRelationshipNotifications(){
+ const [requests,follows]=await Promise.all([
+  supabase.from("friend_requests").select("id",{count:"exact",head:true}).eq("recipient_id",session.user.id).eq("status","pending"),
+  supabase.from("member_follows").select("follower_id",{count:"exact",head:true}).eq("followed_id",session.user.id).gte("created_at",new Date(Date.now()-30*86400000).toISOString())
+ ]);
+ if(requests.error)throw requests.error;
+ if(follows.error)throw follows.error;
+ const total=(requests.count||0)+(follows.count||0);
+ setText("#fresh-notifications-nav",total?"("+total+" new)":"(0)");
+}
 async function loadStats(){
  const results=await Promise.all([
   supabase.from("profiles").select("id",{count:"exact",head:true}),
@@ -149,14 +159,14 @@ async function loadDashboardShouts(){
  }
 }
 
-const jobs=[["profile",loadProfile],["inbox",loadInbox],["friends",loadFriends],["stats",loadStats],["member-day",loadMemberDayLeader],["owner",loadOwnerLink],["shouts",loadDashboardShouts]];
+const jobs=[["profile",loadProfile],["inbox",loadInbox],["friends",loadFriends],["relationship-notifications",loadRelationshipNotifications],["stats",loadStats],["member-day",loadMemberDayLeader],["owner",loadOwnerLink],["shouts",loadDashboardShouts]];
 await Promise.allSettled(jobs.map(async([name,fn])=>{
  try{await withTimeout(fn(),name,12000);}
  catch(error){
   console.warn("YarnHub "+name+" did not load:",error.message||error);
   if(name==="profile"){setText("#member-greeting","Welcome to YarnHub");setText("#member-country","Your profile is temporarily unavailable.");}
   if(name==="inbox"){setText("#inbox-count","(Retry)");setText("#inbox-menu-count","[Inbox unavailable]");}
-  if(name==="friends"){setText("#friends-nav-count","(Retry)");setText("#friends-menu-count","Friends unavailable");}
+  if(name==="friends"){setText("#friends-nav-count","(Retry)");setText("#friends-menu-count","Friends unavailable");} if(name==="relationship-notifications")setText("#fresh-notifications-nav","(Retry)");
   if(name==="stats"){setText("#users-count","—");setText("#staff-count","—");setText("#vip-count","—");}
   if(name==="member-day"){const link=$("#member-day-leader");if(link){link.textContent="Temporarily unavailable — tap to retry";link.href="#member-day";link.onclick=e=>{e.preventDefault();loadMemberDayLeader();};}}
   if(name==="shouts"){const feed=$("#shout-feed");if(feed){feed.replaceChildren();const p=document.createElement("p");p.className="empty-feed";p.textContent="ShoutBox is temporarily unavailable. Please try again.";feed.append(p);}}
