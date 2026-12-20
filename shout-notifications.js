@@ -28,7 +28,7 @@ export async function mountShoutNotifications(supabase,session){
    for(const r of followRows){
     const person=byFollower.get(r.follower_id);
     const name=person?.display_name||person?.username||"A YarnHub member";
-    items.push({kind:"follow",id:r.follower_id+"-"+r.created_at,message:name+" started following you.",created_at:r.created_at,is_read:false,href:person?.username?"profile.html?username="+encodeURIComponent(person.username):"followers.html"});
+    items.push({kind:"follow",id:r.follower_id+":"+r.created_at,message:name+" started following you.",created_at:r.created_at,is_read:false,href:person?.username?"profile.html?username="+encodeURIComponent(person.username):"followers.html"});
    }
   }else console.warn("YarnHub follow notifications:",followResult.error.message);
   if(!friendResult.error){
