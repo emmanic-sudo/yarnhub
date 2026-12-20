@@ -678,6 +678,7 @@ $("#football-bet-place").addEventListener("click",async()=>{
   footballCurrentQuote=null;$("#football-bet-quote-result").textContent="Test bet placed · "+data.bet_reference+" · "+fmtYC(data.stake_yc)+" stake · "+Number(data.total_odds).toFixed(4)+" odds · New test balance "+fmtYC(data.wallet_balance_yc);
   $("#football-bet-selection-list").querySelectorAll('input[type="checkbox"]').forEach(x=>x.checked=false);
   await loadFootballTestWallets();syncBetWalletOptions();await loadFootballTestBetHistory();
+await loadFootballLiveCentre();
  }catch(error){$("#football-bet-quote-result").textContent=error.message||"Bet placement failed.";}
  finally{button.disabled=true;}
 });
