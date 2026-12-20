@@ -305,7 +305,18 @@ $("#football-sync").addEventListener("click",async()=>{
   if(data?.error)throw new Error(data.error);
   footballMessage("Provider sync complete. "+Number(data.imported||0)+" fixtures imported into the private test area.");
   await Promise.all([loadFootballStatus(),loadFootballFixtures()]);
- }catch(error){footballMessage(error.message||"Provider sync failed.",true);await loadFootballStatus();}
+ }catch(error){
+  let detail=error.message||"Provider sync failed.";
+  try{
+   const response=error.context;
+   if(response instanceof Response){
+    const payload=await response.clone().json();
+    if(payload?.error)detail=payload.error+(payload.stage?" · Stage: "+payload.stage:"")+(payload.http_status?" · HTTP "+payload.http_status:"");
+   }
+  }catch{}
+  footballMessage(detail,true);
+  await loadFootballStatus();
+ }
  finally{button.disabled=false;}
 });
 $("#football-refresh").addEventListener("click",async()=>{
