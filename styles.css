@@ -1599,3 +1599,9 @@ body :is(.fa-shell,.custom-shell,.profile-shell,.yhbet-shell,.md-shell) :is(.mut
 /* Force the ShoutBox page title to the true horizontal centre. */
 .shout-page .shout-hero.shout-hero-compact{display:flex!important;justify-content:center!important;align-items:center!important;text-align:center!important;width:100%!important}
 .shout-page .shout-hero.shout-hero-compact h1{display:block!important;flex:1 1 100%!important;width:100%!important;text-align:center!important;margin:0 auto!important;float:none!important;position:static!important}
+
+
+/* Centre the entire ShoutBox column on the page, not just its heading. */
+.shout-page main.shout-shell{display:block!important;position:relative!important;left:auto!important;right:auto!important;float:none!important;transform:none!important;width:min(900px,calc(100% - 24px))!important;max-width:900px!important;margin:24px auto 42px!important;padding:0!important;box-sizing:border-box!important}
+.shout-page .shout-shell>.shout-hero,.shout-page .shout-shell>.shout-panel{display:block!important;position:relative!important;left:auto!important;right:auto!important;float:none!important;transform:none!important;width:100%!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important;box-sizing:border-box!important}
+@media(max-width:560px){.shout-page main.shout-shell{width:calc(100% - 16px)!important;margin:12px auto 28px!important}}
