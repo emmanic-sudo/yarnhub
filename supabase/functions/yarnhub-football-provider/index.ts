@@ -64,9 +64,52 @@ function mapSportmonksFixture(item: any) {
   };
 }
 
+async function fetchSportmonksCollection(token: string, path: string, include: string) {
+  const endpoint = new URL(`https://api.sportmonks.com/v3/football/${path}`);
+  endpoint.searchParams.set("include", include);
+  const response = await fetch(endpoint, {
+    headers: { Authorization: token, Accept: "application/json" },
+    signal: AbortSignal.timeout(20000),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(text(payload?.message) ?? "Sportmonks request failed");
+    (error as any).status = response.status;
+    throw error;
+  }
+  const rows = Array.isArray(payload?.data)
+    ? payload.data
+    : payload?.data && typeof payload.data === "object"
+      ? Object.values(payload.data)
+      : [];
+  return rows;
+}
+
+async function fetchSportmonksOdds(token: string, fixtureId: number, live: boolean) {
+  const path = live
+    ? `odds/inplay/fixtures/${fixtureId}`
+    : `odds/pre-match/fixtures/${fixtureId}`;
+  const endpoint = new URL(`https://api.sportmonks.com/v3/football/${path}`);
+  endpoint.searchParams.set("include", "market;bookmaker");
+  const response = await fetch(endpoint, {
+    headers: { Authorization: token, Accept: "application/json" },
+    signal: AbortSignal.timeout(12000),
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    return { rows: [], status: response.status, error: text(payload?.message) ?? "Odds feed unavailable" };
+  }
+  const rows = Array.isArray(payload?.data)
+    ? payload.data
+    : payload?.data && typeof payload.data === "object"
+      ? Object.values(payload.data)
+      : [];
+  return { rows, status: response.status, error: null };
+}
+
 async function fetchSportmonksFixtures(token: string, date: string) {
   const endpoint = new URL(`https://api.sportmonks.com/v3/football/fixtures/date/${date}`);
-  endpoint.searchParams.set("include", "participants;league;state;scores");
+  endpoint.searchParams.set("include", "participants;league;state;scores;events;periods");
   const response = await fetch(endpoint, {
     headers: { Authorization: token, Accept: "application/json" },
     signal: AbortSignal.timeout(20000),
@@ -132,7 +175,18 @@ Deno.serve(async (req: Request) => {
     }).formatToParts(new Date());
     const dateParts = Object.fromEntries(lagosParts.map((part) => [part.type, part.value]));
     const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
-    const fixtures = await fetchSportmonksFixtures(token, today);
+    const scheduled = await fetchSportmonksFixtures(token, today);
+    const liveRows = await fetchSportmonksCollection(token, "livescores/inplay", "participants;league;state;scores;events;periods");
+    const byExternalId = new Map<number, any>();
+    for (const item of scheduled) byExternalId.set(Number(item.external_id), item);
+    for (const item of liveRows) {
+      const mapped = mapSportmonksFixture(item);
+      if (mapped.external_id !== null && mapped.home_team_name && mapped.away_team_name && mapped.starts_at) {
+        const existing = byExternalId.get(mapped.external_id);
+        byExternalId.set(mapped.external_id, existing ? { ...existing, ...mapped, raw_data: item } : mapped);
+      }
+    }
+    const fixtures = Array.from(byExternalId.values()).slice(0, 500);
     stage = "database_import";
     const { data, error } = await supabase.rpc("yarnhub_owner_import_football_fixtures", {
       p_provider_key: "sportmonks",
@@ -140,11 +194,55 @@ Deno.serve(async (req: Request) => {
       p_http_status: 200,
     });
     if (error) throw error;
+
+    let eventRows = 0;
+    let prematchQuotes = 0;
+    let inplayQuotes = 0;
+    let oddsRestricted = 0;
+    let oddsChecked = 0;
+    const detailCandidates = fixtures.filter((f: any) =>
+      f.external_id !== null && (
+        (Array.isArray(f.raw_data?.events) && f.raw_data.events.length > 0) ||
+        (f.provider_has_odds && (f.is_live || new Date(f.starts_at).getTime() > Date.now()))
+      )
+    ).slice(0, 20);
+
+    for (const fixture of detailCandidates) {
+      let preOdds: any[] = [];
+      let liveOdds: any[] = [];
+      if (fixture.provider_has_odds) {
+        oddsChecked += 1;
+        const odds = await fetchSportmonksOdds(token, Number(fixture.external_id), Boolean(fixture.is_live));
+        if (odds.status === 403 || odds.status === 401) oddsRestricted += 1;
+        if (odds.status === 429) oddsRestricted += 1;
+        if (fixture.is_live) liveOdds = odds.rows;
+        else preOdds = odds.rows;
+      }
+      const events = Array.isArray(fixture.raw_data?.events) ? fixture.raw_data.events : [];
+      const { data: detailData, error: detailError } = await supabase.rpc("yarnhub_owner_football_ingest_provider_details", {
+        p_external_fixture_id: Number(fixture.external_id),
+        p_provider_key: "sportmonks",
+        p_events: events,
+        p_prematch_odds: preOdds,
+        p_inplay_odds: liveOdds,
+      });
+      if (detailError) throw detailError;
+      eventRows += Number(detailData?.events_upserted ?? 0);
+      prematchQuotes += Number(detailData?.prematch_quotes_staged ?? 0);
+      inplayQuotes += Number(detailData?.inplay_quotes_staged ?? 0);
+    }
+
     return json({
       success: true,
       provider: "sportmonks",
       imported: Number(data?.imported ?? 0),
-      note: "Provider feed imported into the private Owner test area. No member wallets were accessed.",
+      live_fixtures_seen: liveRows.length,
+      event_records_upserted: eventRows,
+      prematch_quotes_staged: prematchQuotes,
+      inplay_quotes_staged: inplayQuotes,
+      odds_access: oddsRestricted > 0 ? "some odds endpoints were restricted or rate-limited; see subscription access" : "no restriction reported on checked odds requests",
+      odds_requests_checked: oddsChecked,
+      note: "Events and odds are stored in the private Owner review feed. No provider quote is automatically opened for betting and no member wallet is accessed.",
     });
   } catch (error) {
     const status = Number((error as any)?.status ?? 0);
