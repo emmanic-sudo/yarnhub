@@ -1,15 +1,48 @@
-# YHbet Phases 14D–15 verification notes
+# YHbet Phases 14D–15 implementation and QA
 
-- Provider Edge Function deployed as version 12; JWT verification is disabled only because the function enforces either a valid signed-in permanent Owner session or the Vault-backed scheduled-sync secret before doing work.
-- pg_cron job `yhbet-provider-sync` scheduled every 10 minutes.
-- pg_cron job `yhbet-provider-catalogue-refresh` scheduled daily at 03:15 UTC.
-- Vault holds the scheduled-sync secret and project URL; the secret is never stored in frontend source or returned by the public API.
-- Provider sync fetches the next five fixture dates, in-play livescores, and up to ten odds-detail fixtures per run to stay within the Sportmonks free-tier request budget.
-- Provider fixture importer marks incoming non-manual provider fixtures approved; provider markets still require enabled market catalog, approved provider market mapping, complete selection aliases, fresh odds, and settlement-supported market code.
-- Supported automatic score settlement markets: Match Winner, Double Chance, Over/Under Goals, Both Teams to Score, Correct Score. Other market types remain blocked from automatic publication until a verified settlement method is added.
-- Automatic member settlement writes YC wallet credits/refunds, immutable ledger entries, bet audit and in-app notification outbox records. Postponed fixtures remain pending; cancelled/abandoned fixtures void affected legs; accumulators continue with void legs at odds 1.00.
-- Member Cash Out is available only for open singles/accumulators with complete current provider-backed open markets; Bet Builder Cash Out remains disabled. Offers expire after 20 seconds; accept is one-time and ledger-backed.
-- Transaction QA (all rolled back): single member quote/place; duplicate idempotency replay without a second debit; frozen wallet blocks a new stake; automatic finished-result win payout; accumulator void+win payout; cancelled single refund; duplicate settlement does not pay twice; Cash Out offer calculation and acceptance; duplicate Cash Out rejected; cron wrapper accepts valid Vault secret; provider fixture import auto-approves.
-- Real Sportmonks odds are still not confirmed in the feed. Latest live counts before the next scheduled sync: 9 fixtures, 0 approved, 0 odds quotes, 0 member bets. Public wagering remains disabled.
-- No Cloudflare Pages deployment or live browser/device testing was performed.
-- Existing Supabase Security Advisor warnings require separate remediation review; this phase does not claim the project has zero advisories.
+## Scheduled provider sync
+- Supabase Edge Function `yarnhub-football-provider` is ACTIVE at version 16.
+- JWT verification is disabled only because the function enforces a valid signed-in permanent Owner session for manual use, or a high-entropy Vault-backed scheduled secret for cron use.
+- Public cron work is routed through one SECURITY DEFINER dispatcher; the secret is checked before any provider fetch or database write. Old public cron RPC wrappers were dropped.
+- `yhbet-provider-sync` runs every 5 minutes and has a successful pg_cron run recorded at 10:35 UTC.
+- `yhbet-provider-catalogue-refresh` runs daily at 03:15 UTC.
+- The sync fetches the next five fixture dates, current livescores, and up to four rotating pre-match odds fixtures per run. Live odds are not requested because the current Sportmonks free plan does not include in-play odds.
+- Provider fixture imports are automatically approved. Manual fixture-by-fixture approval is no longer part of routine operations.
+
+## Actual provider data verified
+- Latest successful sync returned HTTP 200 and imported/refreshed 10 fixtures.
+- At the latest inventory check: 10 fixtures, all 10 automatically approved; 17,826 staged odds rows; 202 provider market catalogue entries.
+- Sportmonks catalogue contains 12 markets with its winning-calculation flag. Only two exact market types are currently mapped and enabled:
+  - Market ID 1, Fulltime Result → YHbet Match Winner (Home/Draw/Away).
+  - Market ID 14, Both Teams To Score → YHbet Both Teams to Score (Yes/No).
+- These two mappings are recorded as approved with reasons and mapping audit rows. Other YHbet market types remain disabled until provider calculation and settlement coverage are proven.
+- The current feed has pre-match odds. No in-play quotes have been received; live wagering and live Cash Out remain unavailable on this plan.
+
+## Market and odds safeguards
+- Auto-publishing selects one complete bookmaker quote set per fixture/market to avoid duplicate bookmaker cards.
+- Provider market identity is stable across bookmaker changes.
+- Pre-match quote freshness is limited to five minutes; in-play freshness remains 30 seconds for receipt and 60 seconds for provider update.
+- The 5% margin is applied once when offered odds are calculated.
+- Incomplete, stopped, suspended, or stale quotes cannot be placed; automatic suspension runs after refresh.
+- Real-feed market creation, selection completeness, no-duplicate-bookmaker, and 5% margin assertions passed in a rollback-only QA transaction.
+
+## Member betting, settlement and Cash Out QA
+- Member quote/place uses only the signed-in member's YC wallet; anon cannot execute member quote, place, or Cash Out functions.
+- Direct anon/authenticated SELECT access to private member bet tables is denied.
+- Transaction QA (rolled back): real provider market quote/place; duplicate idempotency replay without a second debit; real-feed Cash Out offer/accept; frozen wallet blocks a new stake.
+- Settlement QA (rolled back): final-score win payout; accumulator with one void and one win; cancelled single refund; repeated settlement does not pay twice; ledger and notification outbox writes are part of the same transaction.
+- Postponed fixtures remain pending. Cancelled/abandoned fixture legs are voided. Unsupported market types remain pending and cannot be newly published.
+- Bet Builder Cash Out remains disabled; Singles and Accumulators can request a 20-second offer when every leg has fresh, open provider prices.
+
+## Current launch gates
+- `football_arena_enabled=false`; public betting is intentionally disabled.
+- No provider market is currently open and there are zero member bets. The real-feed market publishing test was rolled back.
+- In-play odds are not available on the current provider plan.
+- Nigerian regulatory/licensing obligations have not yet been assessed. Do not enable real member wagering until this is checked.
+- Cloudflare Pages has not been deployed or tested on a real phone in this phase.
+
+## Security Advisor review
+- Current Security Advisor: 47 RLS-enabled/no-policy INFO findings; 13 anon SECURITY DEFINER warnings; 181 authenticated SECURITY DEFINER warnings; 1 leaked-password-protection warning.
+- Current Performance Advisor: 120 unindexed-FK INFO findings, 29 auth/RLS initplan warnings, 8 multiple-permissive-policy warnings, and 34 unused-index INFO findings.
+- Private tables remain in the non-exposed `app_private` schema with direct grants revoked. The no-policy INFO findings on private tables are not direct-access grants.
+- The single anon-executable YHbet cron dispatcher is intentional and requires the Vault-held high-entropy secret. The remaining advisor findings are existing project-wide items and have not all been remediated.
