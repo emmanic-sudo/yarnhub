@@ -45,10 +45,10 @@ function makeShoutCard(shout){
  return card;
 }
 function renderList(target,rows,empty){const el=$(target);el.replaceChildren();if(!rows?.length){const p=document.createElement("p");p.className="empty-feed";p.textContent=empty;el.append(p);return;}rows.forEach(row=>el.append(makeShoutCard(row)));}
-async function loadLatest(){const {data,error}=await supabase.rpc("yarnhub_shout_list",{p_limit:4,p_offset:0});if(error){renderList("#shout-latest-list",[],"Shouts are temporarily unavailable. Please refresh.");console.warn(error.message);return;}renderList("#shout-latest-list",data||[],"No Shouts yet. Be the first to publish one!");}
+async function loadLatest(){const {data,error}=await supabase.rpc("yarnhub_shout_list",{p_limit:4,p_offset:0});if(error){if(!$("#shout-latest-list").children.length)renderList("#shout-latest-list",[],"Shouts are temporarily unavailable. Please refresh.");console.warn(error.message);return;}renderList("#shout-latest-list",data||[],"No Shouts yet. Be the first to publish one!");}
 async function loadHistory(page=1){
  if(historyLoading)return;historyLoading=true;historyPage=Math.max(1,Math.min(Number(page)||1,Math.max(1,Math.ceil(historyTotal/PAGE_SIZE))));
- const list=$("#shout-history-list");list.replaceChildren();list.textContent="Loading Shout History…";
+ const list=$("#shout-history-list");if(!list.children.length)list.textContent="Your Shout history will appear here.";
  const [countResult,rowsResult,topResult]=await Promise.all([
   supabase.rpc("yarnhub_shout_count"),
   supabase.rpc("yarnhub_shout_list",{p_limit:PAGE_SIZE,p_offset:(historyPage-1)*PAGE_SIZE}),
