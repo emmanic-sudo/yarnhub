@@ -64,8 +64,7 @@ async function loadLeaderboard() {
   const button = $("#refresh-leaderboard");
   button.disabled = true;
   button.textContent = "Refreshing…";
-  $("#leaderboard-status").textContent = "Loading the latest farm rankings…";
-  $("#leaderboard-list").replaceChildren();
+  if (!$("#leaderboard-list").childElementCount) $("#leaderboard-status").textContent = "Getting the latest farm rankings…";
   try {
     const { data: { session }, error: sessionError } = await supabase.auth.getSession();
     if (sessionError) throw sessionError;
@@ -77,11 +76,12 @@ async function loadLeaderboard() {
     if (error) throw error;
     const farms = Array.isArray(data) ? data : [];
     if (!farms.length) {
+      $("#leaderboard-list").replaceChildren();
       $("#leaderboard-status").textContent = "No farms have entered the rankings yet. Create your farm and start harvesting!";
     } else {
       const fragment = document.createDocumentFragment();
       farms.forEach(farm => fragment.append(renderFarm(farm, session.user.id)));
-      $("#leaderboard-list").append(fragment);
+      $("#leaderboard-list").replaceChildren(fragment);
       $("#leaderboard-status").textContent = farms.length + (farms.length === 1 ? " farm ranked so far." : " farms ranked so far.");
     }
     $("#leaderboard-updated").textContent = "Updated " + new Intl.DateTimeFormat("en-NG", {hour:"2-digit",minute:"2-digit"}).format(new Date());
@@ -96,4 +96,4 @@ async function loadLeaderboard() {
 }
 $("#refresh-leaderboard").addEventListener("click", loadLeaderboard);
 loadLeaderboard();
-setInterval(() => { if (!document.hidden) loadLeaderboard(); }, 30000);
+setInterval(() => { if (!document.hidden) loadLeaderboard(); }, 60000);
