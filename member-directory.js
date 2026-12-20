@@ -23,7 +23,7 @@ async function loadNicknameColors(ids){
  if(!error)(data||[]).forEach(x=>nicknameColors.set(x.user_id,x.nickname_color));
 }
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function loadingMarkup(){return '<p class="directory-note"><span class="yh-spinner" aria-hidden="true"></span> Loading members…</p>';}
+function loadingMarkup(){return '<p class="directory-note">Member information will appear here.</p>';}
 function card(p){
  const id=p.id||p.user_id,name=p.display_name||p.username||"YarnHub member";
  const avatar=p.avatar_url&&(p.avatar_url.startsWith("https://")||p.avatar_url.startsWith("http://")||p.avatar_url.startsWith("data:image/"))?'<span class="directory-avatar"><img src="'+esc(p.avatar_url)+'" alt="" loading="lazy"></span>':'<span class="directory-avatar">'+esc(name.slice(0,1).toUpperCase())+'</span>';
@@ -41,8 +41,8 @@ function render(){
 async function loadPage(reset=false){
  if(loading||done&&!reset)return;
  loading=true;
- if(reset){offset=0;done=false;rows=[];onlineIds=new Set();searchTerm="";$("#directory-query").value="";$("#directory-list").innerHTML=loadingMarkup();}
- $("#directory-more").disabled=true;$("#directory-more").textContent="Loading…";
+ if(reset){offset=0;done=false;searchTerm="";$("#directory-query").value="";if(!rows.length)$("#directory-list").innerHTML=loadingMarkup();}
+ $("#directory-more").disabled=true;$("#directory-more").textContent=reset?"Refreshing…":"Loading more…";
  try{
   let batch=[];
   if(type==="users"){
