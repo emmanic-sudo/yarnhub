@@ -18,6 +18,7 @@ function text(value: unknown): string | null {
 }
 
 function numeric(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
 }
@@ -52,7 +53,7 @@ function mapSportmonksFixture(item: any) {
     home_team_name: text(home?.name) ?? text(home?.short_code) ?? null,
     away_team_external_id: numeric(away?.id),
     away_team_name: text(away?.name) ?? text(away?.short_code) ?? null,
-    starts_at: numeric(item?.starting_at_timestamp) !== null ? new Date(numeric(item.starting_at_timestamp)! * 1000).toISOString() : (text(item?.starting_at) ? new Date(String(item.starting_at).replace(" ", "T") + (String(item.starting_at).endsWith("Z") ? "" : "Z")).toISOString() : null),
+    starts_at: item?.starting_at_timestamp != null && numeric(item.starting_at_timestamp) !== null ? new Date(numeric(item.starting_at_timestamp)! * 1000).toISOString() : (text(item?.starting_at) ? new Date(String(item.starting_at).replace(" ", "T") + (String(item.starting_at).endsWith("Z") ? "" : "Z")).toISOString() : null),
     provider_state_id: numeric(item?.state_id),
     match_status: stateName,
     home_score: numeric(homeScore),
