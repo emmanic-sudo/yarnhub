@@ -1558,3 +1558,14 @@ body a:not(.brand):not(.member-brand):not(.fresh-brand){color:#7041C5}
 body :is(.member-nav a,.fresh-nav a,.farm-nav a){background:rgba(255,255,255,.12)!important;color:#FFF8F0!important;border-color:rgba(255,255,255,.16)!important}
 body :is(.member-nav a[aria-current=page],.fresh-nav a[aria-current=page],.farm-nav a[aria-current=page]){background:#FFC857!important;color:#26143D!important}
 @media(prefers-reduced-motion:reduce){body *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* Final component families found in the site-wide legacy audit. */
+body :is(.shell,.fa-shell,.custom-shell,.profile-shell,.yhbet-shell,.md-shell){background:#FFFFFF!important;color:#26143D!important;border-color:#E8DFF0!important}
+body :is(.hero,.fa-hero,.yhbet-hero,.custom-hero,.md-hero){background:linear-gradient(125deg,#F5EEFA,#FFF8F0)!important;color:#26143D!important;border-color:#E8DFF0!important}
+body :is(.fa-card,.custom-panel,.md-section,.profile-card,.profile-tab-panel,.profile-info-card,.profile-setting-card,.profile-option-card){background:#FFFFFF!important;color:#26143D!important;border-color:#E8DFF0!important}
+body :is(.fa-tabs,.yhbet-nav,.profile-page-nav,.compact-profile-nav,.profile-tabs,.custom-tabs){background:#F5EEFA!important;color:#513078!important;border-color:#E8DFF0!important}
+body :is(.fa-tabs a,.yhbet-nav a,.profile-page-nav a,.compact-profile-nav a,.profile-tabs a,.custom-tabs a){background:#F5EEFA!important;color:#513078!important;border-color:#E8DFF0!important}
+body :is(.fa-button,.custom-buttons button,.custom-buttons a,.md-button){background:#7041C5!important;color:#FFFFFF!important;border-color:#7041C5!important}
+body :is(.md-section-head,.profile-card h2,.custom-panel h2){background:#F5EEFA!important;color:#513078!important;border-color:#E8DFF0!important}
+body :is(.fa-shell,.custom-shell,.profile-shell,.yhbet-shell,.md-shell) :is(input,select,textarea){background:#FFFCF8!important;color:#26143D!important;border-color:#DCCFE8!important}
+body :is(.fa-shell,.custom-shell,.profile-shell,.yhbet-shell,.md-shell) :is(.muted,.sub,.hint,.description,.meta){color:#665A70!important}
