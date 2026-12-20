@@ -46,18 +46,24 @@ async function loadProfile(){
 }
 async function loadInbox(){
  const r=await timeout(client.from("messages").select("id",{count:"exact",head:true}).neq("sender_id",user.id).is("read_at",null),"Inbox count");
- if(r.error)throw r.error;const n=r.count||0;text("#fresh-inbox-nav","("+n+")");text("#fresh-inbox-menu",n+" unread message"+(n===1?"":"s"));
+ if(r.error)throw r.error;const n=r.count||0;text("#fresh-inbox-nav",n?String(n):"");text("#fresh-inbox-menu",n+" unread message"+(n===1?"":"s"));
 }
 async function loadNotificationCount(){
  const r=await timeout(client.rpc("yarnhub_shout_notifications_list",{p_limit:100}),"Notifications count");
  if(r.error)throw r.error;
- const unread=(r.data||[]).filter(item=>!item.is_read).length;
- text("#fresh-notifications-nav",unread?"("+unread+")":"(0)");
+ const shoutUnread=(r.data||[]).filter(item=>!item.is_read).length;
+ const [friendResult,followResult]=await Promise.all([
+  timeout(client.from("friend_requests").select("id",{count:"exact",head:true}).eq("recipient_id",user.id).eq("status","pending"),"Friend request notifications"),
+  timeout(client.from("member_follows").select("follower_id",{count:"exact",head:true}).eq("followed_id",user.id).gte("created_at",new Date(Date.now()-30*86400000).toISOString()),"Follower notifications")
+ ]);
+ if(friendResult.error)throw friendResult.error;if(followResult.error)throw followResult.error;
+ const unread=shoutUnread+(friendResult.count||0)+(followResult.count||0);
+ text("#fresh-notifications-nav",unread?String(unread):"");
 }
 async function loadFriends(){
  const r=await timeout(client.from("friend_requests").select("requester_id,recipient_id,status").or("requester_id.eq."+user.id+",recipient_id.eq."+user.id),"Friends count");
  if(r.error)throw r.error;const rows=r.data||[];const friends=rows.filter(x=>x.status==="accepted").length;const pending=rows.filter(x=>x.status==="pending"&&x.recipient_id===user.id).length;
- text("#fresh-friends-nav","("+friends+")");text("#fresh-friends-menu",friends+" friends · "+pending+" requests");
+ text("#fresh-friends-nav",pending?String(pending):"");text("#fresh-friends-menu",friends+" friends · "+pending+" requests");
 }
 
 async function loadNewestMember(){
