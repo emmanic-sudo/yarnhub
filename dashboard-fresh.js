@@ -57,7 +57,18 @@ async function loadNotificationCount(){
   timeout(client.from("member_follows").select("follower_id",{count:"exact",head:true}).eq("followed_id",user.id).gte("created_at",new Date(Date.now()-30*86400000).toISOString()),"Follower notifications")
  ]);
  if(friendResult.error)throw friendResult.error;if(followResult.error)throw followResult.error;
- const unread=shoutUnread+(friendResult.count||0)+(followResult.count||0);
+ // Relationship alerts are counted only until the member has opened the Notifications page.
+ // Keep seen IDs on this device so viewing the page clears the dashboard badge.
+ let seen=new Set();
+ try{seen=new Set(JSON.parse(localStorage.getItem("yarnhub_seen_relationship_notifications")||"[]"));}catch(_){}
+ const [friendRows,followRows]=await Promise.all([
+  timeout(client.from("friend_requests").select("id").eq("recipient_id",user.id).eq("status","pending").limit(100),"Unread friend request IDs"),
+  timeout(client.from("member_follows").select("follower_id,created_at").eq("followed_id",user.id).gte("created_at",new Date(Date.now()-30*86400000).toISOString()).limit(100),"Unread follower IDs")
+ ]);
+ if(friendRows.error)throw friendRows.error;if(followRows.error)throw followRows.error;
+ const unseenFriends=(friendRows.data||[]).filter(x=>!seen.has("friend:"+x.id)).length;
+ const unseenFollows=(followRows.data||[]).filter(x=>!seen.has("follow:"+x.follower_id+":"+x.created_at)).length;
+ const unread=shoutUnread+unseenFriends+unseenFollows;
  text("#fresh-notifications-nav",unread?String(unread):"");
 }
 async function loadFriends(){
