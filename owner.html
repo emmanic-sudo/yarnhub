@@ -11,6 +11,9 @@
 .owner-autopost-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}.owner-autopost-stats article{padding:13px;border:1px solid #315044;border-radius:13px;background:#10271f;min-width:0}.owner-autopost-stats strong,.owner-autopost-stats small{display:block}.owner-autopost-stats strong{font-size:1.15rem;overflow-wrap:anywhere}.owner-autopost-stats small{font-size:.72rem;color:#a8c1b0;margin-top:4px}.owner-autopost-actions{display:flex;gap:9px;flex-wrap:wrap}.owner-autopost-actions button{min-height:42px}.owner-autopost-subtitle{font-size:1rem;margin:22px 0 10px}.owner-autopost-history-row{padding:11px 0;border-bottom:1px solid #294338}.owner-autopost-history-row strong,.owner-autopost-history-row small{display:block}.owner-autopost-history-row small{color:#a8c1b0;margin-top:3px;font-size:.75rem}@media(max-width:420px){.owner-autopost-stats{grid-template-columns:1fr 1fr}.owner-autopost-stats article:last-child{grid-column:1/-1}}
 
 .economy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}.economy-stat{padding:13px;border:1px solid #315044;border-radius:13px;background:#10271f;min-width:0}.economy-stat strong,.economy-stat small{display:block}.economy-stat strong{font-size:1.1rem;overflow-wrap:anywhere}.economy-stat small{font-size:.72rem;color:#a8c1b0;margin-top:4px}.economy-split{display:grid;grid-template-columns:1fr 1fr;gap:14px}.economy-tools{display:grid;gap:9px}.economy-tools input,.economy-tools select{width:100%;min-height:42px;padding:10px;border:1px solid #45685a;border-radius:9px;background:#0e211b;color:#f4fff7}.economy-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.economy-form-grid label{display:grid;gap:5px;font-size:.78rem;color:#b8cbbf}.economy-form-grid input{width:100%;min-height:40px;padding:9px;border:1px solid #45685a;border-radius:8px;background:#0e211b;color:#f4fff7}.economy-member,.economy-audit-row{padding:12px 0;border-bottom:1px solid #294338}.economy-member-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.economy-member strong,.economy-member small,.economy-audit-row strong,.economy-audit-row small{display:block}.economy-member small,.economy-audit-row small{color:#a8c1b0;font-size:.75rem;margin-top:3px;overflow-wrap:anywhere}.economy-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.economy-actions button{min-height:36px}.economy-warning{color:#ffc58a;font-size:.78rem}.economy-subhead{font-size:1rem;margin:18px 0 8px}.economy-note{font-size:.78rem;color:#a8c1b0}.economy-list{display:grid;gap:2px}.economy-form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.economy-form-actions button{min-height:42px}@media(max-width:700px){.economy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.economy-split{grid-template-columns:1fr}}@media(max-width:420px){.economy-form-grid{grid-template-columns:1fr}.economy-grid{gap:7px}.economy-stat{padding:10px}.economy-stat strong{font-size:1rem}}
+
+/* Football Arena Phase 6B private controls */
+#owner-football-card textarea{width:100%;min-height:110px;padding:11px;border:1px solid #45685a;border-radius:9px;background:#0e211b;color:#f4fff7;font:inherit;resize:vertical}#owner-football-card select,#owner-football-card input{min-width:0}#football-test-wallet-list article,#football-market-catalog article,#football-test-markets article{padding:12px 0;border-bottom:1px solid #294338}#football-test-wallet-list strong,#football-market-catalog strong,#football-test-markets strong{display:block}#football-test-wallet-list small,#football-market-catalog small,#football-test-markets small{display:block;color:#a8c1b0;font-size:.76rem;margin-top:4px;overflow-wrap:anywhere}
 </style>
 </head>
 <body class="owner-page">
@@ -140,7 +143,38 @@
     </form>
     <h3 class="economy-subhead">Private fixture approval queue</h3>
     <div id="football-fixtures" class="economy-list"><p class="owner-muted">Loading fixtures…</p></div>
-    <p class="economy-note">Only approved fixtures can proceed to later private testing. Provider odds are not yet enabled. Markets remain disabled until data coverage and settlement can be verified.</p>
+    <p class="economy-note">Manual odds below are TEST ODDS only. They are not Sportmonks odds and must never be treated as verified public-market prices.</p>
+    <h3 class="economy-subhead">Private test wallets</h3>
+    <form id="football-test-wallet-create" class="economy-tools">
+      <label>New test wallet name<input id="football-test-wallet-name" required maxlength="60" placeholder="e.g. Arena QA Wallet 1"></label>
+      <button class="owner-primary" type="submit" id="football-test-wallet-add">Create empty test wallet</button>
+    </form>
+    <div class="economy-form-grid">
+      <label>Test wallet<select id="football-test-wallet-select" required><option value="">Select test wallet</option></select></label>
+      <label>Fund amount (YC)<input id="football-test-wallet-amount" type="number" min="100" max="1000000000" step="1" value="100000"></label>
+    </div>
+    <button class="owner-primary" id="football-test-wallet-fund" type="button">Fund selected test wallet</button>
+    <div id="football-test-wallet-list" class="economy-list"><p class="owner-muted">Loading isolated test wallets…</p></div>
+
+    <h3 class="economy-subhead">Market type controls</h3>
+    <p class="economy-note">Enable only market types you intend to configure for private testing. This does not enable public betting.</p>
+    <div id="football-market-catalog" class="economy-list"><p class="owner-muted">Loading market types…</p></div>
+
+    <h3 class="economy-subhead">Create a private test market</h3>
+    <form id="football-test-market-form" class="economy-tools">
+      <label>Approved fixture<select id="football-market-fixture" required><option value="">Select approved fixture</option></select></label>
+      <div class="economy-form-grid">
+        <label>Market type<select id="football-market-code" required></select></label>
+        <label>Market label<input id="football-market-label" required maxlength="120" placeholder="e.g. Full-time result"></label>
+      </div>
+      <label>Test selections (one per line: Selection label, decimal odds)
+        <textarea id="football-market-selections" rows="5" required placeholder="Home win,2.10&#10;Draw,3.30&#10;Away win,3.60"></textarea>
+      </label>
+      <button class="owner-primary" id="football-market-create" type="submit">Create draft test market</button>
+    </form>
+    <h3 class="economy-subhead">Private test markets</h3>
+    <div id="football-test-markets" class="economy-list"><p class="owner-muted">Loading test markets…</p></div>
+    <p class="economy-note">Test odds use the configured 5% adjustment on the profit portion of decimal odds. Draft markets stay closed until you explicitly open them. Opening is limited to approved, unsuspended, not-started fixtures.</p>
   </section>
   <section class="owner-card owner-protection">
     <h2>Permanent Owner Protection</h2>
