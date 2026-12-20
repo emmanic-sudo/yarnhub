@@ -3,7 +3,7 @@ const $ = (selector) => document.querySelector(selector);
 const fmt = (value) => new Intl.NumberFormat("en-NG").format(Number(value || 0));
 const crops = [
   {name:"Chili",level:1,profit:10000,icon:"🌶️",note:"One-time welcome crop"},
-  {name:"Beet",level:3,profit:1000,icon:"🫜"},
+  {name:"Beet",level:2,profit:1000,icon:"🫜",note:"Uses 1 plot"},
   {name:"Pumpkin",level:15,profit:1500,icon:"🎃"},
   {name:"Pineapple",level:30,profit:2000,icon:"🍍"},
   {name:"Apple",level:60,profit:4000,icon:"🍎"},
@@ -24,8 +24,8 @@ function renderCrops(level,chiliClaimed){
     const details=document.createElement("div");details.className="farm-crop-details";
     const name=document.createElement("strong");name.textContent=crop.name;
     const meta=document.createElement("span");meta.textContent=crop.level===1?"Available from the start":"Unlock at Level "+fmt(crop.level);
-    const profit=document.createElement("span");profit.className="farm-crop-profit";profit.textContent=crop.profit===null?"Starter crop · reward details coming with planting": "Harvest profit: "+fmt(crop.profit)+" FP";
-    details.append(name,meta,profit);
+    const profit=document.createElement("span");profit.className="farm-crop-profit";profit.textContent=crop.profit===null?"Starter crop · reward details coming with planting": "Harvest profit: "+fmt(crop.profit)+" FP";const usage=document.createElement("span");usage.className="farm-crop-profit";usage.textContent=crop.note||"Uses 1 plot";
+    details.append(name,meta,profit,usage);
     const state=document.createElement("span");state.className="farm-crop-state";state.textContent=usedWelcomeCrop?"WELCOME USED":available?"UNLOCKED":"LOCKED";
     card.append(art,details,state);list.append(card);
   }
