@@ -1,3 +1,5 @@
+import { supabase as sharedSupabase } from "./yarnhub-client.js";
+
 const $=s=>document.querySelector(s);
 const text=(s,v)=>{const el=$(s);if(el)el.textContent=v;};
 const timeout=(promise,label,ms=11000)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error(label+" timed out")),ms);Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});});
@@ -14,8 +16,7 @@ function showSignedOut(){text("#fresh-session-status","Your session has ended. P
 function showSessionProblem(err){text("#fresh-session-status","We couldn't verify your session. Check your connection and try again.");console.warn("YarnHub session:",err);retryButton($("#fresh-session-status"),()=>location.reload());}
 async function boot(){
  try{
-  const mod=await timeout(import("./yarnhub-client.js?v=20261213-online-grace"),"YarnHub connection",12000);
-  client=mod.supabase;
+  client=sharedSupabase;
   const result=await timeout(client.auth.getSession(),"Sign-in check",12000);
   if(result.error)throw result.error;
   session=result.data?.session||null;user=session?.user||null;
