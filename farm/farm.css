@@ -131,3 +131,52 @@ a{color:var(--farm-gold)}button,input{font:inherit}.farm-shell{width:min(760px,c
 .farm-news-meta{color:var(--farm-muted);font-size:.7rem}
 .farm-form textarea,.farm-form select{width:100%;min-height:46px;padding:11px 12px;border:1px solid #55725e;border-radius:9px;background:#0b1a14;color:var(--farm-text);font:inherit}
 .farm-form textarea{resize:vertical}
+
+
+
+/* AfroPulse Farm theme — colour-only override; farm layout and game styling remain intact. */
+:root{
+ color-scheme:light;
+ --farm-bg:#FFF8F0;--farm-panel:#FFFFFF;--farm-panel2:#F5EEFA;
+ --farm-line:#E8DFF0;--farm-gold:#FFC857;--farm-green:#20C7B7;
+ --farm-text:#26143D;--farm-muted:#665A70;
+}
+html,body{background-color:#FFF8F0!important;color:#26143D!important}
+body{background-image:radial-gradient(ellipse at 50% -12%,rgba(139,92,246,.10),transparent 50%)!important}
+.farm-shell{background:#FFFFFF!important;border-color:#E8DFF0!important;color:#26143D!important;box-shadow:0 14px 42px rgba(38,20,61,.08)!important}
+.farm-header{background:linear-gradient(115deg,#26143D,#3A2054)!important;border-color:#49345E!important}
+.farm-brand{color:#FFF8F0!important}.farm-brand span{color:#FFC857!important}.farm-header p{color:#E8DFF0!important}
+.farm-nav a{background:rgba(255,255,255,.12)!important;color:#FFF8F0!important;border:1px solid rgba(255,255,255,.12)!important}
+.farm-nav a[aria-current=page]{background:#FFC857!important;color:#26143D!important;border-color:#FFC857!important}
+.farm-main{color:#26143D!important}
+.farm-hero{background:linear-gradient(125deg,#F5EEFA,#FFF8F0)!important;border-color:#E8DFF0!important;color:#26143D!important}
+.farm-hero h1{color:#26143D!important}.farm-hero p{color:#665A70!important}.farm-kicker{color:#7041C5!important}
+.farm-card,.farm-plot,.farm-animal-card,.farm-crop-card,.farm-stat,.farm-panel,.farm-news-item,.farm-achievement,.farm-telegram-card,.farm-leaderboard-row,.farm-inventory-item,.farm-help-card{
+ background:#FFFFFF!important;color:#26143D!important;border-color:#E8DFF0!important
+}
+.farm-card h2,.farm-card h3,.farm-animal-card h3,.farm-crop-card h3{color:#513078!important}
+.farm-muted,.farm-card p,.farm-plot p,.farm-animal-card p,.farm-crop-card p,.farm-footer{color:#665A70!important}
+.farm-button,button.farm-button,.farm-form button,.farm-action{
+ background:#7041C5!important;color:#FFFFFF!important;border-color:#7041C5!important;box-shadow:none!important
+}
+.farm-button.secondary,.farm-action.secondary,.farm-nav-secondary{background:#F5EEFA!important;color:#513078!important;border-color:#E8DFF0!important}
+.farm-form input,.farm-form select,.farm-form textarea,input,select,textarea{
+ background:#FFFCF8!important;color:#26143D!important;border-color:#DCCFE8!important
+}
+input::placeholder,textarea::placeholder{color:#81758B!important}
+.farm-message,.farm-empty,.farm-loading,.farm-notice,.farm-status{
+ background:#F5EEFA!important;color:#665A70!important;border-color:#E8DFF0!important
+}
+.farm-message.success,.farm-success,.farm-positive{color:#167B69!important}
+.farm-message.error,.farm-error,.farm-negative{color:#C43E4D!important}
+.farm-wallet,.animal-wallet,.farm-summary,.farm-level-card{
+ background:#F5EEFA!important;color:#26143D!important;border-color:#E8DFF0!important
+}
+.farm-wallet strong,.animal-wallet strong,.farm-stat strong,.farm-points,.farm-gold{color:#7041C5!important}
+.farm-footer a,.farm-card a:not(.farm-button){color:#7041C5!important}
+.farm-progress,.farm-progress-track{background:#E8DFF0!important}
+.farm-progress-fill,.farm-progress-bar{background:linear-gradient(90deg,#7041C5,#20C7B7)!important}
+.farm-badge,.farm-tag{background:#F5EEFA!important;color:#513078!important;border-color:#E8DFF0!important}
+.farm-highlight,.farm-featured{background:linear-gradient(125deg,#F5EEFA,#FFF8F0)!important;color:#26143D!important;border-color:#E8DFF0!important}
+.farm-table th{background:#F5EEFA!important;color:#513078!important}.farm-table td,.farm-table th{border-color:#E8DFF0!important}
+.farm-footer{border-color:#E8DFF0!important}
