@@ -213,8 +213,12 @@ Deno.serve(async (req: Request) => {
   if (!isCron && (!jwt || jwt === authorization)) return json({ error: "Sign in as the YarnHub Owner first." }, 401);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
-  if (!supabaseUrl || !supabaseKey) return json({ error: "Supabase function environment is incomplete." }, 500);
+  // Scheduled jobs call server-only cron RPCs. Use the server-side service key
+  // for cron requests; owner-triggered requests continue using the public key.
+  const supabaseKey = isCron
+    ? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? Deno.env.get("SUPABASE_SECRET_KEY")
+    : Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY");
+  if (!supabaseUrl || !supabaseKey) return json({ error: "Supabase function environment is incomplete for this request." }, 500);
 
   const supabase = createClient(supabaseUrl, supabaseKey, {
     global: authorization ? { headers: { Authorization: authorization } } : {},
