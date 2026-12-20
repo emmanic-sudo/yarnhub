@@ -342,3 +342,118 @@ $("#football-manual-form").addEventListener("submit",async event=>{
  await Promise.all([loadFootballStatus(),loadFootballFixtures()]);
 });
 await Promise.all([loadFootballStatus(),loadFootballFixtures()]);
+
+/* Football Arena Phase 6B — private test wallets and manual test markets */
+function footballControlMessage(message,isError=false){footballMessage(message,isError);}
+let footballTestWallets=[];
+let footballMarketCatalog=[];
+let footballApprovedFixtures=[];
+function renderFootballTestWallets(rows){
+ footballTestWallets=rows||[];
+ const select=$("#football-test-wallet-select");select.replaceChildren();
+ const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Select test wallet";select.append(placeholder);
+ const box=$("#football-test-wallet-list");box.replaceChildren();
+ if(!rows?.length){box.append(make("p","owner-muted","No test wallets yet. Create one above."));return;}
+ rows.forEach(w=>{
+  const option=document.createElement("option");option.value=w.id;option.textContent=w.wallet_name+" — "+fmtYC(w.balance_yc);select.append(option);
+  const item=make("article","economy-member");item.append(make("strong","",w.wallet_name),make("small","",fmtYC(w.balance_yc)+" · "+(w.is_active?"Active":"Inactive")+" · Test-only wallet"));box.append(item);
+ });
+}
+async function loadFootballTestWallets(){
+ const {data,error}=await supabase.rpc("yarnhub_owner_football_test_wallets");
+ if(error){$("#football-test-wallet-list").textContent="Could not load test wallets: "+error.message;return;}
+ renderFootballTestWallets(data||[]);
+}
+$("#football-test-wallet-create").addEventListener("submit",async event=>{
+ event.preventDefault();const button=$("#football-test-wallet-add");button.disabled=true;
+ try{
+  const {error}=await supabase.rpc("yarnhub_owner_football_test_wallet_create",{p_wallet_name:$("#football-test-wallet-name").value.trim()});
+  if(error)throw error;$("#football-test-wallet-create").reset();footballControlMessage("Empty isolated test wallet created.");await loadFootballTestWallets();
+ }catch(error){footballControlMessage(error.message||"Could not create test wallet.",true);}
+ finally{button.disabled=false;}
+});
+$("#football-test-wallet-fund").addEventListener("click",async()=>{
+ const walletId=$("#football-test-wallet-select").value;const amount=Number($("#football-test-wallet-amount").value);
+ if(!walletId){footballControlMessage("Select a test wallet first.",true);return;}
+ if(!Number.isSafeInteger(amount)||amount<100||amount>1000000000){footballControlMessage("Enter a funding amount from 100 to 1,000,000,000 YC.",true);return;}
+ const reason=window.prompt("Reason for funding this private test wallet:");
+ if(reason===null)return;if(reason.trim().length<3){footballControlMessage("Enter a reason of at least 3 characters.",true);return;}
+ const button=$("#football-test-wallet-fund");button.disabled=true;
+ try{
+  const {data,error}=await supabase.rpc("yarnhub_owner_football_test_wallet_fund",{p_wallet_id:walletId,p_amount_yc:amount,p_reason:reason.trim()});
+  if(error)throw error;footballControlMessage("Test wallet funded. New test balance: "+fmtYC(data.balance_yc));await loadFootballTestWallets();
+ }catch(error){footballControlMessage(error.message||"Test wallet funding failed.",true);}
+ finally{button.disabled=false;}
+});
+function renderFootballCatalog(rows){
+ footballMarketCatalog=rows||[];const box=$("#football-market-catalog");box.replaceChildren();const select=$("#football-market-code");select.replaceChildren();
+ if(!rows?.length){box.append(make("p","owner-muted","No market types available."));return;}
+ rows.forEach(m=>{
+  const option=document.createElement("option");option.value=m.market_code;option.textContent=m.market_name+(m.enabled?" (enabled)":" (disabled)");select.append(option);
+  const item=make("article","economy-member");const top=make("div","economy-member-top");
+  top.append(make("strong","",m.market_name),make("small","",m.enabled?"Enabled for private setup":"Disabled"));
+  const button=make("button",m.enabled?"owner-remove":"owner-primary",m.enabled?"Disable type":"Enable for testing");button.type="button";
+  button.addEventListener("click",async()=>{
+   const reason=window.prompt("Reason for "+(m.enabled?"disabling":"enabling")+" "+m.market_name+":");if(reason===null)return;
+   if(reason.trim().length<3){footballControlMessage("Enter a reason of at least 3 characters.",true);return;}
+   button.disabled=true;
+   const {error}=await supabase.rpc("yarnhub_owner_football_market_catalog_set",{p_market_code:m.market_code,p_enabled:!m.enabled,p_reason:reason.trim()});
+   button.disabled=false;if(error){footballControlMessage(error.message,true);return;}
+   footballControlMessage("Market type setting updated.");await loadFootballMarketCatalog();
+  });
+  item.append(top,button);box.append(item);
+ });
+}
+async function loadFootballMarketCatalog(){
+ const {data,error}=await supabase.rpc("yarnhub_owner_football_market_catalog");
+ if(error){$("#football-market-catalog").textContent="Could not load market types: "+error.message;return;}
+ renderFootballCatalog(data||[]);
+}
+async function refreshApprovedFixtureOptions(){
+ const {data,error}=await supabase.rpc("yarnhub_owner_football_fixtures",{p_limit:150});
+ if(error){footballControlMessage("Could not load fixture choices: "+error.message,true);return;}
+ footballApprovedFixtures=(data||[]).filter(f=>f.is_approved&&!f.is_suspended&&!f.is_live&&new Date(f.starts_at).getTime()>Date.now()&&["scheduled","not_started"].includes(f.match_status));
+ const select=$("#football-market-fixture");select.replaceChildren();const placeholder=document.createElement("option");placeholder.value="";placeholder.textContent="Select approved fixture";select.append(placeholder);
+ footballApprovedFixtures.forEach(f=>{const option=document.createElement("option");option.value=f.id;option.textContent=f.home_team_name+" vs "+f.away_team_name+" · "+new Date(f.starts_at).toLocaleString();select.append(option);});
+}
+$("#football-test-market-form").addEventListener("submit",async event=>{
+ event.preventDefault();const button=$("#football-market-create");button.disabled=true;
+ try{
+  const selections=$("#football-market-selections").value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean).map((line,index)=>{
+   const comma=line.lastIndexOf(",");if(comma<1)throw new Error("Each line must be Selection label, decimal odds.");
+   const label=line.slice(0,comma).trim();const odds=Number(line.slice(comma+1).trim());
+   if(!label||!Number.isFinite(odds)||odds<=1||odds>10000)throw new Error("Each selection needs a label and decimal odds above 1.");
+   return {selection_key:"sel_"+(index+1),selection_label:label,decimal_odds:odds};
+  });
+  const reason=window.prompt("Reason for creating this private test market:");
+  if(reason===null)return;if(reason.trim().length<3)throw new Error("Enter a reason of at least 3 characters.");
+  const {error}=await supabase.rpc("yarnhub_owner_football_market_create",{p_fixture_id:$("#football-market-fixture").value,p_market_code:$("#football-market-code").value,p_market_label:$("#football-market-label").value.trim(),p_selections:selections,p_reason:reason.trim()});
+  if(error)throw error;$("#football-test-market-form").reset();footballControlMessage("Draft test market created with adjusted odds.");await loadFootballMarkets();
+ }catch(error){footballControlMessage(error.message||"Could not create test market.",true);}
+ finally{button.disabled=false;}
+});
+function renderFootballMarkets(rows){
+ const box=$("#football-test-markets");box.replaceChildren();
+ if(!rows?.length){box.append(make("p","owner-muted","No private test markets created yet."));return;}
+ rows.forEach(m=>{
+  const item=make("article","economy-member");item.append(make("strong","",m.fixture_label+" · "+m.market_label),make("small","",m.status.toUpperCase()+" · Manual test odds (not provider verified)"));
+  (m.selections||[]).forEach(s=>item.append(make("small","",s.selection_label+": provider test "+Number(s.provider_decimal_odds).toFixed(2)+" → offered "+Number(s.offered_decimal_odds).toFixed(2))));
+  const actions=make("div","economy-actions");
+  ["open","suspended","closed","draft"].forEach(status=>{
+   if(status===m.status)return;const button=make("button",status==="open"?"owner-primary":"owner-remove",status==="open"?"Open for private tests":status==="suspended"?"Suspend":"Set "+status);button.type="button";
+   button.addEventListener("click",async()=>{
+    const reason=window.prompt("Reason for changing market to "+status+":");if(reason===null)return;
+    if(reason.trim().length<3){footballControlMessage("Enter a reason of at least 3 characters.",true);return;}
+    button.disabled=true;const {error}=await supabase.rpc("yarnhub_owner_football_market_control",{p_market_id:m.id,p_status:status,p_reason:reason.trim()});button.disabled=false;
+    if(error){footballControlMessage(error.message,true);return;}footballControlMessage("Market updated: "+status+".");await loadFootballMarkets();
+   });actions.append(button);
+  });
+  item.append(actions);box.append(item);
+ });
+}
+async function loadFootballMarkets(){
+ const {data,error}=await supabase.rpc("yarnhub_owner_football_markets",{p_limit:150});
+ if(error){$("#football-test-markets").textContent="Could not load test markets: "+error.message;return;}
+ renderFootballMarkets(data||[]);
+}
+await Promise.all([loadFootballTestWallets(),loadFootballMarketCatalog(),refreshApprovedFixtureOptions(),loadFootballMarkets()]);
