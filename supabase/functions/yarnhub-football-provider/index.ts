@@ -23,6 +23,20 @@ function numeric(value: unknown): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+function normalizeSportmonksState(value: unknown): string {
+  const state = String(value ?? "").trim().toLowerCase().replace(/[^a-z]+/g, " ").trim();
+  if (/postpon/.test(state)) return "postponed";
+  if (/cancel|canceled/.test(state)) return "cancelled";
+  if (/abandon/.test(state)) return "abandoned";
+  if (/finish|full time|^ft$|after extra|after penalties/.test(state)) return "finished";
+  if (/penalt/.test(state)) return "penalties";
+  if (/extra time/.test(state)) return "extra_time";
+  if (/half time|halftime/.test(state)) return "half_time";
+  if (/1st half|first half|2nd half|second half|live|in play|inplay/.test(state)) return "live";
+  return "scheduled";
+}
+
+
 function mapSportmonksFixture(item: any) {
   const participants = Array.isArray(item?.participants) ? item.participants : [];
   const home = participants.find((p: any) =>
@@ -55,10 +69,10 @@ function mapSportmonksFixture(item: any) {
     away_team_name: text(away?.name) ?? text(away?.short_code) ?? null,
     starts_at: item?.starting_at_timestamp != null && numeric(item.starting_at_timestamp) !== null ? new Date(numeric(item.starting_at_timestamp)! * 1000).toISOString() : (text(item?.starting_at) ? new Date(String(item.starting_at).replace(" ", "T") + (String(item.starting_at).endsWith("Z") ? "" : "Z")).toISOString() : null),
     provider_state_id: numeric(item?.state_id),
-    match_status: stateName,
+    match_status: normalizeSportmonksState(stateName),
     home_score: numeric(homeScore),
     away_score: numeric(awayScore),
-    is_live: /live|in play|inplay|half time|extra time|penalty/i.test(stateLower),
+    is_live: ["live", "half_time", "extra_time", "penalties"].includes(normalizeSportmonksState(stateName)),
     provider_has_odds: Boolean(item?.has_odds),
     raw_data: item,
   };
