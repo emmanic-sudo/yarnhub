@@ -4,7 +4,9 @@ const names={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineapple",a
 const icons={chili:"🌶️",beet:"🫜",pumpkin:"🎃",pineapple:"🍍",apple:"🍎",orange:"🍊",grapes:"🍇",strawberry:"🍓",watermelon:"🍉"};
 const labels={water:"Water",fertilizer:"Fertilizer",boost:"Farm Boost"};
 const buttons={water:"water-button",fertilizer:"fertilizer-button",boost:"boost-button"};
-let boostCost=0;\nconst cooldownMs={water:5*60*1000,fertilizer:10*60*1000};\nlet cooldowns={};
+let boostCost=0;
+const cooldownMs={water:5*60*1000,fertilizer:10*60*1000};
+let cooldowns={};
 function requestKey(){if(crypto.randomUUID)return crypto.randomUUID();const a=new Uint8Array(16);crypto.getRandomValues(a);a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;const h=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);}
 let plotId=null,plot=null,state=null,poll=null,clock=null;
 function say(message,error=false){const el=$("#farm-action-message");el.textContent=message;el.classList.toggle("farm-error",error);}
@@ -20,7 +22,8 @@ function paint(){
  countdownBox.replaceChildren();
  if(!activeRows.length){const empty=document.createElement("p");empty.className="farm-muted";empty.textContent="No active crop action countdowns.";countdownBox.append(empty);}
  for(const a of activeRows){const row=document.createElement("div");row.className="farm-countdown-row";const name=document.createElement("strong");name.textContent=labels[a.action_type]||a.action_type;const time=document.createElement("span");const left=secondsLeft(a);time.textContent=left>0?durationText(left)+" remaining":"Finishing…";row.append(name,time);countdownBox.append(row);}
- const pct=Number(state.growth_progress||0);\n const now=Date.now();
+ const pct=Number(state.growth_progress||0);
+ const now=Date.now();
  const mature=!state.sold&&pct>=100;
  const firstCrop=!!state.first_crop_free;
  const tendCard=$("#tend-card"),harvestCard=$("#harvest-card"),telegramCard=$("#mature-telegram-card"),telegramLink=$("#send-mature-telegram");
@@ -39,7 +42,7 @@ function paint(){
  $("#growth-clock").textContent=pct.toFixed(pct%1?1:0)+"%";
  $("#growth-progress").style.width=pct+"%";
  $("#growth-percent").textContent=pct.toFixed(pct%1?1:0)+"% complete";
- $("#growth-state").textContent=pct>=100?"Growth complete! Your crop is moving to its separate harvest waiting stage.":"Keep tending your crop. Watering adds growth steadily from the moment it starts.";
+ $("#growth-state").textContent=pct>=100?"Growth complete! Your crop is moving to its separate harvest waiting stage.":"Water and Fertilizer add growth instantly when used. Farm Boost completes after 20 minutes.";
  const active={};for(const a of state.actions||[])active[a.action_type]=a;
   for(const action of ["water","fertilizer","boost"]){
   const button=$("#"+buttons[action]),status=$("#"+action+"-status"),running=active[action],left=running?secondsLeft(running):0;
@@ -50,13 +53,23 @@ function paint(){
    const wait= Math.max(0,Math.ceil((cooldownEnd-now)/1000));
    button.disabled=(action==="boost"&&boostCost<=0)||wait>0;
    button.textContent=wait>0?(labels[action]+" available in "+durationText(wait)):(action==="water"?"Water now (+10%)":action==="fertilizer"?"Fertilize now (+10%)":"Start Farm Boost");
-   status.textContent=wait>0?"Next use in "+durationText(wait):(action==="boost"?(boostCost>0?"Cost: "+fmt(boostCost)+" FP · +20% after 20 minutes":"Crop value unavailable"):"Instant +10% growth · Free");
+   status.textContent=wait>0?"Next use in "+durationText(wait):(action==="boost"?(boostCost>0?"Cost: "+fmt(boostCost)+" FP · +20% after 20 minutes":"Crop value unavailable"):action==="water"?"Instant +10% · Free · 5-minute reuse wait":"Instant +10% · Free · 10-minute reuse wait");
   }
  }
 }
 async function refresh(){
  const {data,error}=await supabase.rpc("yarnhub_get_plot_growth",{p_plot_id:plotId});
- if(error)throw error;syncState(data);paint();
+ if(error)throw error;
+ syncState(data);
+ const {data:recent,error:cooldownError}=await supabase.from("yarnhub_farm_plot_actions")
+  .select("action_type,started_at").eq("plot_id",plotId)
+  .in("action_type",["water","fertilizer"]).order("started_at",{ascending:false}).limit(20);
+ if(cooldownError)throw cooldownError;
+ cooldowns={};
+ for(const row of recent||[]){
+  if(!cooldowns[row.action_type])cooldowns[row.action_type]=row.started_at;
+ }
+ paint();
 }
 async function harvest(){
  const button=$("#harvest-button");button.disabled=true;say("");
