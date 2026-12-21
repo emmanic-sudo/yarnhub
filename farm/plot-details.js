@@ -12,7 +12,7 @@ function secondsLeft(action){return Math.max(0,Math.ceil((Number(action._seconds
 function syncState(data){state=data;const anchor=performance.now();for(const action of state.actions||[]){action._anchor=anchor;action._secondsLeft=Number(action.seconds_left??Math.max(0,Math.ceil((new Date(action.completes_at).getTime()-Date.now())/1000)));}state._harvestAnchor=anchor;state._harvestSeconds=Number(data.harvest_seconds_left??(data.harvest_ready_at?Math.max(0,Math.ceil((new Date(data.harvest_ready_at).getTime()-Date.now())/1000)):0));}
 function harvestSecondsLeft(){return state?Math.max(0,Math.ceil(state._harvestSeconds-(performance.now()-state._harvestAnchor)/1000)):0;}
 function fmt(value){return new Intl.NumberFormat("en-NG").format(Number(value||0));}
-function durationText(seconds){const m=Math.floor(seconds/60),s=seconds%60;return m+"m "+String(s).padStart(2,"0")+"s";}
+function durationText(seconds){if(seconds>=3600){const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;return h+"h "+String(m).padStart(2,"0")+"m "+String(s).padStart(2,"0")+"s";}if(seconds>=60){const m=Math.floor(seconds/60),s=seconds%60;return m+"m "+String(s).padStart(2,"0")+"s";}return seconds+"s";}
 function paint(){
  if(!state)return;
  const countdownBox=$("#active-countdowns");
@@ -22,7 +22,7 @@ function paint(){
  for(const a of activeRows){const row=document.createElement("div");row.className="farm-countdown-row";const name=document.createElement("strong");name.textContent=labels[a.action_type]||a.action_type;const time=document.createElement("span");const left=secondsLeft(a);time.textContent=left>0?durationText(left)+" remaining":"Finishing…";row.append(name,time);countdownBox.append(row);}
  const pct=Number(state.growth_progress||0);
  const harvestButton=$("#harvest-button"),harvestStage=$("#harvest-stage"),harvestCountdown=$("#harvest-countdown");
- if(state.sold){harvestStage.textContent="This crop has been harvested and moved to your Farm Inventory.";harvestCountdown.textContent="Your field is free to plant again. Selling opens after four hours in Farm Inventory.";harvestButton.hidden=true;}
+ if(state.sold){if(telegramCard)telegramCard.hidden=true;harvestStage.textContent="This crop has been harvested and moved to your Farm Inventory.";harvestCountdown.textContent="Your field is free to plant again. Selling opens after four hours in Farm Inventory.";harvestButton.hidden=true;}
  else if(pct<100){harvestStage.textContent="Your crop must reach 100% growth before its harvest waiting period begins.";harvestCountdown.textContent="Growth remaining: "+(100-pct)+"%.";harvestButton.hidden=true;}
  else {const left=harvestSecondsLeft();harvestStage.textContent="Growth complete! Your crop is now in its separate harvest waiting period.";harvestCountdown.textContent=left>0?"Harvest opens in "+durationText(left)+".":plot.crop_key==="chili"?"Ready to harvest, but the Chili Farm Point reward still needs confirmation.":"Your crop is ready to harvest and sell.";harvestButton.hidden=left>0;harvestButton.disabled=false;}
  $("#growth-clock").textContent=pct.toFixed(pct%1?1:0)+"%";
