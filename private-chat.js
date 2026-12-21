@@ -4,13 +4,33 @@ let user,peer,conversation,channel,typingTimer=null,remoteTypingTimer=null,prese
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials=s=>String(s||"Y").trim().slice(0,1).toUpperCase();
 const time=d=>new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit"}).format(new Date(d));
+
+function telegramCard(t){
+ const fp=n=>new Intl.NumberFormat().format(Number(n||0));
+ const state=t.status==="accepted"?"Accepted · "+fp(t.crop_reward_fp)+" FP credited":t.status==="rejected"?"Declined · sender fee refunded":t.status==="expired"?"Expired · sender fee refunded":"Awaiting response";
+ if(t.status==="pending"&&t.recipient_user_id===user.id)return '<section class="yh-telegram-action" style="margin-top:10px;padding:12px;border:1px solid #d9c9ed;border-radius:12px;background:#f7f1ff"><strong>Farm Telegram</strong><p>Accept to receive '+fp(t.crop_reward_fp)+' FP immediately. The sender keeps the crop in their farm.</p><small>Expires '+new Date(t.expires_at).toLocaleString()+'</small><div><button type="button" data-telegram-respond="'+t.id+'" data-accept="true">Accept</button> <button type="button" data-telegram-respond="'+t.id+'" data-accept="false">Decline</button></div></section>';
+ return '<section class="yh-telegram-action"><strong>Farm Telegram</strong><p>'+state+'</p></section>';
+}
+function bindTelegramActions(box,refresh){
+ box.querySelectorAll("[data-telegram-respond]").forEach(button=>button.addEventListener("click",async()=>{
+  const id=button.dataset.telegramRespond,accept=button.dataset.accept==="true",card=button.closest(".yh-telegram-action");
+  card?.querySelectorAll("button").forEach(b=>b.disabled=true);
+  try{const {data,error}=await supabase.rpc("yarnhub_respond_farm_telegram",{p_telegram_id:id,p_accept:accept});if(error)throw error;const result=Array.isArray(data)?data[0]:data;
+   if(result?.result_status==="accepted")alert("Accepted! "+new Intl.NumberFormat().format(Number(result.fp_transferred||0))+" FP has been added to your Farm balance.");
+   else if(result?.result_status==="rejected")alert("Telegram declined. The sender's 30% fee has been refunded.");
+   else alert("This Telegram has expired. The sender's fee has been refunded.");
+   await refresh();
+  }catch(error){alert(error.message||"Could not respond.");card?.querySelectorAll("button").forEach(b=>b.disabled=false);}
+ }));
+}
+
 function setStatus(value,online=false){$("#peer-presence").textContent=value;$("#peer-presence").classList.toggle("is-online",online);}
 function bottom(){const b=$("#chat-messages");b.scrollTop=b.scrollHeight;}
-function render(m){
+function render(m,telegram){
  const mine=m.sender_id===user.id,deleted=!!m.deleted_for_everyone_at;
- const body=esc(m.body||"").replace(/\n/g,"<br>");
+ const body=esc((m.body||"").replace(/\s*\[YH_FARM_TELEGRAM:[0-9a-f-]+\]/i,"")).replace(/\n/g,"<br>");
  const photo=m.signedUrl?'<a href="'+esc(m.signedUrl)+'" target="_blank" rel="noopener"><img class="yh-message-photo" src="'+esc(m.signedUrl)+'" alt="Shared photo"></a>':"";
- const content=deleted?'<em class="yh-deleted">This message was deleted.</em>':photo+(body?'<div>'+body+'</div>':"");
+ const content=deleted?'<em class="yh-deleted">This message was deleted.</em>':photo+(body?'<div>'+body+'</div>':"")+(telegram?telegramCard(telegram):"");
  const receipt=mine?(m.read_at?'<span class="yh-ticks is-seen" aria-label="Read">✓✓</span>':m.delivered_at?'<span class="yh-ticks is-delivered" aria-label="Delivered">✓✓</span>':'<span class="yh-ticks is-sent" aria-label="Sent">✓</span>'):"";
  return '<article class="yh-message '+(mine?"is-mine":"is-peer")+'"><div class="yh-bubble">'+content+'</div><div class="yh-message-meta"><time>'+time(m.created_at)+'</time>'+receipt+'<button type="button" class="yh-message-options" data-options="'+m.id+'" aria-label="Message options">•••</button></div></article>';
 }
@@ -38,9 +58,9 @@ async function loadMessages(){
   }
  }
  const output=[];
- for(const m of rows){if(m.image_path){const {data:signed}=await supabase.storage.from("inbox-media").createSignedUrl(m.image_path,3600);m.signedUrl=signed?.signedUrl||"";}output.push(render(m));}
+ for(const m of rows){if(m.image_path){const {data:signed}=await supabase.storage.from("inbox-media").createSignedUrl(m.image_path,3600);m.signedUrl=signed?.signedUrl||"";}const tid=(m.body||"").match(/\[YH_FARM_TELEGRAM:([0-9a-f-]+)\]/i)?.[1];output.push(render(m,telegramMap.get(tid)));}
  box.innerHTML=output.join("")||'<div class="yh-first-message"><span>✦</span><strong>Say hello!</strong><p>This is the beginning of your private conversation.</p></div>';
- box.querySelectorAll("[data-options]").forEach(b=>b.addEventListener("click",()=>messageOptions(b.dataset.options)));
+ box.querySelectorAll("[data-options]").forEach(b=>b.addEventListener("click",()=>messageOptions(b.dataset.options)));\n bindTelegramActions(box,loadMessages);
  if(wasBottom||!rows.length)bottom();
  loading=false;
 }
