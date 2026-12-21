@@ -22,17 +22,20 @@ function paint(){
  for(const a of activeRows){const row=document.createElement("div");row.className="farm-countdown-row";const name=document.createElement("strong");name.textContent=labels[a.action_type]||a.action_type;const time=document.createElement("span");const left=secondsLeft(a);time.textContent=left>0?durationText(left)+" remaining":"Finishing…";row.append(name,time);countdownBox.append(row);}
  const pct=Number(state.growth_progress||0);
  const mature=!state.sold&&pct>=100;
+ const firstCrop=!!state.first_crop_free;
  const tendCard=$("#tend-card"),harvestCard=$("#harvest-card"),telegramCard=$("#mature-telegram-card"),telegramLink=$("#send-mature-telegram");
  if(tendCard)tendCard.hidden=mature;
  // Harvest waiting countdown must remain visible at 100% growth; Telegram is optional.
  if(harvestCard)harvestCard.hidden=false;
- if(telegramCard)telegramCard.hidden=!mature;
+ if(telegramCard)telegramCard.hidden=!mature||firstCrop;
  if(telegramLink)telegramLink.href="send-telegram.html?plot="+encodeURIComponent(plotId);
  countdownBox.hidden=mature;
  const harvestButton=$("#harvest-button"),harvestStage=$("#harvest-stage"),harvestCountdown=$("#harvest-countdown");
- if(state.sold){harvestStage.textContent="This crop has been harvested and moved to your Farm Inventory.";harvestCountdown.textContent="Your field is free to plant again. Selling opens after four hours in Farm Inventory.";harvestButton.hidden=true;}
+ if(state.sold_immediately){harvestStage.textContent="Your free first crop has been sold immediately.";harvestCountdown.textContent="Your first-crop exception has been used. Your next crop follows the normal harvest rules.";harvestButton.hidden=true;}
+ else if(state.sold){harvestStage.textContent="This crop has been harvested and moved to your Farm Inventory.";harvestCountdown.textContent="Your field is free to plant again. Selling opens after four hours in Farm Inventory.";harvestButton.hidden=true;}
  else if(pct<100){harvestStage.textContent="Your crop must reach 100% growth before its harvest waiting period begins.";harvestCountdown.textContent="Growth remaining: "+(100-pct)+"%.";harvestButton.hidden=true;}
- else {const left=harvestSecondsLeft();harvestStage.textContent="Growth complete! Your crop is now in its separate harvest waiting period.";harvestCountdown.textContent=left>0?"Harvest opens in "+durationText(left)+".":plot.crop_key==="chili"?"Ready to harvest, but the Chili Farm Point reward still needs confirmation.":"Your crop is ready to harvest and sell.";harvestButton.hidden=left>0;harvestButton.disabled=false;}
+ else if(firstCrop){harvestStage.textContent="Your free first crop has reached 100% growth.";harvestCountdown.textContent="No waiting period. Sell your first crop now.";harvestButton.textContent="Sell First Crop Now";harvestButton.hidden=false;harvestButton.disabled=false;}
+ else {const left=harvestSecondsLeft();harvestStage.textContent="Growth complete! Your crop is now in its separate harvest waiting period.";harvestCountdown.textContent=left>0?"Harvest opens in "+durationText(left)+".":"Your crop is ready to harvest.";harvestButton.textContent="Harvest Crop";harvestButton.hidden=left>0;harvestButton.disabled=false;}
  $("#growth-clock").textContent=pct.toFixed(pct%1?1:0)+"%";
  $("#growth-progress").style.width=pct+"%";
  $("#growth-percent").textContent=pct.toFixed(pct%1?1:0)+"% complete";
@@ -55,9 +58,14 @@ async function harvest(){
  try{
   const {data,error}=await supabase.rpc("yarnhub_harvest_crop",{p_plot_id:plotId});
   if(error)throw error;
-  state.sold=true;state.growth_progress=0;plot.crop_key=null;paint();
-  $("#harvest-message").textContent="Harvest saved to your Farm Inventory. It will be available to sell four hours after harvest. You can plant another crop now.";
-  say("Harvest completed. Your field is free.");
+  state.sold=true;state.sold_immediately=!!data.sold_immediately;state.first_crop_free=false;state.growth_progress=0;plot.crop_key=null;paint();
+  if(data.sold_immediately){
+   $("#harvest-message").textContent="Your first crop was sold immediately: +"+fmt(data.farm_points_awarded)+" FP. You can plant another crop now.";
+   say("First crop sold immediately. Your field is free.");
+  }else{
+   $("#harvest-message").textContent="Harvest saved to your Farm Inventory. It will be available to sell four hours after harvest. You can plant another crop now.";
+   say("Harvest completed. Your field is free.");
+  }
   if(poll)clearInterval(poll);if(clock)clearInterval(clock);
   for(const action of ["water","fertilizer"]){const b=$("#"+buttons[action]);b.disabled=true;b.textContent="Harvested";}
  }catch(e){say(e.message||"Could not harvest this crop.",true);button.disabled=false;await refresh().catch(()=>{});}
