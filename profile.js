@@ -279,11 +279,12 @@ async function loadFarmAchievements(){
  });
 }
 async function loadCounts(){
- const [topics,replies,interactions,views]=await Promise.all([
+ const [topics,replies,interactions,views,guestbook]=await Promise.all([
   supabase.from("forum_topics").select("id",{count:"exact",head:true}).eq("author_id",member.id),
   supabase.from("forum_replies").select("id",{count:"exact",head:true}).eq("author_id",member.id),
   supabase.rpc("yarnhub_get_profile_interaction_counts",{p_username:member.username}),
-  supabase.rpc("yarnhub_get_profile_view_count",{p_username:member.username})
+  supabase.rpc("yarnhub_get_profile_view_count",{p_username:member.username}),
+  supabase.from("profile_guestbook").select("id",{count:"exact",head:true}).eq("profile_user_id",member.id)
  ]);
  $("#stat-topics").textContent=topics.count??"—";
  $("#stat-replies").textContent=replies.count??"—";
@@ -291,6 +292,9 @@ async function loadCounts(){
  $("#stat-likes").textContent=interactions.error?"—":(interactions.data?.likes??0);
  $("#stat-love").textContent=interactions.error?"—":(interactions.data?.love??0);
  $("#stat-views").textContent=views.error?"—":(views.data??0);
+ $("#yh-profile-likes").textContent=interactions.error?"—":Number(interactions.data?.likes??0).toLocaleString("en-NG");
+ $("#yh-profile-love").textContent=interactions.error?"—":Number(interactions.data?.love??0).toLocaleString("en-NG");
+ $("#yh-profile-guestbook-count").textContent=guestbook.error?"—":Number(guestbook.count??0).toLocaleString("en-NG");
  $("#profile-friends-count").textContent=profileAccess.friend_count??0;
  $("#profile-followers-count").textContent=profileAccess.follower_count??0;
  $("#profile-following-count").textContent=profileAccess.following_count??0;
