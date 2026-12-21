@@ -21,8 +21,15 @@ function paint(){
  if(!activeRows.length){const empty=document.createElement("p");empty.className="farm-muted";empty.textContent="No active countdowns. Start watering, fertilizer or boost to begin.";countdownBox.append(empty);}
  for(const a of activeRows){const row=document.createElement("div");row.className="farm-countdown-row";const name=document.createElement("strong");name.textContent=labels[a.action_type]||a.action_type;const time=document.createElement("span");const left=secondsLeft(a);time.textContent=left>0?durationText(left)+" remaining":"Finishing…";row.append(name,time);countdownBox.append(row);}
  const pct=Number(state.growth_progress||0);
+ const mature=!state.sold&&pct>=100;
+ const tendCard=$("#tend-card"),harvestCard=$("#harvest-card"),telegramCard=$("#mature-telegram-card"),telegramLink=$("#send-mature-telegram");
+ if(tendCard)tendCard.hidden=mature;
+ if(harvestCard)harvestCard.hidden=mature;
+ if(telegramCard)telegramCard.hidden=!mature;
+ if(telegramLink)telegramLink.href="send-telegram.html?plot="+encodeURIComponent(plotId);
+ countdownBox.hidden=mature;
  const harvestButton=$("#harvest-button"),harvestStage=$("#harvest-stage"),harvestCountdown=$("#harvest-countdown");
- if(state.sold){if(telegramCard)telegramCard.hidden=true;harvestStage.textContent="This crop has been harvested and moved to your Farm Inventory.";harvestCountdown.textContent="Your field is free to plant again. Selling opens after four hours in Farm Inventory.";harvestButton.hidden=true;}
+ if(state.sold){harvestStage.textContent="This crop has been harvested and moved to your Farm Inventory.";harvestCountdown.textContent="Your field is free to plant again. Selling opens after four hours in Farm Inventory.";harvestButton.hidden=true;}
  else if(pct<100){harvestStage.textContent="Your crop must reach 100% growth before its harvest waiting period begins.";harvestCountdown.textContent="Growth remaining: "+(100-pct)+"%.";harvestButton.hidden=true;}
  else {const left=harvestSecondsLeft();harvestStage.textContent="Growth complete! Your crop is now in its separate harvest waiting period.";harvestCountdown.textContent=left>0?"Harvest opens in "+durationText(left)+".":plot.crop_key==="chili"?"Ready to harvest, but the Chili Farm Point reward still needs confirmation.":"Your crop is ready to harvest and sell.";harvestButton.hidden=left>0;harvestButton.disabled=false;}
  $("#growth-clock").textContent=pct.toFixed(pct%1?1:0)+"%";
