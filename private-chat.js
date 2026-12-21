@@ -39,7 +39,7 @@ async function loadMessages(){
  const box=$("#chat-messages"),wasBottom=box.scrollHeight-box.scrollTop-box.clientHeight<110;
  const {data,error}=await supabase.from("messages").select("id,sender_id,body,image_path,created_at,read_at,delivered_at,deleted_for_everyone_at").eq("conversation_id",conversation.id).order("created_at",{ascending:true}).limit(200);
  if(error){box.innerHTML='<p class="yh-chat-error">Could not load messages. '+esc(error.message)+'</p>';loading=false;return;}
- const rows=data||[];
+ const rows=(data||[]).filter(m=>!/\\[YH_FARM_TELEGRAM:[0-9a-f-]+\\]/i.test(m.body||""));
  const telegramIds=rows.map(m=>(m.body||"").match(/\[YH_FARM_TELEGRAM:([0-9a-f-]+)\]/i)?.[1]).filter(Boolean);
  const telegramMap=new Map();
  let telegramVillage="";
