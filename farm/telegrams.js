@@ -36,19 +36,16 @@ function card(t,otherLabel,isInbox){
 async function load(){
  const {data:{session},error:se}=await supabase.auth.getSession();if(se)throw se;if(!session){location.replace("../index.html");return;}
  const {error:xe}=await supabase.rpc("yarnhub_expire_farm_telegrams");if(xe)throw xe;
- const {data:rows,error}=await supabase.from("yarnhub_farm_telegrams").select("id,sender_user_id,recipient_user_id,sender_farm_id,plot_id,crop_key,fp_amount,crop_reward_fp,status,created_at,expires_at").or("sender_user_id.eq."+session.user.id+",recipient_user_id.eq."+session.user.id).order("created_at",{ascending:false});if(error)throw error;
+ const {data:rows,error}=await supabase.from("yarnhub_farm_telegrams").select("id,sender_user_id,recipient_user_id,sender_farm_id,sender_farm_name_snapshot,plot_id,crop_key,fp_amount,crop_reward_fp,status,created_at,expires_at").or("sender_user_id.eq."+session.user.id+",recipient_user_id.eq."+session.user.id).order("created_at",{ascending:false});if(error)throw error;
  const incoming=(rows||[]).filter(t=>t.recipient_user_id===session.user.id),outgoing=(rows||[]).filter(t=>t.sender_user_id===session.user.id);
  const recipientIds=[...new Set(outgoing.map(t=>t.recipient_user_id))];
  const {data:profiles,error:pe}=recipientIds.length?await supabase.from("profiles").select("id,display_name,username").in("id",recipientIds):{data:[],error:null};if(pe)throw pe;
  const byId=new Map((profiles||[]).map(p=>[p.id,p.display_name||p.username||"YarnHub member"]));
- const senderFarmIds=[...new Set(incoming.map(t=>t.sender_farm_id).filter(Boolean))];
- const {data:farms,error:fe}=senderFarmIds.length?await supabase.from("yarnhub_farms").select("id,farm_name").in("id",senderFarmIds):{data:[],error:null};if(fe)throw fe;
- const farmNames=new Map((farms||[]).map(f=>[f.id,f.farm_name||"Farm"]));
  const plotIds=[...new Set(outgoing.map(t=>t.plot_id).filter(Boolean))],plotTimes=new Map();
  if(plotIds.length){const {data:plots,error:ple}=await supabase.from("yarnhub_farm_plots").select("id,harvest_ready_at").in("id",plotIds);if(ple)throw ple;(plots||[]).forEach(p=>plotTimes.set(p.id,p.harvest_ready_at));}
  const inbox=$("#telegram-inbox"),outbox=$("#telegram-outbox");inbox.replaceChildren();outbox.replaceChildren();
  if(!incoming.length)inbox.textContent="No Telegrams received yet.";if(!outgoing.length)outbox.textContent="You have not sent a Telegram yet.";
- incoming.forEach(t=>inbox.append(card(t,farmNames.get(t.sender_farm_id)||"Farm",true)));
+ incoming.forEach(t=>inbox.append(card(t,t.sender_farm_name_snapshot||"Farm",true)));
  outgoing.forEach(t=>{t.harvest_ready_at=plotTimes.get(t.plot_id);outbox.append(card(t,byId.get(t.recipient_user_id),false));});
  updateExpiryCountdowns();if(expiryClock)clearInterval(expiryClock);expiryClock=setInterval(updateExpiryCountdowns,1000);
 }
