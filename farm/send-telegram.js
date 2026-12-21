@@ -40,6 +40,7 @@ async function loadFarm(){
  const used=new Set((sent||[]).map(t=>t.plot_id+"|"+t.crop_planted_at));
  readyCrops=(plots||[]).filter(p=>!used.has(p.id+"|"+p.planted_at));
  readyCrops.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=(cropIcons[p.crop_key]||"🌱")+" "+(cropNames[p.crop_key]||p.crop_key)+" · Plot "+p.plot_number+" · 30% fee: "+fmt(fee(p.crop_key))+" FP";select.append(o)});
+ const requestedPlot=new URLSearchParams(location.search).get("plot");if(requestedPlot&&readyCrops.some(p=>p.id===requestedPlot))select.value=requestedPlot;
  if(!readyCrops.length)$("#telegram-send-hint").textContent="No eligible crops. A crop must reach 100% growth, and each crop cycle can send only one Telegram.";
  select.addEventListener("change",syncButton);syncButton();
 }
