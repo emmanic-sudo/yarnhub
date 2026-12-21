@@ -65,7 +65,8 @@ async function loadMessages(){
  for(const m of rows){if(m.image_path){const {data:signed}=await supabase.storage.from("inbox-media").createSignedUrl(m.image_path,3600);m.signedUrl=signed?.signedUrl||"";}const tid=(m.body||"").match(/\[YH_FARM_TELEGRAM:([0-9a-f-]+)\]/i)?.[1];output.push(render(m,telegramMap.get(tid)));}
  box.innerHTML=output.join("")||'<div class="yh-first-message"><span>✦</span><strong>Say hello!</strong><p>This is the beginning of your private conversation.</p></div>';
  if(telegramIds.length){$("#peer-name").textContent="YH Farm System";$("#peer-name").style.color="";$("#peer-avatar").textContent="Y";$("#peer-avatar").style.backgroundImage="";$("#peer-avatar").classList.remove("has-photo");$("#peer-presence").textContent="From "+(telegramVillage||"Farm Village");$("#chat-start-label").textContent="FARM SYSTEM NOTICE";document.title="YH Farm System · YarnHub";}
- box.querySelectorAll("[data-options]").forEach(b=>b.addEventListener("click",()=>messageOptions(b.dataset.options)));\n bindTelegramActions(box,loadMessages);
+ box.querySelectorAll("[data-options]").forEach(b=>b.addEventListener("click",()=>messageOptions(b.dataset.options)));
+ bindTelegramActions(box,loadMessages);
  if(wasBottom||!rows.length)bottom();
  loading=false;
 }
