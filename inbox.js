@@ -6,6 +6,26 @@ async function loadNicknameColors(ids){if(!ids?.length)return;const {data,error}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials=s=>String(s||"?").slice(0,1).toUpperCase();
 const fmt=d=>new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",day:"numeric",month:"short"}).format(new Date(d));
+
+function telegramCard(t){
+ const fp=n=>new Intl.NumberFormat().format(Number(n||0));
+ const state=t.status==="accepted"?"Accepted · "+fp(t.crop_reward_fp)+" FP credited":t.status==="rejected"?"Declined · sender fee refunded":t.status==="expired"?"Expired · sender fee refunded":"Awaiting response";
+ if(t.status==="pending"&&t.recipient_user_id===user.id)return '<section class="yh-telegram-action" style="margin-top:10px;padding:12px;border:1px solid #d9c9ed;border-radius:12px;background:#f7f1ff"><strong>Farm Telegram</strong><p>Accept to receive '+fp(t.crop_reward_fp)+' FP immediately. The sender keeps the crop in their farm.</p><small>Expires '+new Date(t.expires_at).toLocaleString()+'</small><div><button type="button" data-telegram-respond="'+t.id+'" data-accept="true">Accept</button> <button type="button" data-telegram-respond="'+t.id+'" data-accept="false">Decline</button></div></section>';
+ return '<section class="yh-telegram-action"><strong>Farm Telegram</strong><p>'+state+'</p></section>';
+}
+function bindTelegramActions(box,refresh){
+ box.querySelectorAll("[data-telegram-respond]").forEach(button=>button.addEventListener("click",async()=>{
+  const id=button.dataset.telegramRespond,accept=button.dataset.accept==="true",card=button.closest(".yh-telegram-action");
+  card?.querySelectorAll("button").forEach(b=>b.disabled=true);
+  try{const {data,error}=await supabase.rpc("yarnhub_respond_farm_telegram",{p_telegram_id:id,p_accept:accept});if(error)throw error;const result=Array.isArray(data)?data[0]:data;
+   if(result?.result_status==="accepted")alert("Accepted! "+new Intl.NumberFormat().format(Number(result.fp_transferred||0))+" FP has been added to your Farm balance.");
+   else if(result?.result_status==="rejected")alert("Telegram declined. The sender's 30% fee has been refunded.");
+   else alert("This Telegram has expired. The sender's fee has been refunded.");
+   await refresh();
+  }catch(error){alert(error.message||"Could not respond.");card?.querySelectorAll("button").forEach(b=>b.disabled=false);}
+ }));
+}
+
 function lastSeen(value){if(!value)return "Offline";const seconds=Math.max(0,Math.floor((Date.now()-new Date(value).getTime())/1000));if(seconds<60)return "Last seen just now";if(seconds<3600)return "Last seen "+Math.floor(seconds/60)+"m ago";if(seconds<86400)return "Last seen "+Math.floor(seconds/3600)+"h ago";return "Last seen "+Math.floor(seconds/86400)+"d ago";}
 async function refreshPresence(ids){if(!ids?.length)return;const {data,error}=await supabase.rpc("yarnhub_get_member_presence",{p_user_ids:ids});if(error){console.warn("Inbox presence:",error.message);return;}presenceByUser=new Map((data||[]).map(row=>[row.user_id,row]));renderList();}
 let conversationLoadVersion=0;
@@ -72,15 +92,19 @@ async function openConversation(id){
 async function loadMessages(){
  if(!active)return;const {data,error}=await supabase.from("messages").select("id,sender_id,body,image_path,created_at,read_at,delivered_at,deleted_for_everyone_at").eq("conversation_id",active.id).order("created_at",{ascending:true}).limit(150);
  if(error){chatMessages.innerHTML='<p class="inbox-empty">Could not load messages.</p>';return;}
- const rows=data||[],incoming=rows.filter(m=>m.sender_id!==user.id&&!m.read_at);
+ const rows=data||[];
+ const telegramIds=rows.map(m=>(m.body||"").match(/\[YH_FARM_TELEGRAM:([0-9a-f-]+)\]/i)?.[1]).filter(Boolean);
+ const telegramMap=new Map();
+ if(telegramIds.length){const {data:ts,error:te}=await supabase.from("yarnhub_farm_telegrams").select("id,sender_user_id,recipient_user_id,crop_key,crop_reward_fp,status,expires_at").in("id",telegramIds);if(!te)(ts||[]).forEach(t=>telegramMap.set(t.id,t));}
+ const incoming=rows.filter(m=>m.sender_id!==user.id&&!m.read_at);
  if(incoming.length)await supabase.from("messages").update({read_at:new Date().toISOString(),delivered_at:new Date().toISOString()}).in("id",incoming.map(m=>m.id));
  const html=[];
- for(const m of rows){const mine=m.sender_id===user.id;let body=esc(m.body).replace(/\n/g,"<br>"),photo="";
+ for(const m of rows){const mine=m.sender_id===user.id;const tid=(m.body||"").match(/\[YH_FARM_TELEGRAM:([0-9a-f-]+)\]/i)?.[1];let body=esc((m.body||"").replace(/\s*\[YH_FARM_TELEGRAM:[0-9a-f-]+\]/i,"")).replace(/\n/g,"<br>"),photo="";
  if(m.image_path){const {data:signed}=await supabase.storage.from("inbox-media").createSignedUrl(m.image_path,3600);if(signed?.signedUrl)photo='<img class="message-photo" src="'+esc(signed.signedUrl)+'" alt="Shared image">';}
- const content=m.deleted_for_everyone_at?'<em>This message was deleted.</em>':photo+'<div>'+body+'</div>';
+ const content=m.deleted_for_everyone_at?'<em>This message was deleted.</em>':photo+'<div>'+body+'</div>'+(telegramMap.has(tid)?telegramCard(telegramMap.get(tid)):"");
  html.push('<article class="message '+(mine?"mine":"theirs")+'"><div class="message-bubble">'+content+'</div><div class="message-meta">'+fmt(m.created_at)+' '+(mine&&!m.deleted_for_everyone_at?"· "+(m.read_at?"Seen":m.delivered_at?"Delivered":"Sent"):"")+' <button class="message-menu" data-message="'+m.id+'" aria-label="Message options">•••</button></div></article>');
  }
- chatMessages.innerHTML=html.join("")||'<p class="inbox-empty">No messages yet. Send the first hello!</p>';chatMessages.scrollTop=chatMessages.scrollHeight;chatMessages.querySelectorAll("[data-message]").forEach(b=>b.addEventListener("click",()=>messageOptions(b.dataset.message)));await loadConversations();
+ chatMessages.innerHTML=html.join("")||'<p class="inbox-empty">No messages yet. Send the first hello!</p>';chatMessages.scrollTop=chatMessages.scrollHeight;chatMessages.querySelectorAll("[data-message]").forEach(b=>b.addEventListener("click",()=>messageOptions(b.dataset.message)));bindTelegramActions(chatMessages,loadMessages);await loadConversations();
 }
 async function messageOptions(id){
  const {data:msg}=await supabase.from("messages").select("id,conversation_id,sender_id,body,image_path,deleted_for_everyone_at").eq("id",id).maybeSingle();if(!msg)return;
