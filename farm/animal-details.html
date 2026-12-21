@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#26143D"><title>Animal Purchase — YarnHub Farm</title>
+<link rel="stylesheet" href="farm.css?v=14">
+</head>
+<body>
+<div class="farm-shell">
+<header class="farm-header">
+<a class="farm-brand" href="index.html">Yarn<span>Hub</span> Farm</a>
+<p>Choose carefully. Raise well. Grow your Farm.</p>
+<nav class="farm-nav">
+<a href="index.html">Farm Home</a><a href="my-farm.html">My Farm</a><a href="animals.html" aria-current="page">Animal Farm</a><a href="animal-inventory.html">Product Store</a>
+</nav>
+</header>
+<main class="farm-main">
+<section class="farm-hero animal-purchase-hero">
+<p class="farm-kicker">ANIMAL SHOP · SECURE PURCHASE</p><h1 id="purchase-title">Animal details</h1><p id="purchase-subtitle">Review the details before adding an animal to your farm.</p>
+</section>
+<section class="farm-card animal-purchase-card">
+<div id="purchase-message" class="farm-message" role="status" aria-live="polite"></div>
+<div id="purchase-content"><p class="farm-muted">Loading animal details…</p></div>
+</section>
+<section class="farm-card">
+<h2>Before you purchase</h2>
+<ul class="animal-purchase-rules">
+<li>You can own only one animal at a time.</li>
+<li>The animal must be unlocked at your current Farm Level.</li>
+<li>The purchase price is deducted from your available FP balance.</li>
+<li>Review the animal and price before pressing the purchase button.</li>
+</ul>
+</section>
+</main>
+<footer class="farm-footer"><a href="animals.html">← Back to Animal Shop</a></footer>
+</div>
+<script type="module" src="animal-details.js?v=1"></script>
+</body></html>
