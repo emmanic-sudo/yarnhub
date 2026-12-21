@@ -7,7 +7,7 @@ const time=d=>new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit"
 
 function telegramCard(t){
  const fp=n=>new Intl.NumberFormat().format(Number(n||0));
- const state=t.status==="accepted"?"Accepted · "+fp(t.crop_reward_fp)+" FP credited":t.status==="rejected"?"Declined · sender fee refunded":t.status==="expired"?"Expired · sender fee refunded":"Awaiting response";
+ const state=t.status==="accepted"?"Accepted · "+fp(t.crop_reward_fp)+" FP credited":t.status==="rejected"?"Declined · sender fee refunded":t.status==="expired"?"Expired · sender fee refunded":t.status==="cancelled"?"Cancelled by sender · fee refunded":"Awaiting response";
  if(t.status==="pending"&&t.recipient_user_id===user.id)return '<section class="yh-telegram-action" style="margin-top:10px;padding:12px;border:1px solid #d9c9ed;border-radius:12px;background:#f7f1ff"><strong>Farm Telegram</strong><p>Accept to receive '+fp(t.crop_reward_fp)+' FP immediately. The sender keeps the crop in their farm.</p><small>Expires '+new Date(t.expires_at).toLocaleString()+'</small><div><button type="button" data-telegram-respond="'+t.id+'" data-accept="true">Accept</button> <button type="button" data-telegram-respond="'+t.id+'" data-accept="false">Decline</button></div></section>';
  return '<section class="yh-telegram-action"><strong>Farm Telegram</strong><p>'+state+'</p></section>';
 }
