@@ -4,7 +4,7 @@ const cropNames={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineappl
 const cropIcons={chili:"🌶️",beet:"🫜",pumpkin:"🎃",pineapple:"🍍",apple:"🍎",orange:"🍊",grapes:"🍇",strawberry:"🍓",watermelon:"🍉"};
 let userId=null,farm=null,readyCrops=[],catalog=new Map(),candidate=null,picking=false;
 function say(message,error=false){const el=$("#telegram-message");el.textContent=message;el.classList.toggle("farm-error",error);}
-function fee(crop){return Math.ceil(Number(catalog.get(crop)?.harvest_reward_fp||0)*0.30);}
+function fee(crop){return 300;}
 function syncButton(){const p=readyCrops.find(x=>x.id===$("#telegram-plot").value),cost=p?fee(p.crop_key):0;$("#telegram-cost").textContent=p?fmt(cost)+" FP":"—";$("#telegram-crop").textContent=p?(cropNames[p.crop_key]||p.crop_key):"—";$("#telegram-send-button").disabled=!(candidate&&p&&farm&&Number(farm.available_fp)>=cost);}
 function renderCandidate(member){
  candidate=member||null;const host=$("#telegram-recipient");host.replaceChildren();
