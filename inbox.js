@@ -60,7 +60,7 @@ async function loadConversations(){
  if(messageTask.status==="fulfilled"&&!messageTask.value.error){
   ms=messageTask.value.data||[];
   const lastBy={},unreadBy={};
-  ms.forEach(m=>{if(!lastBy[m.conversation_id])lastBy[m.conversation_id]=m;if(m.sender_id!==user.id&&!m.read_at)unreadBy[m.conversation_id]=(unreadBy[m.conversation_id]||0)+1;});
+  ms.forEach(m=>{if(/\[YH_FARM_TELEGRAM:[0-9a-f-]+\]/i.test(m.body||""))return;if(!lastBy[m.conversation_id])lastBy[m.conversation_id]=m;if(m.sender_id!==user.id&&!m.read_at)unreadBy[m.conversation_id]=(unreadBy[m.conversation_id]||0)+1;});
   conversations=conversations.map(c=>({...c,last:lastBy[c.id]||null,unread:unreadBy[c.id]||0}));
   const total=Object.values(unreadBy).reduce((a,b)=>a+b,0);
   document.title=total?"("+total+") Inbox — YarnHub":"Inbox — YarnHub";
@@ -79,9 +79,9 @@ async function loadConversations(){
 }
 function renderList(){
  const q=search.value.trim().toLowerCase();
- const rows=conversations.filter(c=>{const p=profiles.get(c.otherId)||{},name=(p.display_name||p.username||"Member").toLowerCase();return (!q||name.includes(q)||String(p.username||"").includes(q))&&(filter==="all"||(filter==="unread"&&c.unread>0)||(filter==="sent"&&c.last?.sender_id===user.id));});
+ const rows=conversations.filter(c=>{if(!c.last)return false;const p=profiles.get(c.otherId)||{},name=(p.display_name||p.username||"Member").toLowerCase();return (!q||name.includes(q)||String(p.username||"").includes(q))&&(filter==="all"||(filter==="unread"&&c.unread>0)||(filter==="sent"&&c.last?.sender_id===user.id));});
  if(!rows.length){list.innerHTML='<p class="inbox-empty">No conversations here yet. Start a new message to say hello.</p>';return;}
- list.innerHTML=rows.map(c=>{const p=profiles.get(c.otherId)||{},isTelegram=/\[YH_FARM_TELEGRAM:[0-9a-f-]+\]/i.test(c.last?.body||""),name=isTelegram?"YH Farm System":(p.display_name||p.username||"YarnHub member"),preview=c.last?.deleted_for_everyone_at?"This message was deleted":isTelegram?"Farm Telegram notification":(c.last?.body||"Photo");const presence=presenceByUser.get(c.otherId),online=presence?.is_online===true;const presenceText=online?"Online":lastSeen(presence?.last_seen_at);return '<button class="conversation-row '+(active?.id===c.id?"selected":"")+'" data-id="'+c.id+'"><span class="avatar-circle">'+esc(initials(name))+'</span><span class="conversation-meta"><strong'+(nicknameColors.has(c.otherId)?' style="color:'+esc(nicknameColors.get(c.otherId))+'"':'')+'>'+esc(name)+'</strong><small>'+esc(preview)+'</small><small class="inbox-presence '+(online?"is-online":"")+'"><i></i>'+esc(presenceText)+'</small></span><span class="conversation-side">'+(c.unread?'<b class="unread-pill">'+c.unread+'</b>':"")+'<small>'+(c.last?fmt(c.last.created_at):"")+'</small></span></button>';}).join("");
+ list.innerHTML=rows.map(c=>{const p=profiles.get(c.otherId)||{},name=p.display_name||p.username||"YarnHub member",preview=c.last?.deleted_for_everyone_at?"This message was deleted":(c.last?.body||"Photo");const presence=presenceByUser.get(c.otherId),online=presence?.is_online===true;const presenceText=online?"Online":lastSeen(presence?.last_seen_at);return '<button class="conversation-row '+(active?.id===c.id?"selected":"")+'" data-id="'+c.id+'"><span class="avatar-circle">'+esc(initials(name))+'</span><span class="conversation-meta"><strong'+(nicknameColors.has(c.otherId)?' style="color:'+esc(nicknameColors.get(c.otherId))+'"':'')+'>'+esc(name)+'</strong><small>'+esc(preview)+'</small><small class="inbox-presence '+(online?"is-online":"")+'"><i></i>'+esc(presenceText)+'</small></span><span class="conversation-side">'+(c.unread?'<b class="unread-pill">'+c.unread+'</b>':"")+'<small>'+(c.last?fmt(c.last.created_at):"")+'</small></span></button>';}).join("");
  list.querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>{location.href="private-chat.html?id="+encodeURIComponent(b.dataset.id);}));
 }
 async function openConversation(id){
@@ -92,8 +92,8 @@ async function openConversation(id){
 async function loadMessages(){
  if(!active)return;const {data,error}=await supabase.from("messages").select("id,sender_id,body,image_path,created_at,read_at,delivered_at,deleted_for_everyone_at").eq("conversation_id",active.id).order("created_at",{ascending:true}).limit(150);
  if(error){chatMessages.innerHTML='<p class="inbox-empty">Could not load messages.</p>';return;}
- const rows=data||[];
- const telegramIds=rows.map(m=>(m.body||"").match(/\[YH_FARM_TELEGRAM:([0-9a-f-]+)\]/i)?.[1]).filter(Boolean);
+ const rows=(data||[]).filter(m=>!/\[YH_FARM_TELEGRAM:[0-9a-f-]+\]/i.test(m.body||""));
+ const telegramIds=[];
  const telegramMap=new Map();
  if(telegramIds.length){const {data:ts,error:te}=await supabase.from("yarnhub_farm_telegrams").select("id,sender_user_id,recipient_user_id,crop_key,crop_reward_fp,status,expires_at").in("id",telegramIds);if(!te)(ts||[]).forEach(t=>telegramMap.set(t.id,t));}
  const incoming=rows.filter(m=>m.sender_id!==user.id&&!m.read_at);
