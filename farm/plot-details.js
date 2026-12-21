@@ -63,7 +63,7 @@ async function refresh(){
  syncState(data);
  const {data:recent,error:cooldownError}=await supabase.from("yarnhub_farm_plot_actions")
   .select("action_type,started_at").eq("plot_id",plotId)
-  .in("action_type",["water","fertilizer"]).order("started_at",{ascending:false}).limit(20);
+  .in("action_type",["water","fertilizer"]).gte("started_at",plot.planted_at).order("started_at",{ascending:false}).limit(20);
  if(cooldownError)throw cooldownError;
  cooldowns={};
  for(const row of recent||[]){
@@ -92,7 +92,7 @@ async function start(action){
  const button=$("#"+buttons[action]);button.disabled=true;say("");
  try{
   const {data,error}=await supabase.rpc("yarnhub_start_plot_action",{p_plot_id:plotId,p_action_type:action});
-  if(error)throw error;syncState(data);paint();
+  if(error)throw error;if(action==="water"||action==="fertilizer")cooldowns[action]=new Date().toISOString();syncState(data);paint();
   say(action==="water"?"Water applied: +10% instantly. You can water again after 5 minutes.":action==="fertilizer"?"Fertilizer applied: +10% instantly. You can fertilize again after 10 minutes.":"Farm Boost started. +20% growth will be added when its 20-minute countdown finishes.");
  }catch(e){say(e.message||"Could not start this action.",true);await refresh().catch(()=>{});}
 }
