@@ -28,7 +28,7 @@ async function sendTelegram(e){
  try{
   const {data,error}=await supabase.rpc("yarnhub_send_farm_telegram",{p_plot_id:p.id});if(error)throw error;
   const r=Array.isArray(data)?data[0]:data;
-  say("Telegram sent! YarnHub randomly selected "+(r?.recipient_display_name||"a member")+". "+fmt(r?.fp_cost||cost)+" FP (30% of crop value) deducted. They have 24 hours to accept or decline. Your crop stays with you until they accept.");
+  say("Telegram sent! YarnHub randomly selected "+(r?.recipient_display_name||"a member")+". "+fmt(r?.fp_cost||cost)+" FP (30% of crop value) deducted. They have 24 hours to accept or decline. Your crop stays in your farm; when they accept, they receive its full FP value immediately and your remaining harvest wait is reduced by 50%.");
   await load();
  }catch(err){say(err.message||"Could not send your Telegram.",true);await load().catch(()=>{});}
  finally{button.textContent="Send Telegram";syncButton();}
