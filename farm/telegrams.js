@@ -1,7 +1,7 @@
 import { supabase } from "../yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s),fmt=n=>new Intl.NumberFormat("en-NG").format(Number(n||0));
 const cropNames={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineapple",apple:"Apple",orange:"Orange",grapes:"Grapes",strawberry:"Strawberry",watermelon:"Watermelon"};
-const statusNames={pending:"Awaiting response",accepted:"Accepted — crop transferred",rejected:"Declined — fee refunded",expired:"Expired — fee refunded"};
+const statusNames={pending:"Awaiting response",accepted:"Accepted — FP credited",rejected:"Declined — fee refunded",expired:"Expired — fee refunded"};
 function date(v){return new Date(v).toLocaleString();}
 function say(text,error=false){const el=$("#telegram-message");el.textContent=text;el.classList.toggle("farm-error",error);}
 function card(t,profile,isInbox){
@@ -12,14 +12,9 @@ function card(t,profile,isInbox){
  const deadline=document.createElement("small");deadline.textContent=t.status==="pending"?"Expires: "+date(t.expires_at):"Sent: "+date(t.created_at);
  el.append(title,details,status,deadline);
  if(isInbox&&t.status==="pending"){
-  const note=document.createElement("p");note.textContent="Accept to receive this actual crop in your Farm Inventory. Its normal four-hour selling wait will be reduced to two hours.";el.append(note);
-  const actions=document.createElement("div");actions.className="farm-telegram-actions";
-  for(const [label,accept] of [["Accept Telegram",true],["Decline",false]]){
-   const b=document.createElement("button");b.className=accept?"farm-button":"farm-button farm-button-secondary";b.type="button";b.textContent=label;
-   b.addEventListener("click",async()=>{b.disabled=true;try{const {data,error}=await supabase.rpc("yarnhub_respond_farm_telegram",{p_telegram_id:t.id,p_accept:accept});if(error)throw error;const r=Array.isArray(data)?data[0]:data;if(r?.result_status==="accepted")say("Accepted! The "+(cropNames[t.crop_key]||t.crop_key)+" is now in your Farm Inventory with a two-hour selling wait.");else if(r?.result_status==="rejected")say("Telegram declined. The sender's 30% fee has been refunded and the crop remains with them.");else say("This Telegram expired. The sender's fee has been refunded.");await load();}catch(e){say(e.message||"Could not respond to this Telegram.",true);b.disabled=false;}});
-   actions.append(b);
-  }
-  el.append(actions);
+  const note=document.createElement("p");
+  note.textContent="Accept or decline this Telegram directly from your normal YarnHub Inbox. Acceptance credits the full crop value immediately and reduces the sender crop's remaining harvest wait by 50%. The sender keeps the crop until they harvest and sell it.";
+  el.append(note);
  }
  return el;
 }
