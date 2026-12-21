@@ -22,18 +22,18 @@ async function boot(){
  $("#plant-subtitle").textContent=farm.farm_name+" · Level "+farm.level;
  if(Number(farm.level)<crops[key].level){showMessage("This crop unlocks at Level "+crops[key].level+".",true);return;}
  if(key==="chili"&&farm.chili_welcome_claimed){showMessage("Chili is your one-time welcome crop. It has already been used and cannot be planted again.",true);return;}
- const {data:plots,error:plotError}=await supabase.from("yarnhub_farm_plots").select("id,plot_number,plot_status").eq("farm_id",farm.id).order("plot_number");
+ const {data:plot,error:plotError}=await supabase.from("yarnhub_farm_plots")
+  .select("id,plot_number,plot_status,crop_key").eq("farm_id",farm.id).eq("plot_number",1).maybeSingle();
  if(plotError)throw plotError;
- const available=(plots||[]).filter(p=>p.plot_status==="empty");
  const options=$("#plant-options");options.replaceChildren();
- if(!available.length){showMessage("All three plots are occupied. Harvest a crop before planting another.",true);return;}
- for(const plot of available){
-  const label=document.createElement("label");label.className="farm-plant-option";
-  const radio=document.createElement("input");radio.type="radio";radio.name="plot";radio.value=plot.id;radio.required=true;
-  const info=document.createElement("span");const strong=document.createElement("strong");strong.textContent="Plot "+plot.plot_number;
-  const small=document.createElement("small");small.textContent="Empty · Free to plant";
-  info.append(strong,small);label.append(radio,info);options.append(label);
+ if(!plot){showMessage("Your farm field is not ready yet. Please contact support.",true);return;}
+ if(plot.plot_status!=="empty"||plot.crop_key){
+  showMessage("Your single field is occupied. Finish harvesting your current crop before planting another.",true);
+  return;
  }
+ const hidden=document.createElement("input");hidden.type="hidden";hidden.name="plot";hidden.value=plot.id;
+ const info=document.createElement("p");info.className="farm-muted";info.textContent="Your single field · Empty · Free to plant";
+ options.append(hidden,info);
  $("#plant-submit").disabled=false;
 }
 $("#plant-form").addEventListener("submit",async event=>{
