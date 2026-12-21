@@ -1,6 +1,6 @@
 import { supabase } from "./yarnhub-client.js?v=20261214-nickname-colors";
 const $=s=>document.querySelector(s),conversationId=new URLSearchParams(location.search).get("id");
-let user,peer,conversation,channel,typingTimer=null,remoteTypingTimer=null,presencePollTimer=null,typingActive=false,remoteTyping=false,loading=false,nicknameColors=new Map(),canSendMessages=false,isFarmSystemConversation=false;
+let user,peer,conversation,channel,typingTimer=null,remoteTypingTimer=null,presencePollTimer=null,typingActive=false,remoteTyping=false,loading=false,nicknameColors=new Map(),canSendMessages=false,isFarmSystemConversation=false,loadedMessageCount=100;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const initials=s=>String(s||"Y").trim().slice(0,1).toUpperCase();
 const time=d=>new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit"}).format(new Date(d));
@@ -36,10 +36,10 @@ function render(m,telegram){
 }
 async function loadMessages(){
  if(loading||!conversation)return;loading=true;
- const box=$("#chat-messages"),wasBottom=box.scrollHeight-box.scrollTop-box.clientHeight<110;
- const {data,error}=await supabase.from("messages").select("id,sender_id,body,image_path,created_at,read_at,delivered_at,deleted_for_everyone_at").eq("conversation_id",conversation.id).order("created_at",{ascending:true}).limit(200);
+ const box=$("#chat-messages"),wasBottom=box.scrollHeight-box.scrollTop-box.clientHeight<110,previousHeight=box.scrollHeight,previousTop=box.scrollTop;
+ const {data,error}=await supabase.from("messages").select("id,sender_id,body,image_path,created_at,read_at,delivered_at,deleted_for_everyone_at").eq("conversation_id",conversation.id).order("created_at",{ascending:false}).range(0,loadedMessageCount-1);
  if(error){box.innerHTML='<p class="yh-chat-error">Could not load messages. '+esc(error.message)+'</p>';loading=false;return;}
- const rows=(data||[]).filter(m=>!/\[YH_FARM_TELEGRAM:[0-9a-f-]+\]/i.test(m.body||""));
+ const rows=(data||[]).reverse().filter(m=>!/\[YH_FARM_TELEGRAM:[0-9a-f-]+\]/i.test(m.body||""));
  const telegramIds=rows.map(m=>(m.body||"").match(/\[YH_FARM_TELEGRAM:([0-9a-f-]+)\]/i)?.[1]).filter(Boolean);
  const telegramMap=new Map();
  let telegramVillage="";
@@ -63,11 +63,13 @@ async function loadMessages(){
  }
  const output=[];
  for(const m of rows){if(m.image_path){const {data:signed}=await supabase.storage.from("inbox-media").createSignedUrl(m.image_path,3600);m.signedUrl=signed?.signedUrl||"";}const tid=(m.body||"").match(/\[YH_FARM_TELEGRAM:([0-9a-f-]+)\]/i)?.[1];output.push(render(m,telegramMap.get(tid)));}
- box.innerHTML=output.join("")||'<div class="yh-first-message"><span>✦</span><strong>Say hello!</strong><p>This is the beginning of your private conversation.</p></div>';
+ box.innerHTML=(data||[]).length>=loadedMessageCount?'<button type="button" class="yh-load-older" id="load-older-messages">See older messages</button>':"";
+ box.innerHTML+=output.join("")||'<div class="yh-first-message"><span>✦</span><strong>Say hello!</strong><p>This is the beginning of your private conversation.</p></div>';
  if(telegramIds.length){isFarmSystemConversation=true;$("#chat-menu").hidden=true;$("#peer-name").textContent="YH Farm System";$("#peer-name").style.color="";$("#peer-avatar").textContent="Y";$("#peer-avatar").style.backgroundImage="";$("#peer-avatar").classList.remove("has-photo");$("#peer-presence").textContent="From "+(telegramVillage||"Farm Village");$("#chat-start-label").textContent="FARM SYSTEM NOTICE";document.title="YH Farm System · YarnHub";}
  box.querySelectorAll("[data-options]").forEach(b=>b.addEventListener("click",()=>messageOptions(b.dataset.options)));
  bindTelegramActions(box,loadMessages);
- if(wasBottom||!rows.length)bottom();
+ if(wasBottom||!rows.length)bottom();else box.scrollTop=previousTop+(box.scrollHeight-previousHeight);
+ $("#load-older-messages")?.addEventListener("click",()=>{loadedMessageCount+=100;void loadMessages();});
  loading=false;
 }
 async function messageOptions(id){
