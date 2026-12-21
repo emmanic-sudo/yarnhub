@@ -45,7 +45,7 @@ function paint(){
   const button=$("#"+buttons[action]),status=$("#"+action+"-status"),running=active[action],left=running?secondsLeft(running):0;
   if(running){button.disabled=true;button.textContent=labels[action]+" in progress";status.textContent=left? "Completes in "+durationText(left):"Finishing…";}
   else if(pct>=100){button.disabled=true;button.textContent="Growth complete";status.textContent="No more actions needed";}
-  else{button.disabled=action==="boost"&&boostCost<=0;button.textContent=action==="water"?"Start watering":action==="fertilizer"?"Add fertilizer":"Start Farm Boost";status.textContent=action==="boost"?(boostCost>0?"Cost: "+fmt(boostCost)+" FP · Ready to start":"Crop value unavailable"):"Ready to start";}
+  else{button.disabled=action==="boost"&&boostCost<=0;button.textContent=action==="water"?"Water now (+10%)":action==="fertilizer"?"Fertilize now (+10%)":"Start Farm Boost";status.textContent=action==="boost"?(boostCost>0?"Cost: "+fmt(boostCost)+" FP · +20% after 20 minutes":"Crop value unavailable"):"Instant +10% growth · Free";}
  }
 }
 async function refresh(){
@@ -74,7 +74,7 @@ async function start(action){
  try{
   const {data,error}=await supabase.rpc("yarnhub_start_plot_action",{p_plot_id:plotId,p_action_type:action});
   if(error)throw error;syncState(data);paint();
-  say(action==="water"?"Watering started. +10% growth builds during the five-minute countdown.":action==="fertilizer"?"Fertilizer started. +10% growth will be added when its ten-minute countdown finishes.":"Farm Boost started. +20% growth will be added when its 20-minute countdown finishes.");
+  say(action==="water"?"Water applied. +10% growth added immediately.":action==="fertilizer"?"Fertilizer applied. +10% growth added immediately.":"Farm Boost started. +20% growth will be added when its 20-minute countdown finishes.");
  }catch(e){say(e.message||"Could not start this action.",true);await refresh().catch(()=>{});}
 }
 async function boot(){
