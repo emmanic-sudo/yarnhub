@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s);
 const fmt=v=>new Intl.NumberFormat("en-NG").format(Number(v||0));
 const names={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineapple",apple:"Apple",orange:"Orange",grapes:"Grapes",strawberry:"Strawberry",watermelon:"Watermelon"};
 const icons={chili:"🌶️",beet:"🫜",pumpkin:"🎃",pineapple:"🍍",apple:"🍎",orange:"🍊",grapes:"🍇",strawberry:"🍓",watermelon:"🍉"};
-const actionNames={water:"Water",fertilizer:"Fertilizer",boost:"Crop accelerator"};
+const actionNames={water:"Water",fertilizer:"Fertilizer"};
 let activePlot=null,plotState=null,poll=null,clock=null,refreshing=false;
 
 function setMessage(value,error=false){
@@ -23,7 +23,7 @@ function paintTimers(){
  list.replaceChildren();
  const actions=(plotState.actions||[]).filter(a=>a.completed_at==null);
  if(!actions.length){
-  const empty=document.createElement("small");empty.textContent="No active tending or accelerator countdowns.";empty.className="farm-muted";list.append(empty);return;
+  const empty=document.createElement("small");empty.textContent="No active tending countdowns.";empty.className="farm-muted";list.append(empty);return;
  }
  for(const action of actions){
   const row=document.createElement("div");row.className="farm-countdown-row";
