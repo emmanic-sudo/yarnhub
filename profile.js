@@ -372,17 +372,20 @@ function remainingTime(value){
  return hours?hours+"h "+minutes+"m":Math.max(1,minutes)+"m";
 }
 async function loadReactions(){
- if(!viewer||isOwner||profileAccess.is_blocking||profileAccess.is_blocked_by){$("#profile-actions").hidden=true;return;}
+ if(!viewer||profileAccess.is_blocking||profileAccess.is_blocked_by){$("#profile-actions").hidden=true;return;}
  const {data,error}=await supabase.rpc("yarnhub_get_profile_interaction_counts",{p_username:member.username});
  if(error||!data){$("#profile-actions").hidden=true;showStatus("Profile interaction controls are temporarily unavailable.");return;}
+ $("#profile-actions").hidden=false;
+ $("#profile-pm").hidden=isOwner;
+ $("#profile-like").hidden=isOwner;
  const loveAt=data.viewer_love_last_at;
  if(loveAt){
   const next=new Date(new Date(loveAt).getTime()+86400000);
   const cooling=next.getTime()>Date.now();
   $("#profile-love").disabled=cooling;
   $("#profile-love").textContent=cooling?"🧡 Love sent · "+remainingTime(next.toISOString()):"🧡 Give Love";
-  $("#profile-love").title=cooling?"You can give Love again after "+next.toLocaleString():"Give this member Love";
- }else{$("#profile-love").disabled=false;$("#profile-love").textContent="🧡 Give Love";}
+  $("#profile-love").title=cooling?"You can give Love again after "+next.toLocaleString():"Give Love to this profile";
+ }else{$("#profile-love").disabled=false;$("#profile-love").textContent="🧡 Give Love";$("#profile-love").title="Give Love to this profile";}
  const liked=!!data.viewer_liked;
  $("#profile-like").disabled=liked;
  $("#profile-like").textContent=liked?"♥ Liked · One-time":"♥ Like";
@@ -407,7 +410,7 @@ async function loadRelationshipActions(){
   const requests=el("a","profile-action","Friend Requests");requests.href="received-requests.html";
   const manageFriends=el("a","profile-action","Manage Friends");manageFriends.href="friends.html";
   box.append(edit,settings,manageFriends,requests);$("#profile-settings-link").hidden=false;$("#profile-customise-link").hidden=false;$("#profile-preview-link").hidden=false;
-  $("#profile-actions").hidden=true;return;
+  $("#profile-actions").hidden=false;$("#profile-pm").hidden=true;$("#profile-like").hidden=true;return;
  }
  $("#profile-settings-link").hidden=true;$("#profile-customise-link").hidden=true;$("#profile-preview-link").hidden=true;
  if(profileAccess.is_blocked_by){
