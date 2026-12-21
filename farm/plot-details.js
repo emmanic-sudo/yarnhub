@@ -24,7 +24,8 @@ function paint(){
  const mature=!state.sold&&pct>=100;
  const tendCard=$("#tend-card"),harvestCard=$("#harvest-card"),telegramCard=$("#mature-telegram-card"),telegramLink=$("#send-mature-telegram");
  if(tendCard)tendCard.hidden=mature;
- if(harvestCard)harvestCard.hidden=mature;
+ // Harvest waiting countdown must remain visible at 100% growth; Telegram is optional.
+ if(harvestCard)harvestCard.hidden=false;
  if(telegramCard)telegramCard.hidden=!mature;
  if(telegramLink)telegramLink.href="send-telegram.html?plot="+encodeURIComponent(plotId);
  countdownBox.hidden=mature;
