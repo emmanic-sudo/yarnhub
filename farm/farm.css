@@ -202,3 +202,24 @@ body .farm-wallet,body .animal-wallet,body .farm-summary,body .farm-level-card{b
 body .farm-wallet strong,body .animal-wallet strong,body .farm-stat strong,body .farm-points,body .farm-gold{color:#7041C5!important}
 body .farm-progress,body .farm-progress-track{background:#E8DFF0!important}body .farm-progress-fill,body .farm-progress-bar{background:linear-gradient(90deg,#7041C5,#20C7B7)!important}
 body .farm-table th{background:#F5EEFA!important;color:#513078!important}body .farm-table td,body .farm-table th{border-color:#E8DFF0!important}
+
+/* Dedicated animal purchase page */
+.animal-purchase-hero{position:relative;overflow:hidden}
+.animal-purchase-card{padding:16px}
+.animal-purchase-layout{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:center}
+.animal-purchase-art{display:grid;place-items:center;min-height:112px;border:1px solid #E8DFF0;border-radius:18px;background:linear-gradient(145deg,#F5EEFA,#FFF8F0);font-size:4rem}
+.animal-purchase-info{display:grid;gap:6px;min-width:0}
+.animal-purchase-info h2{margin:0;color:#513078;font-size:1.25rem}
+.animal-purchase-info p{margin:0 0 4px;color:#665A70;font-size:.85rem}
+.animal-purchase-detail{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid #E8DFF0;border-radius:8px;background:#FFFCF8;font-size:.78rem}
+.animal-purchase-detail span{color:#665A70}
+.animal-purchase-detail strong{color:#513078;text-align:right}
+.animal-purchase-wallet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:15px}
+.animal-purchase-wallet>div{display:grid;gap:3px;padding:12px;border:1px solid #E8DFF0;border-radius:10px;background:#F5EEFA;min-width:0}
+.animal-purchase-wallet small{color:#665A70;font-size:.72rem}
+.animal-purchase-wallet strong{color:#513078;font-size:1.05rem;overflow-wrap:anywhere}
+.animal-purchase-note{margin:12px 0;padding:11px;border:1px solid #E8DFF0;border-radius:9px;background:#FFFCF8;color:#665A70;font-size:.82rem}
+.animal-purchase-submit{width:100%;min-height:54px;font-size:.95rem}
+.animal-purchase-rules{margin:0;padding-left:20px;color:#665A70;font-size:.83rem}
+.animal-purchase-rules li{margin:7px 0}
+@media(max-width:420px){.animal-purchase-layout{grid-template-columns:1fr;text-align:center}.animal-purchase-art{min-height:100px}.animal-purchase-detail{text-align:left}.animal-purchase-wallet strong{font-size:.92rem}}
