@@ -36,8 +36,9 @@ async function loadFarm(){
  const select=$("#telegram-plot");select.replaceChildren();const first=document.createElement("option");first.value="";first.textContent="Select a fully grown crop";select.append(first);
  if(!farm){$("#telegram-send-hint").textContent="Create your farm before sending a Telegram.";return;}
  const {data:plots,error:pe}=await supabase.from("yarnhub_farm_plots").select("id,plot_number,crop_key,planted_at,ready_at,plot_status").eq("farm_id",farm.id).not("crop_key","is",null).lte("ready_at",new Date().toISOString()).in("plot_status",["planted","growing","mature"]).order("plot_number");if(pe)throw pe;
- const {data:sent,error:se}=await supabase.from("yarnhub_farm_telegrams").select("plot_id,crop_planted_at").eq("sender_user_id",userId);if(se)throw se;
- const used=new Set((sent||[]).map(t=>t.plot_id+"|"+t.crop_planted_at));
+ const {data:sent,error:se}=await supabase.from("yarnhub_farm_telegrams").select("plot_id,crop_planted_at,status").eq("sender_user_id",userId);if(se)throw se;
+ // Cancelled Telegrams must not block a fresh attempt for the same crop cycle.
+ const used=new Set((sent||[]).filter(t=>t.status!=="cancelled").map(t=>t.plot_id+"|"+t.crop_planted_at));
  readyCrops=(plots||[]).filter(p=>!used.has(p.id+"|"+p.planted_at));
  readyCrops.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=(cropIcons[p.crop_key]||"🌱")+" "+(cropNames[p.crop_key]||p.crop_key)+" · Plot "+p.plot_number+" · 30% fee: "+fmt(fee(p.crop_key))+" FP";select.append(o)});
  const requestedPlot=new URLSearchParams(location.search).get("plot");if(requestedPlot&&readyCrops.some(p=>p.id===requestedPlot))select.value=requestedPlot;
