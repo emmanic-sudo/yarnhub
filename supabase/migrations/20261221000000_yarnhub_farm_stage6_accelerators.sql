@@ -1,3 +1,9 @@
+ALTER TABLE app_private.yarnhub_farm_harvest_inventory
+  DROP CONSTRAINT IF EXISTS yarnhub_farm_inventory_sell_time_check;
+ALTER TABLE app_private.yarnhub_farm_harvest_inventory
+  ADD CONSTRAINT yarnhub_farm_inventory_sell_time_check
+  CHECK (sell_available_at >= harvested_at);
+
 CREATE OR REPLACE FUNCTION public.yarnhub_apply_crop_boost(p_plot_id uuid, p_boost_type text, p_idempotency_key uuid)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -50,7 +56,6 @@ begin
  if not found then raise exception 'You need % FP for this % accelerator.',v_cost,initcap(p_boost_type); end if;
  update public.yarnhub_farm_plots
  set growth_progress=v_new_progress,
-     ready_at=greatest(v_now,coalesce(ready_at,v_now)-(v_removed*interval '1 second')),
      growth_completed_at=case when v_new_progress>=100 then coalesce(growth_completed_at,v_now) else growth_completed_at end,
      plot_status=case when v_new_progress>=100 then 'mature' else plot_status end
  where id=v_plot.id;
