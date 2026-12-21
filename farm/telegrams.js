@@ -1,7 +1,7 @@
 import { supabase } from "../yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s),fmt=n=>new Intl.NumberFormat("en-NG").format(Number(n||0));
 const cropNames={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineapple",apple:"Apple",orange:"Orange",grapes:"Grapes",strawberry:"Strawberry",watermelon:"Watermelon"};
-const statusNames={pending:"Awaiting response",accepted:"Accepted — FP credited",rejected:"Declined — fee refunded",expired:"Expired — fee refunded"};
+const statusNames={pending:"Awaiting response",accepted:"Accepted — FP credited",rejected:"Declined — fee refunded",expired:"Expired — fee refunded",cancelled:"Cancelled by sender — fee refunded"};
 let expiryClock=null;
 function date(v){return new Date(v).toLocaleString();}
 function countdown(at){const seconds=Math.max(0,Math.ceil((new Date(at).getTime()-Date.now())/1000));if(!seconds)return "Expired";if(seconds>=3600){const hours=seconds/3600;return (Number.isInteger(hours)?hours:hours.toFixed(1))+" hours left";}if(seconds>=60)return Math.ceil(seconds/60)+" minutes left";return seconds+" seconds left";}
@@ -13,7 +13,7 @@ function card(t,profile,isInbox){
  const status=document.createElement("span");status.className="farm-telegram-status";status.textContent=statusNames[t.status]||t.status;
  const deadline=document.createElement("small");if(t.status==="pending"){deadline.dataset.expiresAt=t.expires_at;deadline.textContent="Expires in "+countdown(t.expires_at);}else deadline.textContent="Sent: "+date(t.created_at);
  el.append(title,details,status,deadline);
- if(isInbox&&t.status==="pending"){
+ if(!isInbox&&t.status==="pending"){\n  const cancel=document.createElement("button");cancel.type="button";cancel.className="farm-button secondary";cancel.textContent="Cancel Telegram and refund fee";cancel.addEventListener("click",async()=>{if(!confirm("Cancel this pending Telegram? Your sending fee will be refunded and you can send another Telegram for this crop."))return;cancel.disabled=true;try{const {data,error}=await supabase.rpc("yarnhub_cancel_farm_telegram",{p_telegram_id:t.id});if(error)throw error;say("Telegram cancelled. "+fmt(t.fp_amount)+" FP has been refunded.");await load();}catch(e){say(e.message||"Could not cancel this Telegram.",true);cancel.disabled=false;}});el.append(cancel);\n }\n if(isInbox&&t.status==="pending"){
   const note=document.createElement("p");
   note.textContent="Accept or decline this Telegram directly from your normal YarnHub Inbox. Acceptance credits the full crop value immediately and reduces the sender crop's remaining harvest wait by 50%. The sender keeps the crop until they harvest and sell it.";
   el.append(note);
