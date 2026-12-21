@@ -371,6 +371,12 @@ html:has(.profile-page),body.profile-page,.profile-page{background:#FFF4EC!impor
 @media(max-width:600px){.profile-page .profile-shell{width:100%;margin:0 auto 20px;border-radius:0;border-left:0;border-right:0}.profile-page .profile-cover{height:105px}.profile-page .profile-avatar-wrap{width:132px;height:132px;margin-top:-67px}.yh-profile-welcome{font-size:.83rem}}
 
 
+/* Phase 3: compact social-stat band inspired by the supplied profile reference. */
+.yh-profile-social-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:0;background:#b9954b;border-bottom:1px solid #b9954b}
+.yh-profile-social-strip>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:66px;padding:8px 4px;background:#f0d58f;color:#173326;text-align:center}
+.yh-profile-social-strip strong{font-size:1.08rem;color:#173326}
+.yh-profile-social-strip span{font-size:.72rem;font-weight:750;color:#52613b}
+@media(max-width:380px){.yh-profile-social-strip>div{min-height:60px}.yh-profile-social-strip strong{font-size:1rem}.yh-profile-social-strip span{font-size:.68rem}}
 /* Phase 2: reference-style location and member-stat strips. */
 .yh-profile-info-strip{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:9px 12px;background:#f0d58f;color:#173326;border-bottom:1px solid #a88643;font-size:.82rem}
 .yh-profile-info-strip .yh-profile-location-label{font-size:.68rem;font-weight:900;letter-spacing:.13em;color:#52613b}
@@ -464,6 +470,11 @@ body[data-yhbet-page] .outcome{background:#F5EEFA!important;color:#26143D!import
 <div class="profile-actions" id="profile-actions" hidden><a class="profile-action" id="profile-pm" href="inbox.html">✉ Send PM</a><button class="profile-action profile-love" id="profile-love" type="button">🧡 Give Love</button><button class="profile-action" id="profile-like" type="button">♥ Like</button></div>
 <a id="profile-settings-link" class="compatibility-only" href="profile-privacy.html"></a><a id="profile-customise-link" class="compatibility-only" href="profile-customise.html"></a><a id="profile-preview-link" class="compatibility-only" href="profile-preview-studio.html"></a><a class="profile-text-link profile-interactions-link" href="profile-interactions.html">View Profile Interactions →</a>
 <p class="profile-status" id="profile-status" role="status"></p>
+</section>
+<section class="yh-profile-social-strip" aria-label="Profile community statistics">
+  <div><strong id="yh-profile-likes">—</strong><span>People Like</span></div>
+  <div><strong id="yh-profile-love">—</strong><span>Love</span></div>
+  <div><strong id="yh-profile-guestbook-count">—</strong><span>Guestbook</span></div>
 </section>
 <nav class="profile-page-nav compact-profile-nav" id="profile-page-nav" aria-label="Profile pages"><a href="profile-personal.html" data-profile-page-link="personal">Personal Info</a><a href="profile-site.html" data-profile-page-link="site">Site Info</a></nav>
 <section class="compact-list-page" aria-label="Basic information"><h2 class="compact-list-title">Basic Info</h2><div class="compact-info-list"><div class="compact-info-row"><strong>Member ID</strong><span id="basic-member-id">—</span></div><div class="compact-info-row"><strong>Rank</strong><span id="basic-rank">—</span></div><div class="compact-info-row"><strong>Status</strong><span id="basic-presence">—</span></div><div class="compact-info-row"><strong>Premium</strong><span id="basic-premium">—</span></div><div class="compact-info-row"><strong>Mood</strong><span id="basic-mood">—</span></div><div class="compact-info-row"><strong>Motto</strong><span id="basic-motto">—</span></div><div class="compact-info-row"><strong>Credits</strong><span id="basic-credits">—</span></div><div class="compact-info-row"><strong>Gold Coins</strong><span id="basic-gold">—</span></div><div class="compact-info-row"><strong>Friends</strong><span id="basic-friends">—</span></div><div class="compact-info-row"><strong>Followers</strong><span id="basic-followers">—</span></div><div class="compact-info-row"><strong>Following</strong><span id="basic-following">—</span></div></div></section><section class="profile-tab-panel legacy-profile-content" id="panel-basic" data-profile-panel="basic">
