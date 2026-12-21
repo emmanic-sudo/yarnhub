@@ -4,7 +4,7 @@ const names={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineapple",a
 const icons={chili:"🌶️",beet:"🫜",pumpkin:"🎃",pineapple:"🍍",apple:"🍎",orange:"🍊",grapes:"🍇",strawberry:"🍓",watermelon:"🍉"};
 const labels={water:"Water",fertilizer:"Fertilizer",boost:"Farm Boost"};
 const buttons={water:"water-button",fertilizer:"fertilizer-button",boost:"boost-button"};
-let boostCost=0;
+let boostCost=0;\nconst cooldownMs={water:5*60*1000,fertilizer:10*60*1000};\nlet cooldowns={};
 function requestKey(){if(crypto.randomUUID)return crypto.randomUUID();const a=new Uint8Array(16);crypto.getRandomValues(a);a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;const h=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);}
 let plotId=null,plot=null,state=null,poll=null,clock=null;
 function say(message,error=false){const el=$("#farm-action-message");el.textContent=message;el.classList.toggle("farm-error",error);}
@@ -20,7 +20,7 @@ function paint(){
  countdownBox.replaceChildren();
  if(!activeRows.length){const empty=document.createElement("p");empty.className="farm-muted";empty.textContent="No active crop action countdowns.";countdownBox.append(empty);}
  for(const a of activeRows){const row=document.createElement("div");row.className="farm-countdown-row";const name=document.createElement("strong");name.textContent=labels[a.action_type]||a.action_type;const time=document.createElement("span");const left=secondsLeft(a);time.textContent=left>0?durationText(left)+" remaining":"Finishing…";row.append(name,time);countdownBox.append(row);}
- const pct=Number(state.growth_progress||0);
+ const pct=Number(state.growth_progress||0);\n const now=Date.now();
  const mature=!state.sold&&pct>=100;
  const firstCrop=!!state.first_crop_free;
  const tendCard=$("#tend-card"),harvestCard=$("#harvest-card"),telegramCard=$("#mature-telegram-card"),telegramLink=$("#send-mature-telegram");
@@ -45,7 +45,13 @@ function paint(){
   const button=$("#"+buttons[action]),status=$("#"+action+"-status"),running=active[action],left=running?secondsLeft(running):0;
   if(running){button.disabled=true;button.textContent=labels[action]+" in progress";status.textContent=left? "Completes in "+durationText(left):"Finishing…";}
   else if(pct>=100){button.disabled=true;button.textContent="Growth complete";status.textContent="No more actions needed";}
-  else{button.disabled=action==="boost"&&boostCost<=0;button.textContent=action==="water"?"Water now (+10%)":action==="fertilizer"?"Fertilize now (+10%)":"Start Farm Boost";status.textContent=action==="boost"?(boostCost>0?"Cost: "+fmt(boostCost)+" FP · +20% after 20 minutes":"Crop value unavailable"):"Instant +10% growth · Free";}
+  else{
+   const cooldownEnd=action!=="boost"&&cooldowns[action]?new Date(cooldowns[action]).getTime()+cooldownMs[action]:0;
+   const wait= Math.max(0,Math.ceil((cooldownEnd-now)/1000));
+   button.disabled=(action==="boost"&&boostCost<=0)||wait>0;
+   button.textContent=wait>0?(labels[action]+" available in "+durationText(wait)):(action==="water"?"Water now (+10%)":action==="fertilizer"?"Fertilize now (+10%)":"Start Farm Boost");
+   status.textContent=wait>0?"Next use in "+durationText(wait):(action==="boost"?(boostCost>0?"Cost: "+fmt(boostCost)+" FP · +20% after 20 minutes":"Crop value unavailable"):"Instant +10% growth · Free");
+  }
  }
 }
 async function refresh(){
@@ -74,7 +80,7 @@ async function start(action){
  try{
   const {data,error}=await supabase.rpc("yarnhub_start_plot_action",{p_plot_id:plotId,p_action_type:action});
   if(error)throw error;syncState(data);paint();
-  say(action==="water"?"Water applied. +10% growth added immediately.":action==="fertilizer"?"Fertilizer applied. +10% growth added immediately.":"Farm Boost started. +20% growth will be added when its 20-minute countdown finishes.");
+  say(action==="water"?"Water applied: +10% instantly. You can water again after 5 minutes.":action==="fertilizer"?"Fertilizer applied: +10% instantly. You can fertilize again after 10 minutes.":"Farm Boost started. +20% growth will be added when its 20-minute countdown finishes.");
  }catch(e){say(e.message||"Could not start this action.",true);await refresh().catch(()=>{});}
 }
 async function boot(){
