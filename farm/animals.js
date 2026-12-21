@@ -46,7 +46,7 @@ function render(){
   const b=document.createElement("button");b.className="farm-button";b.type="button";
   const unlocked=Number(farm?.level||0)>=Number(a.unlock_level),has=Boolean(owned);
   b.textContent=has?"One animal limit":!unlocked?"Level "+fmt(a.unlock_level)+" required":"View & Buy";
-  b.disabled=busy||!unlocked||has||Number(farm?.available_fp||0)<Number(a.price_fp);
+  b.disabled=busy||!unlocked||has;
   if(!has&&unlocked)b.addEventListener("click",()=>{location.href="animal-details.html?animal="+encodeURIComponent(a.animal_key);});
   if(!unlocked)b.title="Reach Farm Level "+a.unlock_level+" to unlock.";
   card.append(art,details,b);catalog.append(card);
