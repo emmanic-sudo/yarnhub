@@ -3,7 +3,7 @@ const $ = (selector) => document.querySelector(selector);
 const fmt = (value) => new Intl.NumberFormat("en-NG").format(Number(value || 0));
 const crops = [
   {name:"Chili",level:1,profit:10000,icon:"🌶️",note:"One-time welcome crop"},
-  {name:"Beet",level:2,profit:1000,icon:"🫜",note:"Uses 1 plot"},
+  {name:"Beet",level:2,profit:1000,icon:"🫜"},
   {name:"Pumpkin",level:15,profit:1500,icon:"🎃"},
   {name:"Pineapple",level:30,profit:2000,icon:"🍍"},
   {name:"Apple",level:60,profit:4000,icon:"🍎"},
@@ -19,7 +19,7 @@ function renderCrops(level,chiliClaimed){
     const usedWelcomeCrop=crop.name==="Chili"&&chiliClaimed;
     const available=level>=crop.level&&!usedWelcomeCrop;
     if(available)unlocked++;
-    const card=available?document.createElement("a"):document.createElement("article");card.className="farm-crop-card"+(available?" is-unlocked":" is-locked");if(available){card.href="plant-crop.html?crop="+encodeURIComponent(crop.name.toLowerCase());card.setAttribute("aria-label","Plant "+crop.name+" for free");}
+    const card=available?document.createElement("a"):document.createElement("article");card.className="farm-crop-card"+(available?" is-unlocked":" is-locked");if(available){card.href="plant-crop.html?crop="+encodeURIComponent(crop.name.toLowerCase());card.setAttribute("aria-label","Plant "+crop.name+" in your single field for free");}
     const art=document.createElement("div");art.className="farm-crop-art";art.textContent=crop.icon;
     const details=document.createElement("div");details.className="farm-crop-details";
     const name=document.createElement("strong");name.textContent=crop.name;
@@ -47,7 +47,7 @@ async function boot(){
     return;
   }
   const level=Number(farm.level)||1;
-  $("#crop-subtitle").textContent=farm.farm_name+" · Crop access is based on your current level.";
+  $("#crop-subtitle").textContent=farm.farm_name+" · One field · Crop access is based on your current level.";
   $("#crop-level").textContent=fmt(level);
   renderCrops(level,Boolean(farm.chili_welcome_claimed));
 }
