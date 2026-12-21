@@ -40,6 +40,9 @@ async function loadMessages(){
  const {data,error}=await supabase.from("messages").select("id,sender_id,body,image_path,created_at,read_at,delivered_at,deleted_for_everyone_at").eq("conversation_id",conversation.id).order("created_at",{ascending:true}).limit(200);
  if(error){box.innerHTML='<p class="yh-chat-error">Could not load messages. '+esc(error.message)+'</p>';loading=false;return;}
  const rows=data||[];
+ const telegramIds=rows.map(m=>(m.body||"").match(/\[YH_FARM_TELEGRAM:([0-9a-f-]+)\]/i)?.[1]).filter(Boolean);
+ const telegramMap=new Map();
+ if(telegramIds.length){const {data:ts,error:te}=await supabase.from("yarnhub_farm_telegrams").select("id,sender_user_id,recipient_user_id,crop_key,crop_reward_fp,status,expires_at").in("id",telegramIds);if(!te)(ts||[]).forEach(t=>telegramMap.set(t.id,t));}
  const incoming=rows.filter(m=>m.sender_id!==user.id);
  const notDelivered=incoming.filter(m=>!m.delivered_at);
  if(notDelivered.length){
