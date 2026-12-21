@@ -4,16 +4,19 @@ const cropNames={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineappl
 const statusNames={pending:"Awaiting response",accepted:"Accepted — FP credited",rejected:"Declined — fee refunded",expired:"Expired — fee refunded",cancelled:"Cancelled by sender — fee refunded"};
 let expiryClock=null;
 function date(v){return new Date(v).toLocaleString();}
-function countdown(at){const seconds=Math.max(0,Math.ceil((new Date(at).getTime()-Date.now())/1000));if(!seconds)return "Expired";if(seconds>=3600){const hours=seconds/3600;return (Number.isInteger(hours)?hours:hours.toFixed(1))+" hours left";}if(seconds>=60)return Math.ceil(seconds/60)+" minutes left";return seconds+" seconds left";}
+function countdown(at){const seconds=Math.max(0,Math.ceil((new Date(at).getTime()-Date.now())/1000));if(!seconds)return "Ready";const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;return h?h+"h "+String(m).padStart(2,"0")+"m "+String(s).padStart(2,"0")+"s":m?m+"m "+String(s).padStart(2,"0")+"s":s+"s";}
 function say(text,error=false){const el=$("#telegram-message");el.textContent=text;el.classList.toggle("farm-error",error);}
 function card(t,profile,isInbox){
  const who=profile?.display_name||profile?.username||"YarnHub member",el=document.createElement("article");el.className="farm-telegram-card";
  const title=document.createElement("strong");title.textContent=(cropNames[t.crop_key]||t.crop_key)+" Telegram";
  const details=document.createElement("p");details.textContent=(isInbox?"From: ":"To: ")+who+" · Crop value "+fmt(t.crop_reward_fp)+" FP · Sending fee "+fmt(t.fp_amount)+" FP";
  const status=document.createElement("span");status.className="farm-telegram-status";status.textContent=statusNames[t.status]||t.status;
- const deadline=document.createElement("small");if(t.status==="pending"){deadline.dataset.expiresAt=t.expires_at;deadline.textContent="Expires in "+countdown(t.expires_at);}else deadline.textContent="Sent: "+date(t.created_at);
+ const deadline=document.createElement("small");if(!isInbox&&t.harvest_ready_at){deadline.dataset.harvestReadyAt=t.harvest_ready_at;deadline.textContent="Your crop harvest wait: "+countdown(t.harvest_ready_at);}else if(t.status==="pending"){deadline.dataset.expiresAt=t.expires_at;deadline.textContent="Response expires in "+countdown(t.expires_at);}else deadline.textContent="Sent: "+date(t.created_at);
  el.append(title,details,status,deadline);
- if(!isInbox&&t.status==="pending"){\n  const cancel=document.createElement("button");cancel.type="button";cancel.className="farm-button secondary";cancel.textContent="Cancel Telegram and refund fee";cancel.addEventListener("click",async()=>{if(!confirm("Cancel this pending Telegram? Your sending fee will be refunded and you can send another Telegram for this crop."))return;cancel.disabled=true;try{const {data,error}=await supabase.rpc("yarnhub_cancel_farm_telegram",{p_telegram_id:t.id});if(error)throw error;say("Telegram cancelled. "+fmt(t.fp_amount)+" FP has been refunded.");await load();}catch(e){say(e.message||"Could not cancel this Telegram.",true);cancel.disabled=false;}});el.append(cancel);\n }\n if(isInbox&&t.status==="pending"){
+ if(!isInbox&&t.status==="pending"){
+  const cancel=document.createElement("button");cancel.type="button";cancel.className="farm-button secondary";cancel.textContent="Cancel Telegram and refund fee";cancel.addEventListener("click",async()=>{if(!confirm("Cancel this pending Telegram? Your sending fee will be refunded and you can send another Telegram for this crop."))return;cancel.disabled=true;try{const {data,error}=await supabase.rpc("yarnhub_cancel_farm_telegram",{p_telegram_id:t.id});if(error)throw error;say("Telegram cancelled. "+fmt(t.fp_amount)+" FP has been refunded.");await load();}catch(e){say(e.message||"Could not cancel this Telegram.",true);cancel.disabled=false;}});el.append(cancel);
+ }
+ if(isInbox&&t.status==="pending"){
   const note=document.createElement("p");
   note.textContent="Accept or decline this Telegram directly from your normal YarnHub Inbox. Acceptance credits the full crop value immediately and reduces the sender crop's remaining harvest wait by 50%. The sender keeps the crop until they harvest and sell it.";
   el.append(note);
@@ -27,12 +30,13 @@ async function load(){
  const ids=[...new Set((rows||[]).flatMap(t=>[t.sender_user_id,t.recipient_user_id]))];
  const {data:profiles,error:pe}=ids.length?await supabase.from("profiles").select("id,display_name,username").in("id",ids):{data:[],error:null};if(pe)throw pe;
  const byId=new Map((profiles||[]).map(p=>[p.id,p]));
+ const plotIds=[...new Set((rows||[]).filter(t=>t.sender_user_id===session.user.id).map(t=>t.plot_id).filter(Boolean))];const plotTimes=new Map();if(plotIds.length){const {data:plots,error:ple}=await supabase.from("yarnhub_farm_plots").select("id,harvest_ready_at").in("id",plotIds);if(ple)throw ple;(plots||[]).forEach(p=>plotTimes.set(p.id,p.harvest_ready_at));}
  const inbox=$("#telegram-inbox"),outbox=$("#telegram-outbox");inbox.replaceChildren();outbox.replaceChildren();
  const incoming=(rows||[]).filter(t=>t.recipient_user_id===session.user.id),outgoing=(rows||[]).filter(t=>t.sender_user_id===session.user.id);
  if(!incoming.length)inbox.textContent="No Telegrams received yet.";if(!outgoing.length)outbox.textContent="You have not sent a Telegram yet.";
- incoming.forEach(t=>inbox.append(card(t,byId.get(t.sender_user_id),true)));outgoing.forEach(t=>outbox.append(card(t,byId.get(t.recipient_user_id),false)));
+ incoming.forEach(t=>inbox.append(card(t,byId.get(t.sender_user_id),true)));outgoing.forEach(t=>{t.harvest_ready_at=plotTimes.get(t.plot_id);outbox.append(card(t,byId.get(t.recipient_user_id),false));});
  updateExpiryCountdowns();if(expiryClock)clearInterval(expiryClock);expiryClock=setInterval(updateExpiryCountdowns,1000);
 }
-function updateExpiryCountdowns(){document.querySelectorAll("[data-expires-at]").forEach(el=>{el.textContent="Expires in "+countdown(el.dataset.expiresAt);});}
+function updateExpiryCountdowns(){document.querySelectorAll("[data-expires-at]").forEach(el=>{el.textContent="Response expires in "+countdown(el.dataset.expiresAt);});document.querySelectorAll("[data-harvest-ready-at]").forEach(el=>{el.textContent="Your crop harvest wait: "+countdown(el.dataset.harvestReadyAt);});}
 window.addEventListener("pagehide",()=>{if(expiryClock)clearInterval(expiryClock);});
 load().catch(e=>{say(e.message||"Could not load Telegrams.",true);console.error("Farm Telegrams:",e);});
