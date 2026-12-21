@@ -2,8 +2,9 @@ import { supabase } from "../yarnhub-client.js?v=20261213-online-grace";
 const $=s=>document.querySelector(s);
 const names={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineapple",apple:"Apple",orange:"Orange",grapes:"Grapes",strawberry:"Strawberry",watermelon:"Watermelon"};
 const icons={chili:"🌶️",beet:"🫜",pumpkin:"🎃",pineapple:"🍍",apple:"🍎",orange:"🍊",grapes:"🍇",strawberry:"🍓",watermelon:"🍉"};
-const labels={water:"Water",fertilizer:"Fertilizer"};
-const buttons={water:"water-button",fertilizer:"fertilizer-button"};
+const labels={water:"Water",fertilizer:"Fertilizer",boost:"Farm Boost"};
+const buttons={water:"water-button",fertilizer:"fertilizer-button",boost:"boost-button"};
+let boostCost=0;
 function requestKey(){if(crypto.randomUUID)return crypto.randomUUID();const a=new Uint8Array(16);crypto.getRandomValues(a);a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;const h=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);}
 let plotId=null,plot=null,state=null,poll=null,clock=null;
 function say(message,error=false){const el=$("#farm-action-message");el.textContent=message;el.classList.toggle("farm-error",error);}
@@ -40,11 +41,11 @@ function paint(){
  $("#growth-percent").textContent=pct.toFixed(pct%1?1:0)+"% complete";
  $("#growth-state").textContent=pct>=100?"Growth complete! Your crop is moving to its separate harvest waiting stage.":"Keep tending your crop. Watering adds growth steadily from the moment it starts.";
  const active={};for(const a of state.actions||[])active[a.action_type]=a;
-  for(const action of ["water","fertilizer"]){
+  for(const action of ["water","fertilizer","boost"]){
   const button=$("#"+buttons[action]),status=$("#"+action+"-status"),running=active[action],left=running?secondsLeft(running):0;
   if(running){button.disabled=true;button.textContent=labels[action]+" in progress";status.textContent=left? "Completes in "+durationText(left):"Finishing…";}
   else if(pct>=100){button.disabled=true;button.textContent="Growth complete";status.textContent="No more actions needed";}
-  else{button.disabled=false;button.textContent=action==="water"?"Start watering":"Add fertilizer";status.textContent="Ready to start";}
+  else{button.disabled=action==="boost"&&boostCost<=0;button.textContent=action==="water"?"Start watering":action==="fertilizer"?"Add fertilizer":"Start Farm Boost";status.textContent=action==="boost"?(boostCost>0?"Cost: "+fmt(boostCost)+" FP · Ready to start":"Crop value unavailable"):"Ready to start";}
  }
 }
 async function refresh(){
@@ -65,7 +66,7 @@ async function harvest(){
    say("Harvest completed. Your field is free.");
   }
   if(poll)clearInterval(poll);if(clock)clearInterval(clock);
-  for(const action of ["water","fertilizer"]){const b=$("#"+buttons[action]);b.disabled=true;b.textContent="Harvested";}
+  for(const action of ["water","fertilizer","boost"]){const b=$("#"+buttons[action]);b.disabled=true;b.textContent="Harvested";}
  }catch(e){say(e.message||"Could not harvest this crop.",true);button.disabled=false;await refresh().catch(()=>{});}
 }
 async function start(action){
@@ -73,7 +74,7 @@ async function start(action){
  try{
   const {data,error}=await supabase.rpc("yarnhub_start_plot_action",{p_plot_id:plotId,p_action_type:action});
   if(error)throw error;syncState(data);paint();
-  say(action==="water"?"Watering started. Growth increases during the five-minute countdown.":"Fertilizer started. +10% growth will be added when its ten-minute countdown finishes.");
+  say(action==="water"?"Watering started. +10% growth builds during the five-minute countdown.":action==="fertilizer"?"Fertilizer started. +10% growth will be added when its ten-minute countdown finishes.":"Farm Boost started. +20% growth will be added when its 20-minute countdown finishes.");
  }catch(e){say(e.message||"Could not start this action.",true);await refresh().catch(()=>{});}
 }
 async function boot(){
@@ -82,10 +83,12 @@ async function boot(){
  const {data:farm,error:fe}=await supabase.from("yarnhub_farms").select("id,farm_name").maybeSingle();if(fe)throw fe;if(!farm)throw new Error("Farm not found.");
  const {data:p,error}=await supabase.from("yarnhub_farm_plots").select("id,plot_number,plot_status,crop_key,planted_at").eq("id",plotId).eq("farm_id",farm.id).maybeSingle();
  if(error)throw error;if(!p||!p.crop_key)throw new Error("This crop could not be found.");plot=p;
+ const {data:crop,error:ce}=await supabase.from("yarnhub_farm_crop_catalog").select("harvest_reward_fp").eq("crop_key",p.crop_key).maybeSingle();
+ if(ce)throw ce;boostCost=crop?Math.ceil(Number(crop.harvest_reward_fp)*0.20):0;
  $("#crop-title").textContent=(icons[p.crop_key]||"🌱")+" "+(names[p.crop_key]||"Crop");
  $("#crop-subtitle").textContent=farm.farm_name+" · Plot "+p.plot_number;$("#crop-plot").textContent="Plot "+p.plot_number+" · "+farm.farm_name;
  $("#planted-time").textContent="Planted: "+new Date(p.planted_at).toLocaleString();
- for(const action of ["water","fertilizer"])$("#"+buttons[action]).addEventListener("click",()=>start(action));
+ for(const action of ["water","fertilizer","boost"])$("#"+buttons[action]).addEventListener("click",()=>start(action));
  $("#harvest-button").addEventListener("click",harvest);
  await refresh();
  poll=setInterval(()=>refresh().catch(e=>say(e.message||"Could not refresh growth status.",true)),15000);
