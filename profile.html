@@ -370,6 +370,24 @@ html:has(.profile-page),body.profile-page,.profile-page{background:#FFF4EC!impor
 .profile-page .compact-list-title{color:#f0d58f}
 @media(max-width:600px){.profile-page .profile-shell{width:100%;margin:0 auto 20px;border-radius:0;border-left:0;border-right:0}.profile-page .profile-cover{height:105px}.profile-page .profile-avatar-wrap{width:132px;height:132px;margin-top:-67px}.yh-profile-welcome{font-size:.83rem}}
 
+
+/* Phase 2: reference-style location and member-stat strips. */
+.yh-profile-info-strip{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:9px 12px;background:#f0d58f;color:#173326;border-bottom:1px solid #a88643;font-size:.82rem}
+.yh-profile-info-strip .yh-profile-location-label{font-size:.68rem;font-weight:900;letter-spacing:.13em;color:#52613b}
+.yh-profile-info-strip strong{font-size:.9rem;color:#173326}
+.yh-profile-info-strip .yh-profile-site-label{padding-left:9px;border-left:1px solid #a88643;font-size:.68rem;font-weight:800;letter-spacing:.08em;color:#52613b}
+.profile-page .profile-relationship-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;overflow:hidden;border:1px solid #b9954b;border-radius:8px;background:#b9954b}
+.profile-page .profile-relationship-stats a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:10px 5px;background:#1a3a2a;color:#f4df9d;text-decoration:none}
+.profile-page .profile-relationship-stats a strong{font-size:1.12rem;color:#f5d889}
+.profile-page .profile-relationship-stats a span{font-size:.72rem;color:#e7eee4}
+.profile-page .profile-actions{width:100%;max-width:480px}
+.profile-page .profile-action{min-height:39px}
+.profile-page .profile-card .profile-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));border-color:#b9954b;background:#b9954b}
+.profile-page .profile-card .profile-stats-grid>div{background:#183b2b;color:#eaf1e9}
+.profile-page .profile-card .profile-stats-grid strong{color:#f5d889}
+.profile-page .profile-card .profile-stats-grid span{color:#eaf1e9}
+@media(max-width:380px){.yh-profile-info-strip{font-size:.76rem;gap:6px}.profile-page .profile-relationship-stats a{padding:8px 3px}}
+
 </style>
 <style id="afropulse-page-theme">
 :root{color-scheme:light;--bg:#FFF8F0;--panel:#fff;--soft:#F5EEFA;--line:#E8DFF0;--ink:#26143D;--muted:#665A70;--accent:#7041C5;--gold:#FFC857}
@@ -414,6 +432,7 @@ body[data-yhbet-page] .outcome{background:#F5EEFA!important;color:#26143D!import
 <!-- Global Home/Inbox/Friends/Forum bar removed from member profile. -->
 </header>
 <div class="yh-profile-banner">MY PROFILE</div>
+<div class="yh-profile-info-strip"><span class="yh-profile-location-label">WHERE</span><strong id="yh-profile-country">Africa</strong><span class="yh-profile-site-label">YARNHUB MEMBER</span></div>
 <section class="profile-intro">
 <h1 id="profile-title" class="compatibility-only">Member Profile</h1><p id="profile-where" class="compatibility-only">YarnHub</p>
 <h2 id="profile-display-name">YarnHub member</h2><p class="profile-handle" id="profile-handle"></p>
