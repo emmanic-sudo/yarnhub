@@ -18,7 +18,7 @@ function paint(){
  const countdownBox=$("#active-countdowns");
  const activeRows=(state.actions||[]).filter(a=>a.completed_at==null);
  countdownBox.replaceChildren();
- if(!activeRows.length){const empty=document.createElement("p");empty.className="farm-muted";empty.textContent="No active watering or fertilizer countdowns.";countdownBox.append(empty);}
+ if(!activeRows.length){const empty=document.createElement("p");empty.className="farm-muted";empty.textContent="No active crop action countdowns.";countdownBox.append(empty);}
  for(const a of activeRows){const row=document.createElement("div");row.className="farm-countdown-row";const name=document.createElement("strong");name.textContent=labels[a.action_type]||a.action_type;const time=document.createElement("span");const left=secondsLeft(a);time.textContent=left>0?durationText(left)+" remaining":"Finishing…";row.append(name,time);countdownBox.append(row);}
  const pct=Number(state.growth_progress||0);
  const mature=!state.sold&&pct>=100;
