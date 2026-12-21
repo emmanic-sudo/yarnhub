@@ -3,13 +3,14 @@ const $=s=>document.querySelector(s),fmt=n=>new Intl.NumberFormat("en-NG").forma
 const cropNames={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineapple",apple:"Apple",orange:"Orange",grapes:"Grapes",strawberry:"Strawberry",watermelon:"Watermelon"};
 const statusNames={pending:"Awaiting response",accepted:"Accepted — FP credited",rejected:"Declined — fee refunded",expired:"Expired — fee refunded"};
 function date(v){return new Date(v).toLocaleString();}
+function countdown(at){const seconds=Math.max(0,Math.ceil((new Date(at).getTime()-Date.now())/1000));if(!seconds)return "Expired";if(seconds>=3600){const hours=seconds/3600;return (Number.isInteger(hours)?hours:hours.toFixed(1))+" hours left";}if(seconds>=60)return Math.ceil(seconds/60)+" minutes left";return seconds+" seconds left";}
 function say(text,error=false){const el=$("#telegram-message");el.textContent=text;el.classList.toggle("farm-error",error);}
 function card(t,profile,isInbox){
  const who=profile?.display_name||profile?.username||"YarnHub member",el=document.createElement("article");el.className="farm-telegram-card";
  const title=document.createElement("strong");title.textContent=(cropNames[t.crop_key]||t.crop_key)+" Telegram";
  const details=document.createElement("p");details.textContent=(isInbox?"From: ":"To: ")+who+" · Crop value "+fmt(t.crop_reward_fp)+" FP · Sending fee "+fmt(t.fp_amount)+" FP";
  const status=document.createElement("span");status.className="farm-telegram-status";status.textContent=statusNames[t.status]||t.status;
- const deadline=document.createElement("small");deadline.textContent=t.status==="pending"?"Expires: "+date(t.expires_at):"Sent: "+date(t.created_at);
+ const deadline=document.createElement("small");deadline.textContent=t.status==="pending"?"Expires in "+countdown(t.expires_at):"Sent: "+date(t.created_at);
  el.append(title,details,status,deadline);
  if(isInbox&&t.status==="pending"){
   const note=document.createElement("p");
