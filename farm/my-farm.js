@@ -21,7 +21,7 @@ function paintTimers(){
  const list=$("#my-active-timers");
  if(!list)return;
  list.replaceChildren();
- const actions=(plotState.actions||[]).filter(a=>a.completed_at==null);
+ const actions=(plotState.actions||[]).filter(a=>a.completed_at==null&&a.action_type!=="boost");
  if(!actions.length){
   const empty=document.createElement("small");empty.textContent="No active tending countdowns.";empty.className="farm-muted";list.append(empty);return;
  }
