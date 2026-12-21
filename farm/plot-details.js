@@ -30,8 +30,7 @@ function paint(){
  $("#growth-percent").textContent=pct.toFixed(pct%1?1:0)+"% complete";
  $("#growth-state").textContent=pct>=100?"Growth complete! Your crop is moving to its separate harvest waiting stage.":"Keep tending your crop. Watering adds growth steadily from the moment it starts.";
  const active={};for(const a of state.actions||[])active[a.action_type]=a;
- const hasGrowthCountdown=(state.actions||[]).some(a=>a.completed_at==null);
- for(const type of ["quick","super","instant"])$("#"+type+"-growth-boost").disabled=!hasGrowthCountdown||pct>=100;
+ for(const type of ["quick","super","instant"])$("#"+type+"-growth-boost").disabled=pct>=100;
  for(const action of ["water","fertilizer"]){
   const button=$("#"+buttons[action]),status=$("#"+action+"-status"),running=active[action],left=running?secondsLeft(running):0;
   if(running){button.disabled=true;button.textContent=labels[action]+" in progress";status.textContent=left? "Completes in "+durationText(left):"Finishing…";}
@@ -68,7 +67,7 @@ async function applyGrowthBoost(type){
  try{
   const {data,error}=await supabase.rpc("yarnhub_apply_crop_boost",{p_plot_id:plotId,p_boost_type:type,p_idempotency_key:requestKey()});
   if(error)throw error;await refresh();
-  say(type.toUpperCase()+" accelerator used: "+fmt(data.fp_cost)+" FP spent and "+durationText(data.seconds_removed)+" removed from the next growth countdown. Remaining FP: "+fmt(data.available_fp)+".");
+  say(type.toUpperCase()+" accelerator used: "+fmt(data.fp_cost)+" FP spent and "+durationText(data.seconds_removed)+" removed from the crop’s remaining growth time. Remaining FP: "+fmt(data.available_fp)+".");
  }catch(e){say(e.message||"Could not apply this accelerator.",true);await refresh().catch(()=>{});}
  finally{button.disabled=false;}
 }
