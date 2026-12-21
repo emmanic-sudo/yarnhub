@@ -8,11 +8,11 @@ declare
  v_user uuid:=auth.uid();
  v_plot public.yarnhub_farm_plots%rowtype;
  v_farm public.yarnhub_farms%rowtype;
- v_action public.yarnhub_farm_plot_actions%rowtype;
  v_cost bigint;
- v_remove integer;
  v_remaining integer;
+ v_remove integer;
  v_removed integer;
+ v_new_progress numeric(6,2);
  v_now timestamptz:=pg_catalog.clock_timestamp();
 begin
  if v_user is null then raise exception 'Please sign in to use a crop accelerator.'; end if;
@@ -23,18 +23,10 @@ begin
  join public.yarnhub_farms f on f.id=p.farm_id
  where p.id=p_plot_id and f.user_id=v_user for update of p;
  if not found or v_plot.crop_key is null then raise exception 'Active crop not found.'; end if;
+ if v_plot.growth_seconds is null or v_plot.growth_seconds<=0 then raise exception 'This crop does not have a valid growth timer.'; end if;
+ if v_plot.growth_progress>=100 then raise exception 'This crop has already completed its growth stage.'; end if;
  select f.* into v_farm from public.yarnhub_farms f where f.id=v_plot.farm_id and f.user_id=v_user for update;
  if not found then raise exception 'Your farm could not be found.'; end if;
-
- select a.* into v_action from public.yarnhub_farm_plot_actions a
- where a.plot_id=p_plot_id and a.completed_at is null
- order by a.completes_at asc,a.created_at asc limit 1 for update;
- if not found then raise exception 'There is no active growth countdown to accelerate. Start watering or fertilizing first.'; end if;
- v_remaining:=greatest(0,ceil(extract(epoch from(v_action.completes_at-v_now)))::integer);
- if v_remaining<=0 then
-   perform public.yarnhub_get_plot_growth(p_plot_id);
-   raise exception 'That growth action has already completed. Refresh your crop status.';
- end if;
 
  v_cost:=case v_plot.crop_key
   when 'chili' then case p_boost_type when 'quick' then 100 when 'super' then 300 else 500 end
@@ -48,21 +40,31 @@ begin
   when 'watermelon' then case p_boost_type when 'quick' then 500 when 'super' then 1500 else 2500 end
   else null end;
  if v_cost is null then raise exception 'Accelerator is not available for this crop.'; end if;
+ v_remaining:=greatest(0,ceil(v_plot.growth_seconds::numeric*(100-v_plot.growth_progress)/100)::integer);
+ if v_remaining<=0 then raise exception 'This crop has no growth time remaining.'; end if;
  v_remove:=case p_boost_type when 'quick' then 1800 when 'super' then 7200 else v_remaining end;
  v_removed:=least(v_remaining,v_remove);
+ v_new_progress:=least(100,v_plot.growth_progress+(v_removed::numeric/v_plot.growth_seconds::numeric*100));
  update public.yarnhub_farms set available_fp=available_fp-v_cost,updated_at=v_now
  where id=v_farm.id and available_fp>=v_cost;
  if not found then raise exception 'You need % FP for this % accelerator.',v_cost,initcap(p_boost_type); end if;
- update public.yarnhub_farm_plot_actions
- set completes_at=greatest(v_now,completes_at-(v_removed*interval '1 second'))
- where id=v_action.id;
+ update public.yarnhub_farm_plots
+ set growth_progress=v_new_progress,
+     ready_at=greatest(v_now,coalesce(ready_at,v_now)-(v_removed*interval '1 second')),
+     growth_completed_at=case when v_new_progress>=100 then coalesce(growth_completed_at,v_now) else growth_completed_at end,
+     plot_status=case when v_new_progress>=100 then 'mature' else plot_status end
+ where id=v_plot.id;
+ if v_new_progress>=100 then
+  update public.yarnhub_farm_plot_actions set completed_at=v_now
+  where plot_id=v_plot.id and completed_at is null;
+ end if;
  insert into app_private.yarnhub_farm_boost_transactions
  (farm_id,user_id,plot_id,crop_key,boost_type,timer_type,fp_cost,seconds_removed,remaining_seconds_before,idempotency_key)
- values(v_farm.id,v_user,p_plot_id,v_plot.crop_key,p_boost_type,'growth',v_cost,v_removed,v_remaining,p_idempotency_key);
+ values(v_farm.id,v_user,v_plot.id,v_plot.crop_key,p_boost_type,'growth',v_cost,v_removed,v_remaining,p_idempotency_key);
  perform public.yarnhub_get_plot_growth(p_plot_id);
  return pg_catalog.jsonb_build_object('success',true,'boost_type',p_boost_type,'timer_type','growth',
  'fp_cost',v_cost,'seconds_removed',v_removed,'remaining_seconds_before',v_remaining,
- 'available_fp',v_farm.available_fp-v_cost,'plot_id',p_plot_id);
+ 'growth_progress',v_new_progress,'available_fp',v_farm.available_fp-v_cost,'plot_id',p_plot_id);
 exception when unique_violation then
  raise exception 'This boost request was already processed. Refresh your crop status.';
 end;
