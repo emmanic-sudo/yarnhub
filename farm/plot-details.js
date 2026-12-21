@@ -3,7 +3,6 @@ const $=s=>document.querySelector(s);
 const names={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineapple",apple:"Apple",orange:"Orange",grapes:"Grapes",strawberry:"Strawberry",watermelon:"Watermelon"};
 const icons={chili:"🌶️",beet:"🫜",pumpkin:"🎃",pineapple:"🍍",apple:"🍎",orange:"🍊",grapes:"🍇",strawberry:"🍓",watermelon:"🍉"};
 const labels={water:"Water",fertilizer:"Fertilizer"};
-const boostPrices={chili:{quick:100,super:300,instant:500},beet:{quick:100,super:300,instant:500},pumpkin:{quick:200,super:600,instant:1000},pineapple:{quick:200,super:600,instant:1000},apple:{quick:300,super:900,instant:1500},orange:{quick:300,super:900,instant:1500},grapes:{quick:400,super:1200,instant:2000},strawberry:{quick:400,super:1200,instant:2000},watermelon:{quick:500,super:1500,instant:2500}};
 const buttons={water:"water-button",fertilizer:"fertilizer-button"};
 function requestKey(){if(crypto.randomUUID)return crypto.randomUUID();const a=new Uint8Array(16);crypto.getRandomValues(a);a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;const h=[...a].map(x=>x.toString(16).padStart(2,"0")).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);}
 let plotId=null,plot=null,state=null,poll=null,clock=null;
@@ -18,7 +17,7 @@ function paint(){
  const countdownBox=$("#active-countdowns");
  const activeRows=(state.actions||[]).filter(a=>a.completed_at==null);
  countdownBox.replaceChildren();
- if(!activeRows.length){const empty=document.createElement("p");empty.className="farm-muted";empty.textContent="No active countdowns. Start watering, fertilizer or boost to begin.";countdownBox.append(empty);}
+ if(!activeRows.length){const empty=document.createElement("p");empty.className="farm-muted";empty.textContent="No active watering or fertilizer countdowns.";countdownBox.append(empty);}
  for(const a of activeRows){const row=document.createElement("div");row.className="farm-countdown-row";const name=document.createElement("strong");name.textContent=labels[a.action_type]||a.action_type;const time=document.createElement("span");const left=secondsLeft(a);time.textContent=left>0?durationText(left)+" remaining":"Finishing…";row.append(name,time);countdownBox.append(row);}
  const pct=Number(state.growth_progress||0);
  const mature=!state.sold&&pct>=100;
@@ -41,12 +40,11 @@ function paint(){
  $("#growth-percent").textContent=pct.toFixed(pct%1?1:0)+"% complete";
  $("#growth-state").textContent=pct>=100?"Growth complete! Your crop is moving to its separate harvest waiting stage.":"Keep tending your crop. Watering adds growth steadily from the moment it starts.";
  const active={};for(const a of state.actions||[])active[a.action_type]=a;
- for(const type of ["quick","super","instant"])$("#"+type+"-growth-boost").disabled=pct>=100;
- for(const action of ["water","fertilizer"]){
+  for(const action of ["water","fertilizer"]){
   const button=$("#"+buttons[action]),status=$("#"+action+"-status"),running=active[action],left=running?secondsLeft(running):0;
   if(running){button.disabled=true;button.textContent=labels[action]+" in progress";status.textContent=left? "Completes in "+durationText(left):"Finishing…";}
   else if(pct>=100){button.disabled=true;button.textContent="Growth complete";status.textContent="No more actions needed";}
-  else{button.disabled=false;button.textContent=action==="water"?"Start watering":action==="fertilizer"?"Add fertilizer":"Boost · "+fmt(boostCosts[plot.crop_key]||0)+" FP";status.textContent=action==="boost"?"20 minutes · +20% growth · "+fmt(boostCosts[plot.crop_key]||0)+" FP":"Ready to start";}
+  else{button.disabled=false;button.textContent=action==="water"?"Start watering":"Add fertilizer";status.textContent="Ready to start";}
  }
 }
 async function refresh(){
@@ -78,15 +76,6 @@ async function start(action){
   say(action==="water"?"Watering started. Growth increases during the five-minute countdown.":"Fertilizer started. +10% growth will be added when its ten-minute countdown finishes.");
  }catch(e){say(e.message||"Could not start this action.",true);await refresh().catch(()=>{});}
 }
-async function applyGrowthBoost(type){
- const button=$("#"+type+"-growth-boost");button.disabled=true;say("");
- try{
-  const {data,error}=await supabase.rpc("yarnhub_apply_crop_boost",{p_plot_id:plotId,p_boost_type:type,p_idempotency_key:requestKey()});
-  if(error)throw error;await refresh();
-  say(type.toUpperCase()+" accelerator used: "+fmt(data.fp_cost)+" FP spent and "+durationText(data.seconds_removed)+" removed from the crop’s remaining growth time. Remaining FP: "+fmt(data.available_fp)+".");
- }catch(e){say(e.message||"Could not apply this accelerator.",true);await refresh().catch(()=>{});}
- finally{button.disabled=false;}
-}
 async function boot(){
  const {data:{session},error:ae}=await supabase.auth.getSession();if(ae)throw ae;if(!session){location.replace("../index.html");return;}
  plotId=new URLSearchParams(location.search).get("plot");if(!plotId){$("#growth-state").textContent="No plot was selected.";return;}
@@ -96,10 +85,7 @@ async function boot(){
  $("#crop-title").textContent=(icons[p.crop_key]||"🌱")+" "+(names[p.crop_key]||"Crop");
  $("#crop-subtitle").textContent=farm.farm_name+" · Plot "+p.plot_number;$("#crop-plot").textContent="Plot "+p.plot_number+" · "+farm.farm_name;
  $("#planted-time").textContent="Planted: "+new Date(p.planted_at).toLocaleString();
- const prices=boostPrices[p.crop_key]||{};
- for(const type of ["quick","super","instant"])$("#"+type+"-growth-price").textContent=fmt(prices[type]||0);
  for(const action of ["water","fertilizer"])$("#"+buttons[action]).addEventListener("click",()=>start(action));
- for(const type of ["quick","super","instant"])$("#"+type+"-growth-boost").addEventListener("click",()=>applyGrowthBoost(type));
  $("#harvest-button").addEventListener("click",harvest);
  await refresh();
  poll=setInterval(()=>refresh().catch(e=>say(e.message||"Could not refresh growth status.",true)),15000);
