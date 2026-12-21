@@ -501,7 +501,7 @@ if(error||!payload?.profile){$("#profile-display-name").textContent="Profile not
  privacySettings=payload.privacy_settings||{};profileAccess=payload;
  document.title=(member.display_name||member.username)+"'s Profile | YarnHub";
  $("#profile-title").textContent=(member.display_name||member.username)+"'s Profile";
- $("#profile-display-name").textContent=member.display_name||member.username;$("#profile-handle").textContent="@"+member.username;$("#profile-member-number").textContent="Member ID: "+(member.member_number==null?"—":"YH"+String(member.member_number).padStart(6,"0"));$("#profile-where").textContent="YarnHub · "+(member.country||"Africa");
+ $("#profile-display-name").textContent=member.display_name||member.username;$("#profile-handle").textContent="@"+member.username;$("#profile-member-number").textContent="Member ID: "+(member.member_number==null?"—":"YH"+String(member.member_number).padStart(6,"0"));$("#profile-where").textContent="YarnHub · "+(member.country||"Africa");$("#yh-profile-country").textContent=member.country||"Africa";
  $("#profile-bio").textContent=member.bio||details.about_me||"";
  $("#profile-mood").textContent=details.mood?"Mood: "+details.mood:"";
  if(details.motto){$("#motto-section").hidden=false;$("#profile-motto-title").textContent=member.display_name||member.username;$("#profile-motto").textContent=details.motto;}
