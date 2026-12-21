@@ -30,6 +30,8 @@ function paint(){
  $("#growth-percent").textContent=pct.toFixed(pct%1?1:0)+"% complete";
  $("#growth-state").textContent=pct>=100?"Growth complete! Your crop is moving to its separate harvest waiting stage.":"Keep tending your crop. Watering adds growth steadily from the moment it starts.";
  const active={};for(const a of state.actions||[])active[a.action_type]=a;
+ const hasGrowthCountdown=(state.actions||[]).some(a=>a.completed_at==null);
+ for(const type of ["quick","super","instant"])$("#"+type+"-growth-boost").disabled=!hasGrowthCountdown||pct>=100;
  for(const action of ["water","fertilizer"]){
   const button=$("#"+buttons[action]),status=$("#"+action+"-status"),running=active[action],left=running?secondsLeft(running):0;
   if(running){button.disabled=true;button.textContent=labels[action]+" in progress";status.textContent=left? "Completes in "+durationText(left):"Finishing…";}
