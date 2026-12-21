@@ -4,7 +4,7 @@ const cropNames={chili:"Chili",beet:"Beet",pumpkin:"Pumpkin",pineapple:"Pineappl
 const cropIcons={chili:"🌶️",beet:"🫜",pumpkin:"🎃",pineapple:"🍍",apple:"🍎",orange:"🍊",grapes:"🍇",strawberry:"🍓",watermelon:"🍉"};
 let userId=null,farm=null,readyCrops=[],catalog=new Map(),candidate=null,picking=false;
 function say(message,error=false){const el=$("#telegram-message");el.textContent=message;el.classList.toggle("farm-error",error);}
-function fee(crop){return 300;}
+function fee(crop){const value=Number(catalog.get(crop)?.harvest_reward_fp||0);return Math.ceil(value*0.30);}
 function syncButton(){const p=readyCrops.find(x=>x.id===$("#telegram-plot").value),cost=p?fee(p.crop_key):0;$("#telegram-cost").textContent=p?fmt(cost)+" FP":"—";$("#telegram-crop").textContent=p?(cropNames[p.crop_key]||p.crop_key):"—";$("#telegram-send-button").disabled=!(candidate&&p&&farm&&Number(farm.available_fp)>=cost);}
 function renderCandidate(member){
  candidate=member||null;const host=$("#telegram-recipient");host.replaceChildren();
@@ -35,7 +35,7 @@ async function loadFarm(){
  catalog=new Map((items||[]).map(x=>[x.crop_key,x]));
  const select=$("#telegram-plot");select.replaceChildren();const first=document.createElement("option");first.value="";first.textContent="Select a fully grown crop";select.append(first);
  if(!farm){$("#telegram-send-hint").textContent="Create your farm before sending a Telegram.";return;}
- const {data:plots,error:pe}=await supabase.from("yarnhub_farm_plots").select("id,plot_number,crop_key,planted_at,ready_at,plot_status").eq("farm_id",farm.id).not("crop_key","is",null).lte("ready_at",new Date().toISOString()).in("plot_status",["planted","growing","mature"]).order("plot_number");if(pe)throw pe;
+ const {data:plots,error:pe}=await supabase.from("yarnhub_farm_plots").select("id,plot_number,crop_key,planted_at,growth_progress,growth_completed_at,plot_status").eq("farm_id",farm.id).not("crop_key","is",null).eq("plot_status","mature").gte("growth_progress",100).not("growth_completed_at","is",null).order("plot_number");if(pe)throw pe;
  const {data:sent,error:se}=await supabase.from("yarnhub_farm_telegrams").select("plot_id,crop_planted_at,status").eq("sender_user_id",userId);if(se)throw se;
  // Cancelled Telegrams must not block a fresh attempt for the same crop cycle.
  const used=new Set((sent||[]).filter(t=>t.status!=="cancelled").map(t=>t.plot_id+"|"+t.crop_planted_at));
@@ -50,7 +50,7 @@ async function sendTelegram(e){
  const cost=fee(p.crop_key);if(Number(farm?.available_fp||0)<cost){say("You need "+fmt(cost)+" FP to send this Telegram.",true);return;}
  button.disabled=true;button.textContent="Sending…";say("");
  try{const {data,error}=await supabase.rpc("yarnhub_send_farm_telegram",{p_plot_id:p.id});if(error)throw error;const r=Array.isArray(data)?data[0]:data;
- say("Telegram sent to "+(r?.recipient_display_name||candidate.display_name||candidate.username)+". "+fmt(r?.fp_cost||cost)+" FP deducted. They have 24 hours to accept or decline. Your crop stays in your farm; acceptance credits the recipient immediately and reduces your remaining harvest wait by 50%.");
+ say("Telegram sent. "+fmt(r?.fp_cost||cost)+" FP deducted. They have 24 hours to accept or decline. Your crop stays in your farm; acceptance credits the recipient with the same FP amount and reduces your remaining harvest wait by 50%.");
  $("#telegram-recipient-message").textContent="This recipient has been sent your Telegram.";
  candidate=null;$("#telegram-recipient").replaceChildren();const done=document.createElement("p");done.className="farm-muted";done.textContent="Telegram sent. Reload to select another random member.";$("#telegram-recipient").append(done);
  await loadFarm();
