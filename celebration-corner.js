@@ -1,241 +1,35 @@
 import { supabase, getYarnHubSession } from "./yarnhub-client.js";
-const EVENT = "emmanic-birthday-2026";
 const OWNER_USERNAME = "emmanic";
 const BUCKET = "yarnhub-celebration-wishes";
 const MAX_BYTES = 1024 * 1024;
-const MAX_SOURCE = 8 * 1024 * 1024;
-const $ = (selector) => document.querySelector(selector);
-const feed = $("#wish-feed");
-const form = $("#wish-form");
-const message = $("#wish-message");
-const status = $("#wish-status");
-const submit = $("#wish-submit");
-const imageInput = $("#wish-image");
-const clearImage = $("#wish-clear-image");
-let currentUser = null;
-let editingWish = null;
-let existingImagePath = null;
-
-function node(tag, className, value) {
-  const item = document.createElement(tag);
-  if (className) item.className = className;
-  if (value !== undefined) item.textContent = value;
-  return item;
-}
-function showStatus(text, isError = false) {
-  status.textContent = text;
-  status.classList.toggle("error", isError);
-}
-function timeLabel(value) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleString([], {
-    day: "numeric", month: "short", hour: "numeric", minute: "2-digit"
-  });
-}
-function expiryLabel(value) {
-  const ms = new Date(value).getTime() - Date.now();
-  if (ms <= 0) return "Expired";
-  const hours = Math.floor(ms / 3600000);
-  const minutes = Math.floor((ms % 3600000) / 60000);
-  return hours ? "Expires in " + hours + "h " + minutes + "m" : "Expires in " + minutes + "m";
-}
-function imageUrl(path) {
-  return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
-}
-async function compressImage(file) {
-  if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    throw new Error("Choose a JPG, PNG or WebP image.");
-  }
-  if (file.size > MAX_SOURCE) throw new Error("The selected image is larger than 8 MB.");
-  if (!("createImageBitmap" in window)) throw new Error("This browser cannot compress this image. Try a smaller photo.");
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Image processing is unavailable.");
-  ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  let quality = 0.82;
-  let blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", quality));
-  while (blob && blob.size > MAX_BYTES && quality > 0.42) {
-    quality -= 0.1;
-    blob = await new Promise(resolve => canvas.toBlob(resolve, "image/webp", quality));
-  }
-  if (!blob || blob.size > MAX_BYTES) throw new Error("This image could not be compressed below 1 MB.");
-  return new File([blob], "birthday-wish.webp", { type: "image/webp", lastModified: Date.now() });
-}
-async function uploadImage(file) {
-  const image = await compressImage(file);
-  const path = currentUser.id + "/" + (crypto.randomUUID?.() || Date.now() + "-" + Math.random().toString(36).slice(2)) + ".webp";
-  const { error } = await supabase.storage.from(BUCKET).upload(path, image, {
-    contentType: "image/webp", cacheControl: "3600", upsert: false
-  });
-  if (error) throw error;
-  return path;
-}
-function resetEditor() {
-  editingWish = null;
-  existingImagePath = null;
-  form.reset();
-  $("#wish-count").textContent = "0 / 300";
-  $("#wish-editor-title").textContent = "💌 Send the owner a birthday wish";
-  submit.textContent = "🎉 Post birthday wish";
-  $("#wish-cancel-edit").hidden = true;
-  $("#wish-current-image").hidden = true;
-  clearImage.checked = false;
-  showStatus("");
-}
-async function loadOwner() {
-  const { data, error } = await supabase.from("profiles")
-    .select("display_name,username,avatar_url")
-    .eq("username", OWNER_USERNAME).maybeSingle();
-  if (error || !data) return;
-  $("#owner-name").textContent = data.display_name || data.username || "Emmanic";
-  const avatar = $("#owner-avatar");
-  if (data.avatar_url) {
-    avatar.src = data.avatar_url;
-    avatar.onerror = () => { avatar.hidden = true; };
-  } else avatar.hidden = true;
-}
-function beginEdit(wish) {
-  editingWish = wish;
-  existingImagePath = wish.image_path || null;
-  message.value = wish.message || "";
-  $("#wish-count").textContent = message.value.length + " / 300";
-  $("#wish-editor-title").textContent = "✏️ Edit your birthday wish";
-  submit.textContent = "Save changes";
-  $("#wish-cancel-edit").hidden = false;
-  $("#wish-current-image").hidden = !existingImagePath;
-  if (existingImagePath) $("#wish-current-image").src = imageUrl(existingImagePath);
-  clearImage.checked = false;
-  imageInput.value = "";
-  showStatus("You can update your message and replace or remove your photo.");
-  form.scrollIntoView({ behavior: "smooth", block: "center" });
-}
-async function deleteWish(wish, button) {
-  if (!confirm("Delete your birthday wish? This cannot be undone.")) return;
-  button.disabled = true;
-  const { error } = await supabase.from("yarnhub_celebration_wishes")
-    .delete().eq("id", wish.id).eq("user_id", currentUser.id);
-  if (error) {
-    button.disabled = false;
-    alert("Could not delete the wish: " + error.message);
-    return;
-  }
-  if (wish.image_path) {
-    const { error: storageError } = await supabase.storage.from(BUCKET).remove([wish.image_path]);
-    if (storageError) console.warn("Wish image cleanup pending:", storageError.message);
-  }
-  await loadWishes();
-}
-async function loadWishes() {
-  feed.replaceChildren(node("div", "empty", "Loading birthday wishes…"));
-  const { data, error } = await supabase.from("yarnhub_celebration_wishes")
-    .select("id,user_id,message,image_path,created_at,expires_at,profile:profiles(username,display_name)")
-    .eq("event_slug", EVENT)
-    .gt("expires_at", new Date().toISOString())
-    .order("created_at", { ascending: false })
-    .limit(100);
-  if (error) {
-    feed.replaceChildren(node("div", "empty", "Could not load wishes. Please refresh."));
-    console.error("Celebration wishes:", error);
-    return;
-  }
-  if (!data?.length) {
-    feed.replaceChildren(node("div", "empty", "Be the first to send Emmanic a birthday wish! 🎂"));
-    return;
-  }
-  feed.replaceChildren();
-  for (const wish of data) {
-    const card = node("article", "wish");
-    const head = node("div", "wish-head");
-    const name = node("span", "wish-name", wish.profile?.display_name || wish.profile?.username || "YarnHub member");
-    const metadata = node("div", "wish-meta");
-    metadata.append(
-      node("time", "wish-time", timeLabel(wish.created_at)),
-      node("span", "wish-expiry", expiryLabel(wish.expires_at))
-    );
-    head.append(name, metadata);
-    card.append(head, node("p", "wish-message", wish.message));
-    if (wish.image_path) {
-      const photo = node("img", "wish-image");
-      photo.src = imageUrl(wish.image_path);
-      photo.alt = "Photo shared with a birthday wish";
-      photo.loading = "lazy";
-      card.append(photo);
-    }
-    if (currentUser && wish.user_id === currentUser.id) {
-      const actions = node("div", "wish-actions");
-      const edit = node("button", "delete", "Edit my wish");
-      edit.type = "button";
-      edit.addEventListener("click", () => beginEdit(wish));
-      const remove = node("button", "delete", "Delete my wish");
-      remove.type = "button";
-      remove.addEventListener("click", () => deleteWish(wish, remove));
-      actions.append(edit, remove);
-      card.append(actions);
-    }
-    feed.append(card);
-  }
-}
-message.addEventListener("input", () => {
-  $("#wish-count").textContent = message.value.length + " / 300";
-});
-clearImage.addEventListener("change", () => {
-  if (clearImage.checked) imageInput.value = "";
-});
-$("#wish-cancel-edit").addEventListener("click", resetEditor);
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const text = message.value.trim();
-  if (!text) return showStatus("Write a birthday message first.", true);
-  if (!currentUser) return showStatus("Please sign in to post your birthday wish.", true);
-  submit.disabled = true;
-  submit.textContent = editingWish ? "Saving…" : "Posting…";
-  showStatus("");
-  let newImagePath = null;
-  try {
-    if (imageInput.files[0]) newImagePath = await uploadImage(imageInput.files[0]);
-    const imagePath = newImagePath || (clearImage.checked ? null : existingImagePath);
-    let result;
-    if (editingWish) {
-      result = await supabase.from("yarnhub_celebration_wishes")
-        .update({ message: text, image_path: imagePath, updated_at: new Date().toISOString() })
-        .eq("id", editingWish.id).eq("user_id", currentUser.id);
-    } else {
-      result = await supabase.from("yarnhub_celebration_wishes").insert({
-        event_slug: EVENT, user_id: currentUser.id, message: text, image_path: imagePath
-      });
-    }
-    if (result.error) throw result.error;
-    const oldImage = editingWish?.image_path;
-    if (oldImage && oldImage !== imagePath) {
-      const { error: removeError } = await supabase.storage.from(BUCKET).remove([oldImage]);
-      if (removeError) console.warn("Previous wish image cleanup pending:", removeError.message);
-    }
-    resetEditor();
-    showStatus(editingWish ? "Your birthday wish has been updated." : "Your birthday wish has been posted. Thank you! 🎉");
-    await loadWishes();
-  } catch (error) {
-    if (newImagePath) await supabase.storage.from(BUCKET).remove([newImagePath]);
-    showStatus("Your wish could not be saved: " + (error.message || "Please try again."), true);
-  } finally {
-    submit.disabled = false;
-    if (!editingWish) submit.textContent = "🎉 Post birthday wish";
-    else submit.textContent = "Save changes";
-  }
-});
-$("#refresh-wishes").addEventListener("click", loadWishes);
-async function init() {
-  const { data, error } = await getYarnHubSession();
-  if (!error) currentUser = data?.session?.user || null;
-  if (!currentUser) {
-    message.placeholder = "Sign in to send Emmanic a birthday wish…";
-    submit.disabled = true;
-    showStatus("Sign in to YarnHub to post a birthday wish.");
-  }
-  await Promise.all([loadOwner(), loadWishes()]);
-}
+const $ = (s) => document.querySelector(s);
+const feed = $("#wish-feed"), eventList = $("#birthday-events"), form = $("#wish-form");
+const message = $("#wish-message"), status = $("#wish-status"), submit = $("#wish-submit");
+const imageInput = $("#wish-image"), clearImage = $("#wish-clear-image");
+let currentUser = null, selectedEvent = null, editingWish = null, existingImagePath = null;
+let events = [];
+function node(tag, cls, value) { const el=document.createElement(tag); if(cls)el.className=cls; if(value!==undefined)el.textContent=value; return el; }
+function showStatus(value,error=false){status.textContent=value;status.classList.toggle("error",error);}
+function imageUrl(path){return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;}
+function dateParts(value){const d=new Date(value+"T12:00:00");return {month:d.getMonth()+1,day:d.getDate()};}
+function nextBirthday(value){const p=dateParts(value), now=new Date();let d=new Date(now.getFullYear(),p.month-1,p.day,12);if(d<new Date(now.getFullYear(),now.getMonth(),now.getDate(),0))d=new Date(now.getFullYear()+1,p.month-1,p.day,12);return d;}
+function birthdayLabel(value){const d=nextBirthday(value),today=new Date();const days=Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(today.getFullYear(),today.getMonth(),today.getDate()))/86400000);return days===0?"🎉 Birthday today!":days===1?"Tomorrow · "+d.toLocaleDateString([],{day:"numeric",month:"short"}):d.toLocaleDateString([],{day:"numeric",month:"short"})+" · "+days+" days to go";}
+function eventSlug(userId){return userId===eventsOwnerId()?"emmanic-birthday-2026":"birthday-"+userId;}
+function eventsOwnerId(){return events.find(e=>e.profile?.username?.toLowerCase()===OWNER_USERNAME)?.user_id||null;}
+function resetEditor(){editingWish=null;existingImagePath=null;form.reset();$("#wish-count").textContent="0 / 300";$("#wish-editor-title").textContent="💌 Send a birthday wish";submit.textContent="🎉 Post birthday wish";$("#wish-cancel-edit").hidden=true;$("#wish-current-image").hidden=true;clearImage.checked=false;showStatus("");}
+function selectEvent(ev){selectedEvent=ev;resetEditor();$("#wish-feed-title").textContent="🎊 Wishes for "+(ev.profile?.display_name||ev.profile?.username||"this member");$("#wish-editor-title").textContent="💌 Send "+(ev.profile?.display_name||"this member")+" a birthday wish";$("#wish-intro").textContent="Add a kind message or photo. You can edit or delete your own post. Wishes automatically disappear after 24 hours.";loadWishes();renderEvents();}
+function renderEvents(){eventList.replaceChildren();if(!events.length){eventList.append(node("div","empty","No birthdays have been added yet. Be the first!"));return;}for(const ev of events){const card=node("article","wish"),head=node("div","wish-head"),info=node("div"),name=node("div","wish-name",(ev.profile?.display_name||ev.profile?.username||"YarnHub member")+" · @"+(ev.profile?.username||"member"));const date=node("div","wish-time",birthdayLabel(ev.birthday_date));info.append(name,date);head.append(info);const open=node("button","btn",selectedEvent?.event_slug===ev.event_slug?"Viewing wishes":"Open celebration");open.type="button";open.addEventListener("click",()=>selectEvent(ev));head.append(open);card.append(head);if(ev.profile?.username?.toLowerCase()===OWNER_USERNAME){const tag=node("span","birthday-tag","⭐ Owner birthday spotlight");card.append(tag);}eventList.append(card);}}
+async function loadOwner(){const ev=events.find(e=>e.profile?.username?.toLowerCase()===OWNER_USERNAME);if(!ev)return;const profile=ev.profile||{};$("#owner-name").textContent=profile.display_name||profile.username||"Emmanic";$("#owner-handle").textContent="@"+(profile.username||"emmanic")+" · YarnHub Owner";$("#owner-birthday-line").textContent="🎂 "+birthdayLabel(ev.birthday_date);const av=$("#owner-avatar");if(profile.avatar_url){av.src=profile.avatar_url;av.hidden=false;}else av.hidden=true;$("#owner-birthday-tag").textContent=birthdayLabel(ev.birthday_date).includes("today")?"🎉 TODAY IS THE DAY!":"🎉 Save the date!";}
+async function loadEvents(){eventList.replaceChildren(node("div","empty","Loading member celebrations…"));const {data,error}=await supabase.from("yarnhub_celebration_events").select("event_slug,user_id,birthday_date,profile:profiles(username,display_name,avatar_url)").order("birthday_date");if(error){eventList.replaceChildren(node("div","empty","Could not load the birthday calendar."));console.error(error);return;}events=data||[];events.sort((a,b)=>nextBirthday(a.birthday_date)-nextBirthday(b.birthday_date));await loadOwner();if(currentUser){const own=events.find(e=>e.user_id===currentUser.id);if(own)$("#birthday-date").value=own.birthday_date;}renderEvents();if(!selectedEvent){const owner=events.find(e=>e.profile?.username?.toLowerCase()===OWNER_USERNAME);if(owner)selectEvent(owner);}}
+async function compressImage(file){if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Choose a JPG, PNG or WebP image.");if(file.size>8*1024*1024)throw new Error("Image must be 8 MB or smaller.");if(!("createImageBitmap"in window))throw new Error("This browser cannot process this image. Try a smaller photo.");const bitmap=await createImageBitmap(file),scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Image processing is unavailable.");ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();let quality=.82,blob=await new Promise(r=>canvas.toBlob(r,"image/webp",quality));while(blob&&blob.size>MAX_BYTES&&quality>.42){quality-=.1;blob=await new Promise(r=>canvas.toBlob(r,"image/webp",quality));}if(!blob||blob.size>MAX_BYTES)throw new Error("Could not compress image below 1 MB.");return new File([blob],"birthday-wish.webp",{type:"image/webp"});}
+async function uploadImage(file){const img=await compressImage(file),path=currentUser.id+"/"+(crypto.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2))+".webp";const {error}=await supabase.storage.from(BUCKET).upload(path,img,{contentType:"image/webp",cacheControl:"3600",upsert:false});if(error)throw error;return path;}
+function timeLabel(value){return new Date(value).toLocaleString([],{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});}
+function expiryLabel(value){const ms=new Date(value)-Date.now();if(ms<=0)return"Expired";const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);return h?"Expires in "+h+"h "+m+"m":"Expires in "+m+"m";}
+async function loadWishes(){if(!selectedEvent){feed.replaceChildren(node("div","empty","Choose a birthday to view wishes."));return;}feed.replaceChildren(node("div","empty","Loading birthday wishes…"));const {data,error}=await supabase.from("yarnhub_celebration_wishes").select("id,user_id,message,image_path,created_at,expires_at,profile:profiles(username,display_name)").eq("event_slug",selectedEvent.event_slug).gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}).limit(100);if(error){feed.replaceChildren(node("div","empty","Could not load wishes. Please refresh."));console.error(error);return;}if(!data?.length){feed.replaceChildren(node("div","empty","Be the first to send a birthday wish! 🎂"));return;}feed.replaceChildren();for(const wish of data){const card=node("article","wish"),head=node("div","wish-head"),name=node("span","wish-name",wish.profile?.display_name||wish.profile?.username||"YarnHub member"),meta=node("div","wish-meta");meta.append(node("time","wish-time",timeLabel(wish.created_at)),node("span","wish-expiry",expiryLabel(wish.expires_at)));head.append(name,meta);card.append(head,node("p","wish-message",wish.message));if(wish.image_path){const img=node("img","wish-image");img.src=imageUrl(wish.image_path);img.alt="Birthday wish photo";img.loading="lazy";card.append(img);}if(currentUser&&wish.user_id===currentUser.id){const actions=node("div","wish-actions"),edit=node("button","delete","Edit my wish"),del=node("button","delete","Delete my wish");edit.type=del.type="button";edit.addEventListener("click",()=>beginEdit(wish));del.addEventListener("click",()=>deleteWish(wish,del));actions.append(edit,del);card.append(actions);}feed.append(card);}}
+function beginEdit(w){editingWish=w;existingImagePath=w.image_path||null;message.value=w.message||"";$("#wish-count").textContent=message.value.length+" / 300";$("#wish-editor-title").textContent="✏️ Edit your birthday wish";submit.textContent="Save changes";$("#wish-cancel-edit").hidden=false;$("#wish-current-image").hidden=!existingImagePath;if(existingImagePath)$("#wish-current-image").src=imageUrl(existingImagePath);clearImage.checked=false;imageInput.value="";showStatus("Update your message or replace/remove your photo.");form.scrollIntoView({behavior:"smooth",block:"center"});}
+async function deleteWish(w,button){if(!confirm("Delete your birthday wish?"))return;button.disabled=true;const {error}=await supabase.from("yarnhub_celebration_wishes").delete().eq("id",w.id).eq("user_id",currentUser.id);if(error){button.disabled=false;alert("Could not delete wish: "+error.message);return;}if(w.image_path)await supabase.storage.from(BUCKET).remove([w.image_path]);await loadWishes();}
+$("#birthday-form").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return $("#birthday-status").textContent="Sign in to save your birthday.";const date=$("#birthday-date").value;if(!date)return;const slug=currentUser.id===eventsOwnerId()?"emmanic-birthday-2026":"birthday-"+currentUser.id;$("#birthday-save").disabled=true;try{const {error}=await supabase.from("yarnhub_celebration_events").upsert({event_slug:slug,user_id:currentUser.id,birthday_date:date,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error;$("#birthday-status").textContent="Your birthday is saved on the YarnHub calendar! 🎉";await loadEvents();}catch(err){$("#birthday-status").textContent="Could not save birthday: "+err.message;}finally{$("#birthday-save").disabled=false;}});
+message.addEventListener("input",()=>$("#wish-count").textContent=message.value.length+" / 300");clearImage.addEventListener("change",()=>{if(clearImage.checked)imageInput.value="";});$("#wish-cancel-edit").addEventListener("click",resetEditor);$("#refresh-wishes").addEventListener("click",loadWishes);
+form.addEventListener("submit",async e=>{e.preventDefault();const text=message.value.trim();if(!text)return showStatus("Write a birthday message first.",true);if(!currentUser)return showStatus("Please sign in to post.",true);if(!selectedEvent)return showStatus("Choose a birthday celebration first.",true);submit.disabled=true;const wasEditing=!!editingWish;submit.textContent=wasEditing?"Saving…":"Posting…";let newPath=null;try{if(imageInput.files[0])newPath=await uploadImage(imageInput.files[0]);const imagePath=newPath||(clearImage.checked?null:existingImagePath);let result;if(wasEditing){result=await supabase.from("yarnhub_celebration_wishes").update({message:text,image_path:imagePath,updated_at:new Date().toISOString()}).eq("id",editingWish.id).eq("user_id",currentUser.id);}else{result=await supabase.from("yarnhub_celebration_wishes").insert({event_slug:selectedEvent.event_slug,user_id:currentUser.id,message:text,image_path:imagePath});}if(result.error)throw result.error;const oldPath=editingWish?.image_path;resetEditor();showStatus(wasEditing?"Your wish has been updated.":"Your birthday wish has been posted. 🎉");if(oldPath&&oldPath!==imagePath)await supabase.storage.from(BUCKET).remove([oldPath]);await loadWishes();}catch(err){if(newPath)await supabase.storage.from(BUCKET).remove([newPath]);showStatus("Could not save your wish: "+(err.message||"Try again."),true);}finally{submit.disabled=!currentUser;submit.textContent=editingWish?"Save changes":"🎉 Post birthday wish";}});
+async function init(){const {data,error}=await getYarnHubSession();if(!error)currentUser=data?.session?.user||null;if(!currentUser){$("#birthday-save").disabled=true;submit.disabled=true;$("#birthday-status").textContent="Sign in to add your birthday.";showStatus("Sign in to YarnHub to post a birthday wish.");}await loadEvents();}
 init();
