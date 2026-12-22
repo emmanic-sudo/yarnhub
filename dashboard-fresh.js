@@ -29,6 +29,7 @@ async function boot(){
    ["notifications","#fresh-notifications-nav",loadNotificationCount],
    ["friends","#fresh-friends-menu",loadFriends],
    ["stats","#fresh-stats-section",loadStats],
+   ["wallet","#fresh-yc-balance",loadWallet],
    ["newest-member","#fresh-newest",loadNewestMember],
    ["member-day","#fresh-member-day",loadMemberDay],
    ["shouts","#fresh-shout-feed",loadShouts],
@@ -91,6 +92,13 @@ async function loadStats(){
   ["#fresh-vip",()=>client.rpc("yarnhub_list_vip_members"),r=>String(r.data?.length??0)]
  ];
  await Promise.allSettled(specs.map(async([sel,call,format])=>{try{const r=await timeout(call(),"Stats request",9000);if(r.error)throw r.error;text(sel,format(r));}catch(e){text(sel,"Retry");const el=$(sel);if(el)el.title=e.message||"Unavailable";}}));
+}
+async function loadWallet(){
+ const r=await timeout(client.rpc("yarnhub_my_wallet"),"Wallet balances");
+ if(r.error)throw r.error;
+ const wallet=r.data||{};
+ text("#fresh-yc-balance",Number(wallet.yarnhub_coins||0).toLocaleString("en-NG")+" YC");
+ text("#fresh-gc-balance",Number(wallet.gold_coins||0).toLocaleString("en-NG")+" GC");
 }
 async function loadMemberDay(){
  const r=await timeout(client.rpc("yarnhub_get_member_day_page",{p_page:1}),"Member of the Day");
