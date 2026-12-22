@@ -26,4 +26,4 @@ $("#goal-form").addEventListener("submit",async e=>{
  $("#goal-form").reset();$("#goal-target").value=500;$("#goal-status").textContent="Community goal published successfully.";await load();
 });
 const {data:{session}}=await supabase.auth.getSession();
-if(!session){location.replace("index.html");}else{await load();supabase.auth.onAuthStateChange((_event,next)=>{if(!next)location.replace("index.html");});}
+if(!session){location.replace("index.html");}else{await load();window.setInterval(()=>{if(document.visibilityState==="visible")void load();},30000);supabase.auth.onAuthStateChange((_event,next)=>{if(!next)location.replace("index.html");});}
