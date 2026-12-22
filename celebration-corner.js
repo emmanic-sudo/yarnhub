@@ -39,7 +39,7 @@ $("#blow-candles").addEventListener("click",()=>{if(cakeBlown){$("#cake-candles"
 async function loadBirthdayPhotoRequest(){
  const panel=$("#birthday-photo-panel");if(!panel)return;
  if(!currentUser){panel.hidden=true;return;}
- const {data,error}=await supabase.from("yarnhub_birthday_photo_requests").select("user_id,birthday_year,birthday_date,photo_url").eq("user_id",currentUser.id).order("birthday_year",{ascending:false}).limit(1).maybeSingle();
+ const {data,error}=await supabase.from("yarnhub_birthday_photo_requests").select("user_id,birthday_year,birthday_date,photo_url").eq("user_id",currentUser.id).gte("birthday_date",new Date().toISOString().slice(0,10)).order("birthday_year",{ascending:false}).limit(1).maybeSingle();
  if(error||!data){panel.hidden=true;return;}
  panel.hidden=false;
  const status=$("#birthday-photo-status"),preview=$("#birthday-photo-preview");
