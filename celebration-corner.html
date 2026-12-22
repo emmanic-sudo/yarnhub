@@ -17,12 +17,36 @@
 @media(max-width:460px){.shell{width:calc(100% - 12px)}.birthday{grid-template-columns:68px 1fr;padding:12px;gap:11px}.avatar{width:66px;height:66px}.panel{padding:11px}.top{padding-top:8px}}
 
 .cake-panel{text-align:center;background:linear-gradient(145deg,#fff,#fff8ed)}.cake-stage{position:relative;display:grid;place-items:center;min-height:180px;margin:10px 0 4px;overflow:hidden;border-radius:13px;background:radial-gradient(circle at 50% 90%,#ffe7c0,transparent 55%)}.cake-art{position:relative;font-size:5.4rem;line-height:1.25;filter:drop-shadow(0 8px 5px #26143d22)}.candles{display:flex;justify-content:center;gap:13px;margin-bottom:-8px;position:relative;z-index:1}.candle{width:9px;height:33px;border:0;border-radius:4px 4px 2px 2px;background:repeating-linear-gradient(135deg,#7041c5 0 5px,#ffc857 5px 10px);position:relative;cursor:pointer;padding:0}.candle:before{content:"";position:absolute;left:1px;top:-12px;width:7px;height:11px;border-radius:70% 30% 60% 40%;background:#ff9f1c;box-shadow:0 0 10px #ffb347;transform:rotate(8deg)}.candle.off:before{display:none}.cake-hint{margin:4px 0 10px;color:var(--muted);font-size:.75rem}.celebrate-btn{background:linear-gradient(135deg,#7041C5,#9B6CE0);color:white}.confetti-piece{position:fixed;top:-14px;width:8px;height:13px;z-index:9999;pointer-events:none;animation:fall 2.8s linear forwards}@keyframes fall{to{transform:translate3d(var(--drift),110vh,0) rotate(720deg);opacity:.15}}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.stat{padding:10px 6px;border-radius:10px;background:#F5EEFA;text-align:center}.stat strong{display:block;color:var(--purple);font-size:1.25rem}.stat span{font-size:.68rem;color:var(--muted)}.award-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.award{padding:11px 7px;text-align:center;border:1px solid var(--line);border-radius:11px;background:#FFFCFA}.award b{display:block;font-size:1.5rem}.award strong{display:block;margin-top:4px;color:var(--purple);font-size:.75rem}.award small{color:var(--muted);font-size:.66rem}@media(max-width:420px){.award-grid{grid-template-columns:1fr}.award{display:flex;align-items:center;gap:10px;text-align:left}.award b{font-size:1.6rem}.stats{gap:5px}}
+
+.page-nav{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;padding:10px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.page-nav a{padding:7px 9px;border-radius:8px;background:#F5EEFA;color:var(--purple);font-size:.78rem;font-weight:850;text-decoration:none}
+.page-menu{display:grid;gap:9px;margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.page-menu h2{margin:0 0 3px;color:var(--purple);font-size:1rem}
+.page-menu a{display:block;padding:13px;border:1px solid var(--line);border-radius:11px;background:#FFFCFA;color:var(--ink);text-decoration:none}
+.page-menu b,.page-menu small{display:block}.page-menu b{color:var(--purple);font-size:.9rem}.page-menu small{margin-top:3px;color:var(--muted);font-size:.75rem}
+body.page-home .shell>section:nth-of-type(n+2){display:none}
+body.page-cake .shell>section:nth-of-type(2),body.page-cake .shell>section:nth-of-type(4),body.page-cake .shell>section:nth-of-type(5),body.page-cake .shell>section:nth-of-type(6),body.page-cake .shell>section:nth-of-type(7),body.page-cake .shell>section:nth-of-type(8){display:none}
+body.page-calendar .shell>section:nth-of-type(2),body.page-calendar .shell>section:nth-of-type(3),body.page-calendar .shell>section:nth-of-type(4),body.page-calendar .shell>section:nth-of-type(7),body.page-calendar .shell>section:nth-of-type(8){display:none}
+body.page-wishes .shell>section:nth-of-type(2),body.page-wishes .shell>section:nth-of-type(3),body.page-wishes .shell>section:nth-of-type(4),body.page-wishes .shell>section:nth-of-type(5),body.page-wishes .shell>section:nth-of-type(6){display:none}
+body.page-awards .shell>section:nth-of-type(2),body.page-awards .shell>section:nth-of-type(3),body.page-awards .shell>section:nth-of-type(5),body.page-awards .shell>section:nth-of-type(6),body.page-awards .shell>section:nth-of-type(7),body.page-awards .shell>section:nth-of-type(8){display:none}
+body.page-home .footer{display:none}
+@media(max-width:420px){.page-nav{gap:5px}.page-nav a{padding:7px;font-size:.72rem}}
 </style>
 </head>
-<body>
+<body class="page-home">
 <main class="shell">
 <header class="top"><a class="brand" href="dashboard.html">Yarn<span>Hub</span></a><a class="back" href="dashboard.html#yarnhub-menu">← Back to menu</a></header>
 <section class="hero"><div class="balloons" aria-hidden="true">🎈 🎂 🎉</div><p class="eyebrow">TODAY WE CELEBRATE ONE OF OUR OWN</p><h1>Celebration Corner</h1><p>A special day, a special person, and a whole community ready to spread love. Make this birthday memorable!</p></section>
+<nav class="page-nav" aria-label="Celebration pages">
+<a href="celebration-corner.html">🏠 Home</a><a href="celebration-cake.html">🎂 Cake</a><a href="celebration-calendar.html">📅 Calendar</a><a href="celebration-wishes.html">💌 Wishes</a><a href="celebration-awards.html">🏆 Awards</a>
+</nav>
+<section class="page-menu">
+<h2>Explore Celebration Corner</h2>
+<a href="celebration-cake.html"><b>🎂 Cake Celebration</b><small>Light candles, make a wish and enjoy confetti.</small></a>
+<a href="celebration-calendar.html"><b>📅 Birthday Calendar</b><small>Add your birthday and discover upcoming celebrations.</small></a>
+<a href="celebration-wishes.html"><b>💌 Birthday Wishes</b><small>Post messages and photos that expire after 24 hours.</small></a>
+<a href="celebration-awards.html"><b>🏆 Birthday Awards</b><small>See the community award categories.</small></a>
+</section>
 <section class="birthday" aria-label="Featured birthday celebration"><img class="avatar" id="owner-avatar" alt="Featured member profile picture"><div><h2 class="owner-name" id="owner-name">Emmanic</h2><div class="handle" id="owner-handle">@emmanic · Featured celebration</div><p class="birthday-line" id="owner-birthday-line">🎂 YarnHub birthday spotlight</p><span class="birthday-tag" id="owner-birthday-tag">🎉 TODAY WE CELEBRATE!</span></div></section>
 <section class="panel cake-panel"><h2>🎂 The YarnHub birthday cake</h2><p>Tap a candle to switch it off, then press the button to make a birthday wish!</p><div class="cake-stage"><div><div class="candles" id="cake-candles"><button class="candle" type="button" aria-label="Candle 1, lit"></button><button class="candle" type="button" aria-label="Candle 2, lit"></button><button class="candle" type="button" aria-label="Candle 3, lit"></button><button class="candle" type="button" aria-label="Candle 4, lit"></button><button class="candle" type="button" aria-label="Candle 5, lit"></button></div><div class="cake-art" aria-hidden="true">🎂</div></div></div><p class="cake-hint" id="cake-hint">5 candles are glowing. Make your wish!</p><button class="btn celebrate-btn" id="blow-candles" type="button">✨ Blow out the candles</button><div class="stats"><div class="stat"><strong id="member-count">—</strong><span>Birthday members</span></div><div class="stat"><strong id="wish-count-total">—</strong><span>Active wishes</span></div><div class="stat"><strong id="today-count">—</strong><span>Today's birthdays</span></div></div></section>
 <section class="panel"><h2>🏆 YarnHub birthday awards</h2><p>Every birthday is a chance to spread kindness. These are the community recognition categories for the celebration wall.</p><div class="award-grid"><div class="award"><b>💖</b><div><strong>Heartfelt Wish</strong><small>The warmest birthday message</small></div></div><div class="award"><b>🎨</b><div><strong>Creative Card</strong><small>The most creative photo or card</small></div></div><div class="award"><b>😂</b><div><strong>Funniest Wish</strong><small>The message that makes us smile</small></div></div></div></section>
@@ -32,5 +56,5 @@
 <section class="panel"><div class="form-row"><h2 id="wish-feed-title">🎊 Wishes from YarnHub</h2><button class="btn" id="refresh-wishes" type="button">Refresh</button></div><div class="feed" id="wish-feed" aria-live="polite"><div class="empty">Choose a birthday above to view wishes.</div></div></section>
 <footer class="footer">YarnHub · Celebrate people. Share kindness. · Structured and developed by Emmanic</footer>
 </main>
-<script type="module" src="celebration-corner.js?v=20261221-cake-confetti-awards1"></script>
+<script type="module" src="celebration-corner.js?v=20261221-split-pages1"></script>
 </body></html>
