@@ -1,0 +1,35 @@
+# YarnHub Neon migration
+
+## Target
+- Neon project: `floral-mouse-05237392`
+- Branch: `br-sparkling-leaf-boeimrgg` (production branch; the website has not been pointed at it)
+- Database: `neondb`
+- Application code work is isolated on Git branch: `neon-migration-foundation`
+
+## Completed
+- Created the core YarnHub database table structures: 128 tables across `public` and `app_private`.
+- Added 97 foreign-key constraints. One source relationship is intentionally omitted because the referenced columns do not have a matching unique constraint in the source metadata.
+- Added sequence defaults for the two economy audit tables.
+- Added a trigger to maintain the generated member-day points total.
+- Added a restricted `app_private.yarnhub_auth_credentials` vault table for a future server-only credential migration.
+- Committed reproducible schema SQL at `neon/migrations/0001_core_schema.sql`.
+- Kept 31 Football Arena/YHBet tables out of the core migration.
+- Copied the owner's profile row as the initial smoke-test profile.
+
+## Not migrated / not enabled
+- Member data in the 127 other core tables has not been copied.
+- Password hashes have not been imported; the credential vault is empty.
+- The 282 source database routines, 68 triggers, RLS policies, storage, scheduled jobs and realtime behavior have not been ported.
+- Neon Data API has not been enabled.
+- No website client, login, registration or production configuration has been switched.
+
+## Authentication decision
+The target Neon branch uses Managed Better Auth. Neon's current Supabase migration documentation explicitly says Managed Better Auth cannot import Supabase bcrypt password hashes. The older Stack-based Neon Auth flow that supported hash import is legacy and unavailable for new projects.
+
+Therefore, preserving existing passwords requires a separately designed and tested authentication bridge (or another compatible auth provider) that verifies the existing bcrypt hashes securely and issues sessions accepted by the new data API. Do not enable production login or force password resets until that bridge is implemented and tested.
+
+## Safety rules
+- Keep Supabase as the source of truth until a verified cutover.
+- Do not change the live site's Supabase configuration during migration.
+- Do not expose password hashes, database URLs, service keys or auth secrets.
+- Do not remove source data or disable the current project.
