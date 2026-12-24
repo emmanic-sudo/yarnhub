@@ -18,7 +18,7 @@
 
 ## Not migrated / not enabled
 - Member data in the 127 other core tables has not been copied.
-- Password hashes have not been imported; the credential vault is empty.
+- Password hashes have not been imported; the credential vault is empty. A local, owner-only transfer script is now available at `scripts/migrate-owner-credential.mjs`. It reads the source bcrypt verifier and writes it directly to the Neon test branch without printing the hash or changing the source account. It must be run locally with `SUPABASE_DB_URL` and `NEON_DATABASE_URL`; neither secret should be shared in chat.
 - The 282 source database routines, 68 triggers, RLS policies, storage, scheduled jobs and realtime behavior have not been ported.
 - Neon Data API has not been enabled.
 - No website client, login, registration or production configuration has been switched.
@@ -26,7 +26,7 @@
 ## Authentication decision
 The target Neon branch uses Managed Better Auth. Neon's current Supabase migration documentation explicitly says Managed Better Auth cannot import Supabase bcrypt password hashes. The older Stack-based Neon Auth flow that supported hash import is legacy and unavailable for new projects.
 
-Therefore, preserving existing passwords requires a separately designed and tested authentication bridge (or another compatible auth provider) that verifies the existing bcrypt hashes securely and issues sessions accepted by the new data API. Do not enable production login or force password resets until that bridge is implemented and tested.
+Therefore, preserving existing passwords requires a custom server-side bridge that verifies the existing bcrypt hashes and issues sessions accepted by the new data API. A secure owner-only local credential transfer script is prepared, but it has not been run. The login/session bridge and frontend adapter are not yet deployed. Do not enable production login or force password resets until those pieces are implemented and tested.
 
 ## Safety rules
 - Keep Supabase as the source of truth until a verified cutover.
