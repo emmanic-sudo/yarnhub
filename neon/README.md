@@ -37,9 +37,10 @@ Therefore, preserving existing passwords requires a custom server-side bridge th
 ## Test authentication bridge code
 
 - Function source: `neon/functions/yhauth/index.mjs`
+- Isolated test page: `neon/auth-test.html` (only tests the auth endpoint; it does not sign into the live dashboard)
 - Dependency manifest: `neon/functions/yhauth/package.json`
 - Routes: `POST /auth/login`, `POST /auth/refresh`, `GET /.well-known/jwks.json`
 - It verifies bcrypt with PostgreSQL `pgcrypto` and rotates opaque refresh tokens.
-- The `pgcrypto` extension is enabled on the Neon test branch.
+- The `pgcrypto` extension is enabled on the Neon test branch and a local bcrypt round-trip check passed.
 
 The function has **not** been deployed. The Data API is still disabled and the credential vault currently contains zero imported credentials. The current YarnHub frontend still uses Supabase Auth; it cannot consume these custom JWTs through its existing `supabase.auth.setSession()` flow. A separate frontend auth/data adapter and complete RLS/Data API configuration are still required. Do not point the site at Neon yet.
