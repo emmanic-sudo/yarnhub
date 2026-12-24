@@ -120,6 +120,27 @@ async function refresh(req) {
   } finally { client.release(); }
 }
 
+
+async function logout(req) {
+  const origin = req.headers.get("origin") || "";
+  if (!allowed(origin)) return response({ error:"Origin not allowed" }, 403, origin);
+  if (!pepper || !process.env.DATABASE_URL) return response({ error:"Authentication service is not configured" }, 503, origin);
+  let body;
+  try { body = await req.json(); } catch { return response({ error:"Invalid request" }, 400, origin); }
+  const refresh = String(body.refresh_token || "");
+  if (refresh.length < 40 || refresh.length > 200) return response({ error:"Invalid session" }, 400, origin);
+  try {
+    await pool.query(
+      "update app_private.yarnhub_auth_refresh_tokens set revoked_at=coalesce(revoked_at,now()) where token_hash=$1",
+      [tokenHash(refresh)]
+    );
+    return response({ ok:true }, 200, origin);
+  } catch (e) {
+    console.error("YarnHub auth logout error", e?.message || "unknown");
+    return response({ error:"Unable to end session right now." }, 500, origin);
+  }
+}
+
 export default {
   async fetch(req) {
     const url = new URL(req.url), origin = req.headers.get("origin") || "";
@@ -131,7 +152,7 @@ export default {
     if (url.pathname === "/.well-known/jwks.json" && req.method === "GET")
       return privateKey ? response(jwks(), 200, origin) : response({error:"Not configured"},503,origin);
     if (url.pathname === "/auth/login" && req.method === "POST") return login(req);
-    if (url.pathname === "/auth/refresh" && req.method === "POST") return refresh(req);
+    if (url.pathname === "/auth/refresh" && req.method === "POST") return refresh(req);\n    if (url.pathname === "/auth/logout" && req.method === "POST") return logout(req);
     return response({error:"Not found"},404,origin);
   }
 };
