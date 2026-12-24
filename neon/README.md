@@ -33,3 +33,13 @@ Therefore, preserving existing passwords requires a custom server-side bridge th
 - Do not change the live site's Supabase configuration during migration.
 - Do not expose password hashes, database URLs, service keys or auth secrets.
 - Do not remove source data or disable the current project.
+
+## Test authentication bridge code
+
+- Function source: `neon/functions/yhauth/index.mjs`
+- Dependency manifest: `neon/functions/yhauth/package.json`
+- Routes: `POST /auth/login`, `POST /auth/refresh`, `GET /.well-known/jwks.json`
+- It verifies bcrypt with PostgreSQL `pgcrypto` and rotates opaque refresh tokens.
+- The `pgcrypto` extension is enabled on the Neon test branch.
+
+The function has **not** been deployed. The Data API is still disabled and the credential vault currently contains zero imported credentials. The current YarnHub frontend still uses Supabase Auth; it cannot consume these custom JWTs through its existing `supabase.auth.setSession()` flow. A separate frontend auth/data adapter and complete RLS/Data API configuration are still required. Do not point the site at Neon yet.
