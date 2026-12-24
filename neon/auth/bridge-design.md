@@ -15,7 +15,7 @@ Status: design validated against the live project configuration; implementation 
 ## Selected approach: custom username/password bridge + external JWT
 
 1. A Neon Function exposes `POST /auth/login` and `GET /.well-known/jwks.json`.
-2. Login normalizes the UserID, applies rate limiting, looks up the matching credential row, and verifies the supplied password against the imported bcrypt hash using a maintained bcrypt verifier. Passwords and hashes must never be logged.
+2. Login normalizes the UserID, applies rate limiting, looks up the matching credential row, and verifies the supplied password against the imported bcrypt hash using PostgreSQL pgcrypto's bcrypt-compatible `crypt()` verifier. The Neon branch has passed a dummy bcrypt round-trip check; the real owner verifier is not imported yet. Passwords and hashes must never be logged.
 3. On success, the function issues a short-lived RS256 JWT containing the stable Supabase user UUID as `sub`, a dedicated audience, issuer, expiry, and a restricted database role claim. Refresh tokens must be opaque, hashed at rest, rotated on use, and revocable.
 4. The JWKS endpoint publishes only the matching public key. The private signing key remains a Neon Function secret and is never stored in Git.
 5. Neon Data API is provisioned with the external JWT provider and the JWKS URL only after the Function is deployed and its JWKS endpoint is verified. No anonymous grants and no broad default grants.
@@ -23,11 +23,12 @@ Status: design validated against the live project configuration; implementation 
 
 ## Required Function configuration (secrets; do not commit values)
 
-- `JWT_PRIVATE_KEY`: PEM-encoded RSA private key.
+- `JWT_PRIVATE_KEY_PEM`: PEM-encoded RSA private key.
+- `REFRESH_TOKEN_PEPPER`: random secret (at least 32 bytes) used to HMAC refresh tokens before storage.
+- `APP_ORIGINS`: exact comma-separated YarnHub origins; no wildcard in production.
 - `JWT_ISSUER`: exact issuer URL for this YarnHub auth service.
-- `JWT_AUDIENCE`: dedicated YarnHub application audience.
-- `REFRESH_TOKEN_PEPPER`: random secret used to hash refresh tokens before storage.
-- `ALLOWED_ORIGINS`: exact YarnHub production and preview origins; no wildcard in production.
+- `JWT_AUDIENCE`: dedicated YarnHub application audience (defaults to `authenticated`).
+- `JWT_KID`: key identifier published in JWKS.
 - Database access is provided by Neon Function's branch-scoped `DATABASE_URL`.
 
 ## Security requirements
@@ -47,7 +48,8 @@ Status: design validated against the live project configuration; implementation 
 - Securely transferring the source bcrypt hashes into Neon is not yet completed. The Neon credential table is empty.
 - The Supabase source project is read-only for SQL writes. A read-only export path or provider-supported credential export is required; do not attempt to bypass the restriction.
 - The current website still expects Supabase Auth access and refresh tokens. A tested compatibility/session adapter is required before changing the frontend.
-- Refresh-token persistence, revocation, rate-limit storage, and RLS claim mapping still need implementation and tests.
+- The current Function source implements refresh-token rotation/replay revocation, logout revocation, rate limiting, and JWKS, but it has not been deployed or tested against a real account.
+- Live audit: all 86 public application tables have RLS disabled and zero policies. Do not enable the Data API or default grants until source functions and RLS policies have been ported and tested.
 - No Neon Function or external Data API provider has been deployed/configured yet.
 
 ## Acceptance tests before any cutover
