@@ -1,3 +1,37 @@
+-- Least-privilege API roles and compatibility for the one Supabase storage path helper.
+DO $roles$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN
+    CREATE ROLE anon NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN
+    CREATE ROLE authenticated NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+  END IF;
+END
+$roles$;
+
+CREATE SCHEMA IF NOT EXISTS storage;
+CREATE OR REPLACE FUNCTION storage.foldername(p_name text)
+RETURNS text[]
+LANGUAGE sql IMMUTABLE
+SET search_path TO ''
+AS $function$
+  SELECT CASE
+    WHEN p_name IS NULL OR position('/' in p_name)=0 THEN ARRAY[]::text[]
+    ELSE string_to_array(trim(both '/' from regexp_replace(p_name, '/[^/]*$', '')), '/')
+  END;
+$function$;
+
+GRANT USAGE ON SCHEMA public, auth, app_private, storage TO anon, authenticated;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO anon;
+GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO authenticated;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO authenticated;
+
+-- Restore the existing owner's trusted role assignment; this was verified on the source.
+INSERT INTO app_private.yarnhub_platform_roles(user_id,role)
+VALUES ('42a12d78-6831-4ea2-bd45-f1ada94d75e5'::uuid,'owner')
+ON CONFLICT (user_id) DO UPDATE SET role=EXCLUDED.role;
+
 -- Ported from the read-only Supabase source: 156 policies across 86 public application tables.
 -- Enable RLS first; policies preserve source expressions and roles.
 ALTER TABLE public."conversations" ENABLE ROW LEVEL SECURITY;
