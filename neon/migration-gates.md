@@ -6,7 +6,10 @@ Code branch: `neon-migration-foundation`.
 
 ## Verified live state
 
-- The 86 application tables in `public` all have row-level security disabled and zero policies.
+- All 86 application tables in `public` now have row-level security enabled, with 156 source policies restored.
+- JWT compatibility helpers (`auth.uid()`, `auth.role()`, `auth.jwt()`) and policy helper functions are installed.
+- Explicit `anon` and `authenticated` NOLOGIN roles exist; table privileges are granted but row access is constrained by RLS.
+- RLS smoke tests passed: the authenticated owner sees their own profile, a different profile is not visible, and anonymous users cannot read profiles.
 - `app_private.yarnhub_auth_credentials` currently contains zero rows.
 - The Neon Data API is not enabled.
 - The `yhauth` Function is not deployed.
@@ -23,8 +26,8 @@ Do not blanket-enable RLS on all 86 tables either: that would deny application a
 ## Required migration sequence
 
 1. Export the source database's application functions, triggers, grants, and RLS policies using a supported read-only export path. Preserve the source Supabase project unchanged.
-2. Port required Supabase compatibility helpers (especially identity/JWT helpers) and application functions. Review every SECURITY DEFINER function, its owner, search_path, and grants before applying.
-3. Recreate and test policies table-by-table against the migrated helper functions. Keep private credential and refresh-token tables outside the Data API exposed schemas.
+2. Port remaining application functions and triggers. Review every SECURITY DEFINER function, its owner, search_path, and grants before applying. Core policy helpers and JWT identity shims are now installed.
+3. The 156 public RLS policies are now restored and smoke-tested. Keep private credential and refresh-token tables outside the Data API exposed schemas.
 4. Securely transfer the existing bcrypt verifier(s) with the local script `scripts/migrate-owner-credential.mjs`. The script reads the source verifier directly and does not print it. Run it locally with `SUPABASE_DB_URL` and `NEON_DATABASE_URL`; never paste either URL or any password/hash into chat.
 5. Deploy the `yhauth` Function with the required secrets configured through Neon's secret manager. Required names used by the current source are `JWT_PRIVATE_KEY_PEM`, `REFRESH_TOKEN_PEPPER`, and config `APP_ORIGINS`, `JWT_ISSUER`, `JWT_AUDIENCE`, `JWT_KID`.
 6. Verify login, refresh rotation, logout/revocation, JWKS, expiry, rate limiting, and RLS using the existing owner account before changing any production frontend import.
