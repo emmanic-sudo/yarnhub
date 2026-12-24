@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>YarnHub Neon Login Test</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f8f6;color:#17352c;font:16px Arial,sans-serif;padding:24px}
+main{max-width:440px;margin:36px auto;background:#fff;border:1px solid #dce8e1;border-radius:16px;padding:22px}
+h1{font-size:24px;margin:0 0 8px}.note{font-size:13px;color:#61756b;line-height:1.5}
+label{display:block;font-size:14px;font-weight:700;margin:16px 0 6px}
+input{width:100%;padding:12px;border:1px solid #cbd9d1;border-radius:9px;font-size:16px}
+button{width:100%;padding:13px;border:0;border-radius:9px;background:#15734e;color:white;font-weight:700;font-size:16px;margin-top:18px}
+#result{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px;font-size:14px}
+</style></head>
+<body><main>
+<h1>YarnHub Neon Login Test</h1>
+<p class="note">Test-only page. This does not log you into the live YarnHub dashboard. It sends your credentials only to the Neon authentication endpoint you enter. Do not use this page until the endpoint is deployed and verified.</p>
+<form id="test-form">
+<label for="endpoint">Neon auth function URL</label><input id="endpoint" type="url" placeholder="https://…compute…neon.tech" required>
+<label for="username">YarnHub UserID</label><input id="username" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="submit" type="submit">Test login</button>
+</form><div id="result" role="status" aria-live="polite"></div>
+</main>
+<script type="module">
+const form=document.querySelector("#test-form"), result=document.querySelector("#result"), button=document.querySelector("#submit");
+form.addEventListener("submit",async event=>{
+ event.preventDefault();button.disabled=true;button.textContent="Checking…";result.textContent="";
+ const base=document.querySelector("#endpoint").value.trim().replace(/\/$/,"");
+ try{
+  const response=await fetch(base+"/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:document.querySelector("#username").value,password:document.querySelector("#password").value})});
+  const data=await response.json();
+  if(!response.ok||!data.session?.access_token||!data.session?.refresh_token)throw new Error(data.error||"Login test failed.");
+  result.textContent="Login credential verified.\nUserID: "+data.user.username+"\nAccess token lifetime: "+data.session.expires_in+" seconds.\nTokens were not saved to this browser.";
+ }catch(error){result.textContent=error.message||"Could not reach the authentication service.";}
+ finally{document.querySelector("#password").value="";button.disabled=false;button.textContent="Test login";}
+});
+</script></body></html>
