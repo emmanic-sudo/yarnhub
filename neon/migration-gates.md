@@ -19,7 +19,7 @@ Code branch: `neon-migration-foundation`.
 - Neon Realtime is disabled.
 - The repository contains 367 tracked files, including 240 HTML/JS/MJS files. The live frontend still imports Supabase in `yarnhub-client.js`; login still calls the Supabase `username-login` function and `auth.setSession()`. Registration still posts directly to Supabase Auth.
 - Test-only Neon auth/client adapters and the `yhauth` Function source exist, but are not wired into production pages.
-- The source database has 282 application functions (70 in `app_private`, 212 in `public`), including 265 SECURITY DEFINER functions. It also has 58 triggers across 34 tables (81 trigger-event rows). These require a reviewed port; they are not yet installed as a complete application-function/trigger set in Neon.
+- The source database has 282 application functions (70 in `app_private`, 212 in `public`). A reviewed batch of 221 non-football YarnHub routines is now installed in Neon: 61 `app_private` routines and 160 `public` routines. Source EXECUTE grants were restored for `anon`/`authenticated` where applicable, and default PUBLIC EXECUTE was revoked for these migrated routines. The remaining 61 source routines include non-YarnHub public helpers and football/provider-dependent routines intentionally excluded from this core batch. The source also has 58 triggers across 34 tables (81 trigger-event rows); 18 core non-football triggers are now installed, alongside one earlier Neon trigger.
 - Football Arena/YHBet data and services remain intentionally outside this core YarnHub migration scope.
 
 ## Cutover blockers
