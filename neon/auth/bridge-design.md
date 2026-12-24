@@ -51,6 +51,9 @@ Status: design validated against the live project configuration; implementation 
 - The current Function source implements refresh-token rotation/replay revocation, logout revocation, rate limiting, and JWKS, but it has not been deployed or tested against a real account.
 - Live audit: all 86 public application tables have RLS disabled and zero policies. Do not enable the Data API or default grants until source functions and RLS policies have been ported and tested.
 - No Neon Function or external Data API provider has been deployed/configured yet.
+- The JWT claim compatibility schema (`auth.uid()`, `auth.role()`, `auth.jwt()`) and the policy helper functions referenced by source RLS are now installed on the Neon branch.
+- All 86 public application tables have RLS enabled and all 156 source public policies are installed. Authenticated-owner, cross-user isolation, and anonymous profile-denial smoke tests passed.
+- Data API must be provisioned with `auth_provider='external'`, the deployed JWKS URL, `skip_auth_schema=true`, `add_default_grants=false`, and only `public` in `db_schemas`; do not expose `app_private`, `auth`, or `storage` as API schemas.
 
 ## Acceptance tests before any cutover
 
