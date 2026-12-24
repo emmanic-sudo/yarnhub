@@ -835,3 +835,40 @@ CREATE TRIGGER yarnhub_create_rank_progress AFTER INSERT ON public.profiles FOR 
 CREATE TRIGGER yarnhub_farm_achievement_after_progress AFTER INSERT OR UPDATE OF level, lifetime_fp ON public.yarnhub_farms FOR EACH ROW EXECUTE FUNCTION app_private.yarnhub_award_after_farm_progress();
 
 CREATE TRIGGER yarnhub_farm_starter_bonus BEFORE INSERT ON public.yarnhub_farms FOR EACH ROW EXECUTE FUNCTION app_private.yarnhub_grant_farm_starter_bonus();
+
+-- SECURITY: Supabase exposed only explicitly granted routines. PostgreSQL grants
+-- EXECUTE to PUBLIC by default, so close that default for these private routines.
+DO $revoke_private_routines$
+DECLARE r record;
+BEGIN
+  FOR r IN
+    SELECT p.oid::regprocedure AS signature
+    FROM pg_proc p
+    JOIN pg_namespace n ON n.oid=p.pronamespace
+    WHERE n.nspname='app_private'
+      AND p.proname = ANY (ARRAY[
+        'forum_reply_activity','forum_reply_like_notification','forum_topic_like_notification',
+        'guard_forum_reply_insert','guard_forum_topic_insert','guard_forum_topic_update',
+        'sync_yarnhub_birthday_event','yarnhub_award_after_farm_progress',
+        'yarnhub_award_after_farm_sale','yarnhub_award_farm_achievement',
+        'yarnhub_claim_bonus','yarnhub_claim_gold','yarnhub_cleanup_farm_news_and_history',
+        'yarnhub_cleanup_shouts','yarnhub_cleanup_wallet_history',
+        'yarnhub_clubs_award_club_of_week','yarnhub_clubs_award_topic_of_day',
+        'yarnhub_create_rank_progress','yarnhub_enforce_profile_design_limit',
+        'yarnhub_grant_farm_starter_bonus','yarnhub_guard_frozen_yc_debit',
+        'yarnhub_guard_game_room_message','yarnhub_preserve_starter_cosmetic_owners',
+        'yarnhub_prevent_cosmetic_history_mutation','yarnhub_prevent_economy_audit_mutation',
+        'yarnhub_prevent_wallet_ledger_mutation','yarnhub_rank_forum_contribution',
+        'yarnhub_refresh_member_rank','yarnhub_remove_follows_on_block',
+        'yarnhub_sync_permanent_crop_unlocks','yarnhub_sync_public_nickname',
+        'yarnhub_validate_profile_design_config','yarnhub_protect_platform_owner',
+        'yarnhub_protect_active_profile_design'
+      ])
+  LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION %s FROM PUBLIC, anon, authenticated', r.signature);
+  END LOOP;
+END
+$revoke_private_routines$;
+
+-- This helper was explicitly callable by authenticated users in the source.
+GRANT EXECUTE ON FUNCTION app_private.yarnhub_can_message(uuid,uuid) TO authenticated;
