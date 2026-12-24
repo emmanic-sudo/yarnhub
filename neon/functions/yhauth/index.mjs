@@ -152,7 +152,8 @@ export default {
     if (url.pathname === "/.well-known/jwks.json" && req.method === "GET")
       return privateKey ? response(jwks(), 200, origin) : response({error:"Not configured"},503,origin);
     if (url.pathname === "/auth/login" && req.method === "POST") return login(req);
-    if (url.pathname === "/auth/refresh" && req.method === "POST") return refresh(req);\n    if (url.pathname === "/auth/logout" && req.method === "POST") return logout(req);
+    if (url.pathname === "/auth/refresh" && req.method === "POST") return refresh(req);
+    if (url.pathname === "/auth/logout" && req.method === "POST") return logout(req);
     return response({error:"Not found"},404,origin);
   }
 };
