@@ -29,7 +29,7 @@ try {
   if (rows.length !== 1) throw new Error("Expected exactly one source account.");
   const owner = rows[0];
   if (owner.username?.toLowerCase() !== EXPECTED_USERNAME) throw new Error("Owner UserID did not match.");
-  if (typeof owner.encrypted_password !== "string" || !/^\\$2[aby]\\$\\d{2}\\$/.test(owner.encrypted_password)) {
+  if (typeof owner.encrypted_password !== "string" || !(owner.encrypted_password.startsWith("$2a$") || owner.encrypted_password.startsWith("$2b$") || owner.encrypted_password.startsWith("$2y$")) || owner.encrypted_password.length < 50) {
     throw new Error("Source credential is not a supported bcrypt verifier.");
   }
 
