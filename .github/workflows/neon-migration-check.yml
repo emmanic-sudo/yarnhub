@@ -1,0 +1,62 @@
+name: Neon migration connection check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  connection-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: neon-migration-foundation
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install PostgreSQL client
+        run: npm install --no-save pg
+
+      - name: Verify source and Neon connections (read-only)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          NEON_DATABASE_URL: ${{ secrets.NEON_DATABASE_URL }}
+        run: |
+          node --input-type=module <<'NODE'
+          import pg from 'pg';
+          const { Client } = pg;
+          const sourceUrl = process.env.SUPABASE_DB_URL;
+          const targetUrl = process.env.NEON_DATABASE_URL;
+          if (!sourceUrl || !targetUrl) {
+            throw new Error('Missing repository secrets: SUPABASE_DB_URL and/or NEON_DATABASE_URL.');
+          }
+          if (sourceUrl === targetUrl) throw new Error('Source and target connection strings must be different.');
+          const source = new Client({ connectionString: sourceUrl, ssl: { rejectUnauthorized: true }, connectionTimeoutMillis: 15000 });
+          const target = new Client({ connectionString: targetUrl, ssl: { rejectUnauthorized: true }, connectionTimeoutMillis: 15000 });
+          try {
+            await source.connect();
+            await target.connect();
+            const sourceCheck = await source.query(`
+              select
+                (select count(*)::int from public.profiles) as profiles,
+                (select count(*)::int from auth.users) as auth_users
+            `);
+            const targetCheck = await target.query(`
+              select
+                (select count(*)::int from public.profiles) as profiles,
+                (select count(*)::int from app_private.yarnhub_auth_credentials) as password_verifiers
+            `);
+            console.log('SOURCE CHECK:', JSON.stringify(sourceCheck.rows[0]));
+            console.log('NEON CHECK:', JSON.stringify(targetCheck.rows[0]));
+            console.log('READ-ONLY CHECK PASSED. No data was changed.');
+          } finally {
+            await Promise.allSettled([source.end(), target.end()]);
+          }
+          NODE
